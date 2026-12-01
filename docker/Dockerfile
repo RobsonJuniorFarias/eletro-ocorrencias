@@ -1,15 +1,17 @@
 FROM node:18-alpine
 
-# Instalar dependências para build do better-sqlite3
-RUN apk add --no-allowed-untrusted --no-cache python3 make g++
+# Instalar dependências de build para better-sqlite3
+RUN apk add --no-cache python3 make g++
 
 WORKDIR /app
 
-COPY package.json ./
-RUN npm install --production
-
+# Copiar arquivos do projeto
 COPY . .
 
+WORKDIR /app/docker
+RUN npm install --production
+
+# Garantir pasta de banco de dados SQLite persistente
 RUN mkdir -p data
 
 EXPOSE 3000

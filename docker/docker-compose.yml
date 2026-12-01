@@ -1,14 +1,16 @@
 version: '3.8'
 
 services:
-  eletro-backend:
-    build: .
-    container_name: eletro_ocorrencias_api
+  eletro-app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: eletro_ocorrencias_app
     restart: always
     ports:
       - "3000:3000"
     volumes:
-      - ./data:/app/data
+      - ./data:/app/docker/data
     environment:
       - PORT=3000
       - NODE_ENV=production
