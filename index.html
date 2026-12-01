@@ -2073,23 +2073,13 @@
           buttonList: {
             buttons: [
               { text: "📍 Abrir no Google Maps", onClick: { openLink: { url: mapsUrl } } },
-              { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } },
-              ...(directImgUrl && directImgUrl.startsWith("http") ? [{ text: "📷 Ver Foto em Alta Resolução", onClick: { openLink: { url: directImgUrl } } }] : [])
+              { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } }
             ]
           }
         });
 
-        const textMessage = `🚨 *Ocorrência Registrada [${occurrence.id}]*\n` +
-          `🏢 *Ativo:* ${occurrence.tipoAtivo}\n` +
-          `📋 *Problema:* ${occurrence.problema}\n` +
-          `👤 *Solicitante:* ${occurrence.usuario}\n` +
-          `📍 *Local:* ${occurrence.endereco}\n` +
-          `📍 *Google Maps:* ${mapsUrl}\n` +
-          `📁 *Pasta Drive eletro-ocorrencia:* ${driveFolderUrl}\n` +
-          (directImgUrl && directImgUrl.startsWith("http") ? `📷 *Foto Direta:* ${directImgUrl}\n` : '');
-
         payload = {
-          text: textMessage,
+          text: `🚨 *Ocorrência Registrada [${occurrence.id}]* — *${occurrence.tipoAtivo}* (${occurrence.problema})`,
           cardsV2: [{
             cardId: occurrence.id,
             card: {
@@ -2126,20 +2116,13 @@
         widgets.push({
           buttonList: {
             buttons: [
-              { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } },
-              ...(resolvePhoto && resolvePhoto.startsWith("http") ? [{ text: "📷 Ver Foto da Solução", onClick: { openLink: { url: resolvePhoto } } }] : [])
+              { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } }
             ]
           }
         });
 
-        const textMessage = `✅ *Ocorrência Concluída [${occurrence.id}]*\n` +
-          `👔 *Técnico:* ${occurrence.tecnicoResponsavel}\n` +
-          `📋 *Obs Técnica:* ${occurrence.observacoesTecnicas}\n` +
-          `📁 *Pasta Drive eletro-ocorrencia:* ${driveFolderUrl}\n` +
-          (resolvePhoto && resolvePhoto.startsWith("http") ? `📷 *Foto Solução:* ${resolvePhoto}\n` : '');
-
         payload = {
-          text: textMessage,
+          text: `✅ *Ocorrência Concluída [${occurrence.id}]* — Atendimento finalizado por ${occurrence.tecnicoResponsavel}`,
           cardsV2: [{
             cardId: occurrence.id + "_resolved",
             card: {

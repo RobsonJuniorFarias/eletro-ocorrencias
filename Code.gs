@@ -187,8 +187,7 @@ function dispararNotificacoes(id, data, photoResult, tipoEvento) {
   const mapsUrl = `https://www.google.com/maps?q=${data.latitude},${data.longitude}`;
   const driveFolderUrl = "https://drive.google.com/drive/folders/1hbhx8Xq_HnZ3CVPf873qR6eqIhN84Ztf";
 
-  const fileUrl = typeof photoResult === "object" ? photoResult.fileUrl : photoResult;
-  const directImgUrl = typeof photoResult === "object" ? photoResult.directImgUrl : photoResult;
+  const directImgUrl = typeof photoResult === "object" ? (photoResult.directImgUrl || photoResult.fileUrl) : photoResult;
 
   if (tipoEvento === "ABERTURA") {
     if (CONFIG.GOOGLE_CHAT_WEBHOOK_URL && CONFIG.GOOGLE_CHAT_WEBHOOK_URL.startsWith("http")) {
@@ -196,10 +195,10 @@ function dispararNotificacoes(id, data, photoResult, tipoEvento) {
         const widgets = [
           { decoratedText: { topLabel: "Solicitante", text: `<b>${data.usuario}</b>` } },
           { decoratedText: { topLabel: "Ativo / Problema", text: `<b>${data.tipoAtivo}</b> — ${data.problema}` } },
-          { decoratedText: { topLabel: "Localização GPS", text: `${data.endereco || 'Ver coordenadas'}<br><a href="${mapsUrl}">📍 Abrir Google Maps</a>` } }
+          { decoratedText: { topLabel: "Localização", text: `${data.endereco || 'Ver coordenadas no mapa'}` } }
         ];
 
-        // RENDERIZA A IMAGEM DIRETA DENTRO DA MENSAGEM DO GOOGLE CHAT
+        // RENDERIZA A FOTO DIRETA DENTRO DA MENSAGEM DO GOOGLE CHAT
         if (directImgUrl && directImgUrl.startsWith("http")) {
           widgets.push({
             image: {
@@ -212,21 +211,14 @@ function dispararNotificacoes(id, data, photoResult, tipoEvento) {
         widgets.push({
           buttonList: {
             buttons: [
-              { text: "📍 Abrir Google Maps", onClick: { openLink: { url: mapsUrl } } },
-              { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } },
-              ...(fileUrl ? [{ text: "📷 Abrir Foto Direta", onClick: { openLink: { url: fileUrl } } }] : [])
+              { text: "📍 Abrir no Google Maps", onClick: { openLink: { url: mapsUrl } } },
+              { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } }
             ]
           }
         });
 
         const gChatPayload = {
-          text: `🚨 *Ocorrência Registrada [${id}]*\n` +
-                `🏢 *Ativo:* ${data.tipoAtivo}\n` +
-                `📋 *Problema:* ${data.problema}\n` +
-                `📍 *Local:* ${data.endereco}\n` +
-                `📍 *Mapa:* ${mapsUrl}\n` +
-                `📁 *Pasta Drive:* ${driveFolderUrl}\n` +
-                (fileUrl ? `📷 *Foto Direta:* ${fileUrl}\n` : ''),
+          text: `🚨 *Ocorrência Registrada [${id}]* — *${data.tipoAtivo}* (${data.problema})`,
           cardsV2: [{
             cardId: id,
             card: {
@@ -268,18 +260,13 @@ function dispararNotificacoes(id, data, photoResult, tipoEvento) {
         widgets.push({
           buttonList: {
             buttons: [
-              { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } },
-              ...(fileUrl ? [{ text: "📷 Abrir Foto da Solução", onClick: { openLink: { url: fileUrl } } }] : [])
+              { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } }
             ]
           }
         });
 
         const gChatResolved = {
-          text: `✅ *Ocorrência Resolvida [${id}]*\n` +
-                `👔 *Técnico:* ${data.tecnico}\n` +
-                `📋 *Nota:* ${data.observacoesTecnicas}\n` +
-                `📁 *Pasta Drive:* ${driveFolderUrl}\n` +
-                (fileUrl ? `📷 *Foto Solução:* ${fileUrl}\n` : ''),
+          text: `✅ *Ocorrência Concluída [${id}]* — Atendimento finalizado por ${data.tecnico}`,
           cardsV2: [{
             cardId: id + "_resolved",
             card: {
