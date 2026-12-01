@@ -2019,16 +2019,66 @@
       return R * c;
     }
 
+    async function uploadImageToCDN(base64Data) {
+      if (!base64Data || base64Data.startsWith("http")) return base64Data;
+      try {
+        const formData = new FormData();
+        const cleanBase64 = base64Data.includes(",") ? base64Data.split(",")[1] : base64Data;
+        formData.append("image", cleanBase64);
+        
+        const resp = await fetch("https://api.imgbb.com/1/upload?key=d3248ff2f7166dd6622839b83b38c227", {
+          method: "POST",
+          body: formData
+        });
+        const json = await resp.json();
+        if (json && json.data && json.data.url) {
+          return json.data.url;
+        }
+      } catch (e) {}
+      return base64Data;
+    }
+
     async function sendGoogleChatNotification(occurrence, type = "NOVA_OCORRENCIA") {
       if (!GOOGLE_CHAT_WEBHOOK_URL) return;
 
       const driveFolderUrl = "https://drive.google.com/drive/folders/1hbhx8Xq_HnZ3CVPf873qR6eqIhN84Ztf";
       const mapsUrl = `https://www.google.com/maps?q=${occurrence.latitude},${occurrence.longitude}`;
-      const photoUrl = (occurrence.fotos && occurrence.fotos.length > 0) ? occurrence.fotos[0] : occurrence.fotoProblemaUrl || "";
+      let rawPhoto = (occurrence.fotos && occurrence.fotos.length > 0) ? occurrence.fotos[0] : occurrence.fotoProblemaUrl || "";
+
+      let directImgUrl = rawPhoto;
+      if (directImgUrl && directImgUrl.startsWith("data:image")) {
+        directImgUrl = await uploadImageToCDN(directImgUrl);
+      }
 
       let payload = {};
 
       if (type === "NOVA_OCORRENCIA") {
+        const widgets = [
+          { decoratedText: { topLabel: "Ativo / Defeito", text: `<b>${occurrence.tipoAtivo}</b> — ${occurrence.problema}` } },
+          { decoratedText: { topLabel: "Endereço / Local", text: occurrence.endereco } },
+          { decoratedText: { topLabel: "Solicitante", text: occurrence.usuario } }
+        ];
+
+        // RENDERIZA A FOTO DIRETA INLINE DENTRO DO CARD DA MENSAGEM DO GOOGLE CHAT
+        if (directImgUrl && directImgUrl.startsWith("http")) {
+          widgets.push({
+            image: {
+              imageUrl: directImgUrl,
+              altText: "Evidência da Ocorrência"
+            }
+          });
+        }
+
+        widgets.push({
+          buttonList: {
+            buttons: [
+              { text: "📍 Abrir no Google Maps", onClick: { openLink: { url: mapsUrl } } },
+              { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } },
+              ...(directImgUrl && directImgUrl.startsWith("http") ? [{ text: "📷 Ver Foto em Alta Resolução", onClick: { openLink: { url: directImgUrl } } }] : [])
+            ]
+          }
+        });
+
         const textMessage = `🚨 *Ocorrência Registrada [${occurrence.id}]*\n` +
           `🏢 *Ativo:* ${occurrence.tipoAtivo}\n` +
           `📋 *Problema:* ${occurrence.problema}\n` +
@@ -2036,7 +2086,7 @@
           `📍 *Local:* ${occurrence.endereco}\n` +
           `📍 *Google Maps:* ${mapsUrl}\n` +
           `📁 *Pasta Drive eletro-ocorrencia:* ${driveFolderUrl}\n` +
-          (photoUrl && photoUrl.startsWith("http") ? `📷 *Foto no Drive:* ${photoUrl}\n` : '');
+          (directImgUrl && directImgUrl.startsWith("http") ? `📷 *Foto Direta:* ${directImgUrl}\n` : '');
 
         payload = {
           text: textMessage,
@@ -2049,29 +2099,44 @@
                 imageUrl: "https://www.eletromidia.com.br/icons/favicon.png",
                 imageType: "CIRCLE"
               },
-              sections: [{
-                widgets: [
-                  { decoratedText: { topLabel: "Ativo / Defeito", text: `<b>${occurrence.tipoAtivo}</b> — ${occurrence.problema}` } },
-                  { decoratedText: { topLabel: "Endereço / Local", text: occurrence.endereco } },
-                  {
-                    buttonList: {
-                      buttons: [
-                        { text: "📍 Abrir no Google Maps", onClick: { openLink: { url: mapsUrl } } },
-                        { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } }
-                      ]
-                    }
-                  }
-                ]
-              }]
+              sections: [{ widgets: widgets }]
             }
           }]
         };
       } else if (type === "CHAMADO_RESOLVIDO") {
+        let resolvePhoto = occurrence.fotoResolucaoUrl || "";
+        if (resolvePhoto && resolvePhoto.startsWith("data:image")) {
+          resolvePhoto = await uploadImageToCDN(resolvePhoto);
+        }
+
+        const widgets = [
+          { decoratedText: { topLabel: "Técnico Responsável", text: `<b>${occurrence.tecnicoResponsavel}</b>` } },
+          { decoratedText: { topLabel: "Observação Técnica", text: occurrence.observacoesTecnicas || "Finalizado com sucesso" } }
+        ];
+
+        if (resolvePhoto && resolvePhoto.startsWith("http")) {
+          widgets.push({
+            image: {
+              imageUrl: resolvePhoto,
+              altText: "Foto da Solução"
+            }
+          });
+        }
+
+        widgets.push({
+          buttonList: {
+            buttons: [
+              { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } },
+              ...(resolvePhoto && resolvePhoto.startsWith("http") ? [{ text: "📷 Ver Foto da Solução", onClick: { openLink: { url: resolvePhoto } } }] : [])
+            ]
+          }
+        });
+
         const textMessage = `✅ *Ocorrência Concluída [${occurrence.id}]*\n` +
           `👔 *Técnico:* ${occurrence.tecnicoResponsavel}\n` +
           `📋 *Obs Técnica:* ${occurrence.observacoesTecnicas}\n` +
           `📁 *Pasta Drive eletro-ocorrencia:* ${driveFolderUrl}\n` +
-          (occurrence.fotoResolucaoUrl && occurrence.fotoResolucaoUrl.startsWith("http") ? `📷 *Foto Solução:* ${occurrence.fotoResolucaoUrl}\n` : '');
+          (resolvePhoto && resolvePhoto.startsWith("http") ? `📷 *Foto Solução:* ${resolvePhoto}\n` : '');
 
         payload = {
           text: textMessage,
@@ -2084,19 +2149,7 @@
                 imageUrl: "https://www.eletromidia.com.br/icons/favicon.png",
                 imageType: "CIRCLE"
               },
-              sections: [{
-                widgets: [
-                  { decoratedText: { topLabel: "Técnico Responsável", text: `<b>${occurrence.tecnicoResponsavel}</b>` } },
-                  { decoratedText: { topLabel: "Observações", text: occurrence.observacoesTecnicas || "Finalizado com sucesso" } },
-                  {
-                    buttonList: {
-                      buttons: [
-                        { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } }
-                      ]
-                    }
-                  }
-                ]
-              }]
+              sections: [{ widgets: widgets }]
             }
           }]
         };

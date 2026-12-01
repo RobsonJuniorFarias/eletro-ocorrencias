@@ -65,10 +65,12 @@ function doPost(e) {
   }
 }
 
-// SALVA FOTO NA PASTA 'eletro-ocorrencia' DO GOOGLE DRIVE E RETORNA A URL DE VISUALIZAÇÃO DIRETA
+// SALVA FOTO NA PASTA 'eletro-ocorrencia' DO GOOGLE DRIVE E RETORNA A URL DE VISUALIZAÇÃO DIRETA + DIRETA INLINE
 function salvarImagemNoDrive(base64Data, prefixo, idOcorrencia) {
-  if (!base64Data) return "";
-  if (base64Data.startsWith("http://") || base64Data.startsWith("https://")) return base64Data;
+  if (!base64Data) return { fileUrl: "", directImgUrl: "" };
+  if (base64Data.startsWith("http://") || base64Data.startsWith("https://")) {
+    return { fileUrl: base64Data, directImgUrl: base64Data };
+  }
 
   try {
     let folder = DriveApp.getFolderById(CONFIG.DRIVE_FOLDER_ID);
@@ -77,23 +79,28 @@ function salvarImagemNoDrive(base64Data, prefixo, idOcorrencia) {
     const fileName = `${prefixo}_${idOcorrencia}_${new Date().getTime()}.jpg`;
     const file = folder.createFile(Utilities.newBlob(decoded, "image/jpeg", fileName));
     
-    // Concede acesso de visualização pública para o link abrir direto igual ao Google Forms
+    // Concede acesso de visualização pública com link liberado
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     
-    // URL de visualização direta
-    return file.getUrl();
+    const fileId = file.getId();
+    const fileUrl = `https://drive.google.com/file/d/${fileId}/view`;
+    // URL de imagem direta para renderização INLINE no Google Chat
+    const directImgUrl = `https://lh3.googleusercontent.com/d/${fileId}`;
+
+    return { fileUrl: fileUrl, directImgUrl: directImgUrl };
   } catch(e) {
-    return base64Data;
+    return { fileUrl: "", directImgUrl: "" };
   }
 }
 
 function criarNovaOcorrencia(data) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME) || SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  const idOcorrencia = "OC-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
+  const idOcorrencia = data.id || ("OC-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000));
   const dataCriacao = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
   const rawPhoto = (data.fotos && data.fotos.length > 0) ? data.fotos[0] : (data.fotoBase64 || "");
-  const fotoUrl = salvarImagemNoDrive(rawPhoto, "PROBLEMA", idOcorrencia);
+  const photoResult = salvarImagemNoDrive(rawPhoto, "PROBLEMA", idOcorrencia);
+  const fotoUrl = photoResult.fileUrl || rawPhoto;
 
   sheet.appendRow([
     idOcorrencia,
@@ -112,12 +119,13 @@ function criarNovaOcorrencia(data) {
     data.observacao || ""
   ]);
 
-  dispararNotificacoes(idOcorrencia, data, fotoUrl, "ABERTURA");
+  dispararNotificacoes(idOcorrencia, data, photoResult, "ABERTURA");
 
   return ContentService.createTextOutput(JSON.stringify({
     status: "success",
     id: idOcorrencia,
-    fotoUrl: fotoUrl
+    fotoUrl: fotoUrl,
+    directImgUrl: photoResult.directImgUrl
   })).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -142,7 +150,8 @@ function atualizarOcorrencia(data) {
     sheet.getRange(rowIndex, 10).setValue("Em Atendimento");
     sheet.getRange(rowIndex, 11).setValue(data.tecnico);
   } else if (data.status === "Resolvido") {
-    const fotoResUrl = salvarImagemNoDrive(data.fotoResolucaoBase64, "RESOLVIDO", data.id);
+    const photoResult = salvarImagemNoDrive(data.fotoResolucaoBase64, "RESOLVIDO", data.id);
+    const fotoResUrl = photoResult.fileUrl;
     const dataConclusao = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
     sheet.getRange(rowIndex, 10).setValue("Resolvido");
@@ -151,7 +160,7 @@ function atualizarOcorrencia(data) {
     sheet.getRange(rowIndex, 13).setValue(dataConclusao);
     sheet.getRange(rowIndex, 14).setValue(data.observacoesTecnicas || "Atendimento finalizado");
 
-    dispararNotificacoes(data.id, data, fotoResUrl, "RESOLUCAO");
+    dispararNotificacoes(data.id, data, photoResult, "RESOLUCAO");
   }
 
   return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
@@ -174,8 +183,12 @@ function excluirOcorrencia(data) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function dispararNotificacoes(id, data, fotoUrl, tipoEvento) {
+function dispararNotificacoes(id, data, photoResult, tipoEvento) {
   const mapsUrl = `https://www.google.com/maps?q=${data.latitude},${data.longitude}`;
+  const driveFolderUrl = "https://drive.google.com/drive/folders/1hbhx8Xq_HnZ3CVPf873qR6eqIhN84Ztf";
+
+  const fileUrl = typeof photoResult === "object" ? photoResult.fileUrl : photoResult;
+  const directImgUrl = typeof photoResult === "object" ? photoResult.directImgUrl : photoResult;
 
   if (tipoEvento === "ABERTURA") {
     if (CONFIG.GOOGLE_CHAT_WEBHOOK_URL && CONFIG.GOOGLE_CHAT_WEBHOOK_URL.startsWith("http")) {
@@ -186,15 +199,25 @@ function dispararNotificacoes(id, data, fotoUrl, tipoEvento) {
           { decoratedText: { topLabel: "Localização GPS", text: `${data.endereco || 'Ver coordenadas'}<br><a href="${mapsUrl}">📍 Abrir Google Maps</a>` } }
         ];
 
-        if (fotoUrl && fotoUrl.startsWith("http")) {
+        // RENDERIZA A IMAGEM DIRETA DENTRO DA MENSAGEM DO GOOGLE CHAT
+        if (directImgUrl && directImgUrl.startsWith("http")) {
           widgets.push({
-            buttonList: {
-              buttons: [
-                { text: "📷 Abrir Foto no Google Drive", onClick: { openLink: { url: fotoUrl } } }
-              ]
+            image: {
+              imageUrl: directImgUrl,
+              altText: "Evidência da Ocorrência"
             }
           });
         }
+
+        widgets.push({
+          buttonList: {
+            buttons: [
+              { text: "📍 Abrir Google Maps", onClick: { openLink: { url: mapsUrl } } },
+              { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } },
+              ...(fileUrl ? [{ text: "📷 Abrir Foto Direta", onClick: { openLink: { url: fileUrl } } }] : [])
+            ]
+          }
+        });
 
         const gChatPayload = {
           text: `🚨 *Ocorrência Registrada [${id}]*\n` +
@@ -202,7 +225,8 @@ function dispararNotificacoes(id, data, fotoUrl, tipoEvento) {
                 `📋 *Problema:* ${data.problema}\n` +
                 `📍 *Local:* ${data.endereco}\n` +
                 `📍 *Mapa:* ${mapsUrl}\n` +
-                (fotoUrl ? `📷 *Foto no Drive:* ${fotoUrl}\n` : ''),
+                `📁 *Pasta Drive:* ${driveFolderUrl}\n` +
+                (fileUrl ? `📷 *Foto Direta:* ${fileUrl}\n` : ''),
           cardsV2: [{
             cardId: id,
             card: {
@@ -232,21 +256,30 @@ function dispararNotificacoes(id, data, fotoUrl, tipoEvento) {
           { decoratedText: { topLabel: "Observação Técnica", text: data.observacoesTecnicas || "Finalizado com sucesso" } }
         ];
 
-        if (fotoUrl && fotoUrl.startsWith("http")) {
+        if (directImgUrl && directImgUrl.startsWith("http")) {
           widgets.push({
-            buttonList: {
-              buttons: [
-                { text: "📷 Foto da Solução no Drive", onClick: { openLink: { url: fotoUrl } } }
-              ]
+            image: {
+              imageUrl: directImgUrl,
+              altText: "Foto da Solução"
             }
           });
         }
+
+        widgets.push({
+          buttonList: {
+            buttons: [
+              { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } },
+              ...(fileUrl ? [{ text: "📷 Abrir Foto da Solução", onClick: { openLink: { url: fileUrl } } }] : [])
+            ]
+          }
+        });
 
         const gChatResolved = {
           text: `✅ *Ocorrência Resolvida [${id}]*\n` +
                 `👔 *Técnico:* ${data.tecnico}\n` +
                 `📋 *Nota:* ${data.observacoesTecnicas}\n` +
-                (fotoUrl ? `📷 *Foto Solução:* ${fotoUrl}\n` : ''),
+                `📁 *Pasta Drive:* ${driveFolderUrl}\n` +
+                (fileUrl ? `📷 *Foto Solução:* ${fileUrl}\n` : ''),
           cardsV2: [{
             cardId: id + "_resolved",
             card: {
