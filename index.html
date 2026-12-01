@@ -118,6 +118,7 @@
             <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@4yousee.com.br</span>
             <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@redeeletromidia.com.br</span>
           </div>
+          <p class="text-[10px] text-amber-400 pt-1">💡 Dica Admin: Use <strong class="underline font-mono">ti@eletromidia.com.br</strong> para privilégios de gerenciar e apagar chamados.</p>
         </div>
 
         <div id="ssoErrorMsg" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 p-3 rounded-xl font-medium flex items-center gap-1.5 text-left">
@@ -140,6 +141,7 @@
       <div>
         <h1 class="text-xs font-black tracking-tight text-white flex items-center gap-1.5 uppercase">
           OPS <span class="text-[10px] px-1.5 py-0.2 rounded bg-[#FF4F00]/20 text-[#FF4F00] font-bold border border-[#FF4F00]/30">PWA</span>
+          <span id="adminBadge" class="hidden text-[10px] px-2 py-0.2 rounded bg-purple-500/20 text-purple-300 font-bold border border-purple-500/40">ADMIN</span>
         </h1>
         <p id="headerUserBadge" class="text-[11px] text-slate-400">Ocorrências de Campo</p>
       </div>
@@ -150,7 +152,7 @@
       <!-- Cloud Sync Button -->
       <button onclick="openCloudConfigModal()" title="Configurar Conexão Cloud DB" class="bg-[#1b2028] hover:bg-slate-800 border border-[#353d49] text-cyan-400 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1">
         <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
-        <span class="hidden sm:inline">Nuvem</span>
+        <span class="hidden sm:inline">Nuvem DB</span>
       </button>
 
       <div id="userAvatarWrapper" class="hidden flex items-center gap-2 bg-[#1b2028] border border-[#353d49] px-2 py-1 rounded-xl">
@@ -172,7 +174,7 @@
     <div class="bg-[#282e38] border border-[#FF4F00]/40 p-3.5 rounded-2xl flex items-center justify-between text-xs shadow-md">
       <div class="flex items-center gap-2 text-slate-200">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-        <span class="font-medium text-[11px] text-slate-300">Google Chat: <strong class="text-[#FF4F00]">UTF-8 + Múltiplas Fotos Habilitadas</strong></span>
+        <span class="font-medium text-[11px] text-slate-300">Google Chat Webhook: <strong class="text-[#FF4F00]">CardsV2 + Imagens Habilitadas</strong></span>
       </div>
       <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">Ativo</span>
     </div>
@@ -185,7 +187,7 @@
           <i data-lucide="alert-triangle" class="w-5 h-5 text-[#FF4F00]"></i>
           Nova Ocorrência / Formulário
         </h2>
-        <p class="text-xs text-slate-400 mt-1">Você pode tirar ou anexar <strong>múltiplas fotos</strong> do problema antes de enviar.</p>
+        <p class="text-xs text-slate-400 mt-1">Você pode tirar ou anexar <strong>múltiplas fotos</strong> antes de enviar para o Google Chat e Fila Geral.</p>
       </div>
 
       <!-- Form Card -->
@@ -436,7 +438,7 @@
       <div class="flex items-center justify-between border-b border-[#353d49] pb-3">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
           <i data-lucide="cloud" class="w-5 h-5 text-cyan-400"></i>
-          Configuração do Google Chat & Nuvem
+          Conexão Cloud DB & Google Chat
         </h3>
         <button onclick="closeCloudConfigModal()" class="text-slate-400 hover:text-white p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -444,6 +446,11 @@
       </div>
 
       <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3 bg-[#1b2028] border border-[#353d49] rounded-xl space-y-1">
+          <p class="font-bold text-cyan-400 flex items-center gap-1"><i data-lucide="info" class="w-4 h-4"></i> Como sincronizar a Fila Geral entre todos os celulares?</p>
+          <p class="text-[11px] text-slate-400">Para que os chamados enviados por qualquer colaborador apareçam instantaneamente no celular de todos os técnicos, insira a URL da API do Google Apps Script ou Cloud DB abaixo.</p>
+        </div>
+
         <div>
           <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Webhook do Google Chat (Espaço Eletromidia)</label>
           <input type="url" id="googleChatWebhookInput"
@@ -451,13 +458,13 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">URL da API / Google Apps Script (Opcional)</label>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">URL da API / Google Apps Script (Sincronização em Nuvem)</label>
           <input type="url" id="cloudApiUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
             class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono">
         </div>
 
         <button onclick="saveCloudConfig()" class="w-full py-3 bg-[#FF4F00] hover:bg-[#E64500] text-white font-bold text-xs rounded-xl shadow-lg flex items-center justify-center gap-1.5">
-          <i data-lucide="save" class="w-4 h-4"></i> Salvar e Testar Conexão do Google Chat
+          <i data-lucide="save" class="w-4 h-4"></i> Salvar e Testar Conexão
         </button>
       </div>
     </div>
@@ -569,6 +576,9 @@
     // DOMÍNIOS CORPORATIVOS PERMITIDOS
     const ALLOWED_DOMAINS = ["aqui.globo", "eletromidia.com.br", "4yousee.com.br", "redeeletromidia.com.br"];
 
+    // LISTA DE E-MAILS COM ADMIN PRIVILEGES (COMO TI)
+    const ADMIN_EMAILS = ["ti@eletromidia.com.br", "admin@eletromidia.com.br", "suporte@eletromidia.com.br"];
+
     // GOOGLE CHAT WEBHOOK URL DA ELETROMIDIA
     let GOOGLE_CHAT_WEBHOOK_URL = localStorage.getItem("eletro_google_chat_webhook") || "https://chat.googleapis.com/v1/spaces/AAQApitvSo8/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=f6oEJBvsl2kUcFiBMIFOeF9JGuRDMFv4z1dBxTRFMbw";
 
@@ -633,7 +643,7 @@
       renderOccurrences();
     }
 
-    // ENVIO COM UTF-8 GARANTIDO E EMOJIS COMPATÍVEIS PARA O GOOGLE CHAT
+    // ENVIO COM UTF-8 GARANTIDO, CARDS V2 E WIDGET DE IMAGEM PARA O GOOGLE CHAT
     async function sendGoogleChatNotification(occ, type = "NOVA_OCORRENCIA") {
       if (!GOOGLE_CHAT_WEBHOOK_URL) return;
 
@@ -660,34 +670,63 @@
         `📍 *Navegação GPS:* ${mapsUrl}\n` +
         `📋 *Motivo / Problema:* ${occ.problema}\n` +
         (occ.observacoesTecnicas ? `📋 *Observação:* ${occ.observacoesTecnicas}\n` : '') +
-        `🖼️ *Fotos Anexadas:* ${numFotos} foto(s) de evidência\n` +
+        `🖼️ *Fotos Anexadas:* ${numFotos} foto(s) registrada(s)\n` +
         (occ.tecnicoResponsavel ? `👔 *Técnico Responsável:* ${occ.tecnicoResponsavel}\n` : '') +
         `⌚ *Recebido em:* ${occ.dataCriacao}`;
 
-      const payload = {
-        text: textMessage
-      };
+      const cardWidgets = [
+        {
+          decoratedText: {
+            topLabel: "Solicitante",
+            text: `<b>${userName}</b> (${userEmail})`,
+            startIcon: { knownIcon: "PERSON" }
+          }
+        },
+        {
+          decoratedText: {
+            topLabel: "Ativo / Problema",
+            text: `<b>${occ.tipoAtivo}</b> — ${occ.problema}`,
+            startIcon: { knownIcon: "DESCRIPTION" }
+          }
+        },
+        {
+          decoratedText: {
+            topLabel: "Localização",
+            text: `${occ.endereco}<br><a href="${mapsUrl}">📍 Abrir Google Maps</a>`,
+            startIcon: { knownIcon: "MAP_PIN" }
+          }
+        }
+      ];
 
-      // Se houver fotos em URL pública http/https, inclui card com a imagem
+      // Se houver fotos em URL pública http/https, insere no card do Google Chat
       const validPhotoUrls = (occ.fotos || [occ.fotoProblemaUrl]).filter(f => f && f.startsWith("http"));
       if (validPhotoUrls.length > 0) {
-        payload.cardsV2 = [
+        validPhotoUrls.forEach(u => {
+          cardWidgets.push({ image: { imageUrl: u } });
+        });
+      }
+
+      const payload = {
+        text: textMessage,
+        cardsV2: [
           {
-            cardId: "photoGalleryCard",
+            cardId: "eletroCard",
             card: {
               header: {
-                title: "📸 Evidências do Chamado",
-                subtitle: `${numFotos} foto(s) registrada(s)`
+                title: "🚨 ELETROMIDIA OCORRÊNCIAS",
+                subtitle: `ID: ${occ.id} • ${numFotos} Foto(s)`,
+                imageUrl: "https://www.eletromidia.com.br/icons/favicon.png",
+                imageType: "CIRCLE"
               },
               sections: [
                 {
-                  widgets: validPhotoUrls.map(url => ({ image: { imageUrl: url } }))
+                  widgets: cardWidgets
                 }
               ]
             }
           }
-        ];
-      }
+        ]
+      };
 
       try {
         await fetch(GOOGLE_CHAT_WEBHOOK_URL, {
@@ -737,8 +776,9 @@
       }
     }
 
+    // SIMULAR LOGIN GOOGLE SSO (CAMPO DE ENTRADA VAZIO COM EXEMPLO)
     function simulateGoogleLogin() {
-      const email = prompt("Digite seu e-mail do Google corporativo:\nEx: carlos@eletromidia.com.br ou aline.quadros@4yousee.com.br", "aline.quadros@4yousee.com.br");
+      const email = prompt("Digite seu e-mail corporativo do Google:\nExemplo: seu.nome@eletromidia.com.br ou ti@eletromidia.com.br", "");
       if (!email) return;
       const name = email.split("@")[0].replace(".", " ").replace(/\b\w/g, l => l.toUpperCase());
       processSSOLogin(name, email, `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=FF4F00&color=fff`);
@@ -755,12 +795,13 @@
       }
 
       errorMsg.classList.add("hidden");
-      currentUser = { name, email, domain: domain.toLowerCase(), picture: picture || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=FF4F00&color=fff` };
+      const isAdmin = ADMIN_EMAILS.includes(email.toLowerCase());
+      currentUser = { name, email, domain: domain.toLowerCase(), picture: picture || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=FF4F00&color=fff`, isAdmin };
       localStorage.setItem("eletro_sso_user", JSON.stringify(currentUser));
       
       document.getElementById("ssoLoginModal").classList.add("hidden");
       updateUserHeader();
-      showToast(`Bem-vindo(a), ${currentUser.name}!`, "success");
+      showToast(`Bem-vindo(a), ${currentUser.name}! ${isAdmin ? '(Modo Administrador TI Ativo)' : ''}`, "success");
       fetchBackendOccurrences();
     }
 
@@ -770,6 +811,12 @@
       document.getElementById("userNameHeader").innerText = currentUser.name;
       document.getElementById("userAvatarImg").src = currentUser.picture;
       document.getElementById("userAvatarWrapper").classList.remove("hidden");
+
+      if (currentUser.isAdmin) {
+        document.getElementById("adminBadge").classList.remove("hidden");
+      } else {
+        document.getElementById("adminBadge").classList.add("hidden");
+      }
     }
 
     function checkSSOUser() {
@@ -1136,6 +1183,30 @@
       switchTab('tech');
     }
 
+    // EXCLUIR OCORRÊNCIA (APENAS PARA ADMIN TI OU CRIADOR)
+    async function deleteTicket(ticketId) {
+      if (!confirm(`Tem certeza que deseja apagar permanentemente a solicitação ${ticketId}?`)) return;
+
+      const index = occurrences.findIndex(o => o.id === ticketId);
+      if (index !== -1) {
+        occurrences.splice(index, 1);
+        saveLocalOccurrences(true);
+
+        if (BACKEND_API_URL) {
+          try {
+            await fetch(BACKEND_API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json; charset=UTF-8" },
+              body: JSON.stringify({ action: "EXCLUIR", id: ticketId })
+            });
+          } catch(e) {}
+        }
+
+        renderOccurrences();
+        showToast(`Solicitação ${ticketId} removida com sucesso.`, "info");
+      }
+    }
+
     // MÓDULO HISTÓRICO & FILA TÉCNICA
     function setFilterStatus(status) {
       activeFilterStatus = status;
@@ -1153,6 +1224,7 @@
       const container = document.getElementById("techQueueContainer");
       const searchQuery = document.getElementById("techSearchInput")?.value.toLowerCase() || "";
       const myEmail = currentUser ? currentUser.email : "";
+      const isAdmin = currentUser ? currentUser.isAdmin : false;
 
       // FILTRAGEM POR ESCOPO: 'MINHAS' (DO USUÁRIO LOGADO) OU 'TODAS' (FILA GERAL TÉCNICA)
       let scopeOccurrences = occurrences;
@@ -1189,7 +1261,7 @@
             <div class="bg-[#282e38] border border-[#353d49] rounded-2xl p-8 text-center space-y-2">
               <i data-lucide="check-circle" class="w-10 h-10 text-slate-600 mx-auto"></i>
               <p class="text-sm font-semibold text-slate-300">Nenhuma ocorrência na Fila Geral.</p>
-              <p class="text-xs text-slate-500">Submeta uma nova solicitação na aba "Reportar".</p>
+              <p class="text-xs text-slate-500">Submeta uma nova solicitação na aba "Reportar" ou configure a URL da API Cloud em <strong class="text-cyan-400 cursor-pointer" onclick="openCloudConfigModal()">Nuvem DB</strong> para sincronizar chamados de outros aparelhos.</p>
             </div>
           `;
         }
@@ -1214,6 +1286,7 @@
         const occPhotos = occ.fotos || (occ.fotoProblemaUrl ? [occ.fotoProblemaUrl] : []);
 
         const isAssignedTech = occ.tecnicoResponsavel && occ.tecnicoResponsavel.includes(myEmail);
+        const isOwner = occ.usuario && occ.usuario.includes(myEmail);
 
         return `
           <div class="bg-[#282e38] border border-[#353d49] rounded-2xl p-4 space-y-3.5 shadow-md hover:border-slate-600 transition-all">
@@ -1226,10 +1299,19 @@
                 <h4 class="text-sm font-bold text-white mt-1">${occ.tipoAtivo}</h4>
                 <p class="text-[11px] text-slate-400">Por: <strong class="text-slate-200">${occ.usuario ? occ.usuario.split('(')[0] : 'Colaborador'}</strong></p>
               </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${badgeClass} flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full ${statusDot}"></span>
-                ${occ.status}
-              </span>
+              <div class="flex flex-col items-end gap-1">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${badgeClass} flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full ${statusDot}"></span>
+                  ${occ.status}
+                </span>
+
+                <!-- Botão de Apagar para Admin TI ou Criador -->
+                ${(isAdmin || isOwner) ? `
+                  <button onclick="deleteTicket('${occ.id}')" title="Apagar Solicitação" class="text-[10px] text-rose-400 hover:text-rose-300 hover:underline flex items-center gap-1 pt-0.5">
+                    <i data-lucide="trash-2" class="w-3 h-3"></i> Apagar
+                  </button>
+                ` : ''}
+              </div>
             </div>
 
             <div class="bg-[#1b2028] p-3 rounded-xl border border-[#353d49] space-y-2">
@@ -1284,7 +1366,7 @@
                   </button>
                 ` : ''}
 
-                ${occ.status === 'Em Atendimento' && (isAssignedTech || !occ.tecnicoResponsavel) ? `
+                ${occ.status === 'Em Atendimento' && (isAssignedTech || !occ.tecnicoResponsavel || isAdmin) ? `
                   <button onclick="openModalResolve('${occ.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-md">
                     <i data-lucide="check" class="w-3.5 h-3.5"></i> Resolver
                   </button>
