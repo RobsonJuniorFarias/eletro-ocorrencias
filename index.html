@@ -10,10 +10,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="shortcut icon" href="https://www.eletromidia.com.br/icons/favicon.png" type="image/png">
 
-  <!-- Google Fonts: Rethink Sans & Inter -->
+  <!-- Google Fonts: Rethink Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+
+  <!-- Google Identity Services SDK (Google SSO) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -62,9 +65,12 @@
     }
   </style>
 </head>
-<body class="h-full flex flex-col antialiased selection:bg-[#FF4F00] selection:text-white pb-20">
+<body class="h-full flex flex-col antialiased selection:bg-[#FF4F00] selection:text-white pb-36">
 
-  <!-- SSO LOGIN MODAL (GATEKEEPER) -->
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- SSO LOGIN MODAL (GOOGLE IDENTITY GATEKEEPER) -->
   <div id="ssoLoginModal" class="fixed inset-0 z-50 bg-[#1b2028]/95 backdrop-blur-xl flex items-center justify-center p-4">
     <div class="bg-[#282e38] border border-[#353d49] rounded-3xl max-w-md w-full p-6 space-y-6 shadow-2xl relative overflow-hidden">
       
@@ -81,40 +87,45 @@
         <p class="text-xs text-slate-400">Acesso restrito para colaboradores e técnicos autorizados.</p>
       </div>
 
-      <!-- Form -->
-      <form id="ssoLoginForm" onsubmit="handleSSOLogin(event)" class="space-y-4 relative z-10">
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Nome Completo</label>
-          <input type="text" id="ssoName" required placeholder="Seu Nome"
-            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00] transition-all">
+      <!-- Google Sign-In Container -->
+      <div class="space-y-4 relative z-10 text-center">
+        
+        <div class="p-4 bg-[#1b2028] border border-[#353d49] rounded-2xl space-y-3">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">Autenticação Corporativa SSO</label>
+          
+          <!-- Official Google Button Render Target -->
+          <div id="googleBtnWrapper" class="flex justify-center my-2"></div>
+
+          <!-- Fallback Quick Google SSO Button (Instant Demo) -->
+          <button type="button" onclick="simulateGoogleLogin()"
+            class="w-full py-3 px-4 bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2.5 transition-all">
+            <svg class="w-4 h-4" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+            </svg>
+            Entrar com Conta do Google
+          </button>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">E-mail Corporativo Autorizado</label>
-          <input type="email" id="ssoEmail" required placeholder="seunome@eletromidia.com.br"
-            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00] transition-all">
-          
-          <!-- Allowed Domains Badge -->
-          <div class="mt-2.5 text-[11px] text-slate-400 space-y-1.5">
-            <p class="font-medium text-slate-300">Domínios autorizados para acesso:</p>
-            <div class="flex flex-wrap gap-1">
-              <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@aqui.globo</span>
-              <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@eletromidia.com.br</span>
-              <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@4yousse.com.br</span>
-              <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@redeeletromidia.com.br</span>
-            </div>
+        <!-- Allowed Domains List -->
+        <div class="text-[11px] text-slate-400 space-y-1.5 text-left">
+          <p class="font-medium text-slate-300">Apenas e-mails dos domínios corporativos:</p>
+          <div class="flex flex-wrap gap-1">
+            <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@aqui.globo</span>
+            <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@eletromidia.com.br</span>
+            <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@4yousse.com.br</span>
+            <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@redeeletromidia.com.br</span>
           </div>
         </div>
 
-        <div id="ssoErrorMsg" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 p-3 rounded-xl font-medium flex items-center gap-1.5">
+        <div id="ssoErrorMsg" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 p-3 rounded-xl font-medium flex items-center gap-1.5 text-left">
           <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
-          <span id="ssoErrorText">E-mail não pertence a um domínio corporativo autorizado.</span>
+          <span id="ssoErrorText">E-mail não autorizado.</span>
         </div>
 
-        <button type="submit" class="w-full py-3.5 px-6 bg-[#FF4F00] hover:bg-[#E64500] text-white font-bold text-sm rounded-xl shadow-lg shadow-[#FF4F00]/20 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
-          <i data-lucide="log-in" class="w-4 h-4"></i> Entrar com SSO Corporativo
-        </button>
-      </form>
+      </div>
 
     </div>
   </div>
@@ -136,6 +147,10 @@
 
     <!-- User Profile & Logout -->
     <div class="flex items-center space-x-2">
+      <div id="userAvatarWrapper" class="hidden flex items-center gap-2 bg-[#1b2028] border border-[#353d49] px-2 py-1 rounded-xl">
+        <img id="userAvatarImg" src="" class="w-6 h-6 rounded-full object-cover">
+        <span id="userNameHeader" class="text-xs font-semibold text-slate-200 hidden sm:inline"></span>
+      </div>
       <button onclick="handleLogout()" title="Sair do SSO" class="bg-[#1b2028] hover:bg-slate-800 border border-[#353d49] text-slate-300 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1">
         <i data-lucide="log-out" class="w-3.5 h-3.5 text-rose-400"></i>
         <span class="hidden sm:inline">Sair</span>
@@ -177,7 +192,6 @@
 
           <!-- Dual Buttons Container -->
           <div id="photoPlaceholder" class="grid grid-cols-2 gap-3">
-            <!-- Opção 1: Câmera -->
             <button type="button" onclick="document.getElementById('cameraInput').click()"
               class="border border-[#353d49] hover:border-[#FF4F00]/60 bg-[#1b2028] p-4 rounded-2xl text-center transition-all group flex flex-col items-center justify-center gap-2">
               <div class="w-10 h-10 rounded-full bg-[#FF4F00]/10 border border-[#FF4F00]/30 text-[#FF4F00] flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -189,7 +203,6 @@
               </div>
             </button>
 
-            <!-- Opção 2: Galeria -->
             <button type="button" onclick="document.getElementById('galleryInput').click()"
               class="border border-[#353d49] hover:border-amber-500/60 bg-[#1b2028] p-4 rounded-2xl text-center transition-all group flex flex-col items-center justify-center gap-2">
               <div class="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -302,11 +315,13 @@
             class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00] transition-all resize-none"></textarea>
         </div>
 
-        <!-- Submit Button -->
-        <button type="submit" id="btnSubmit" class="w-full py-4 px-6 bg-[#FF4F00] hover:bg-[#E64500] text-white font-bold text-base rounded-2xl shadow-lg shadow-[#FF4F00]/20 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
-          <i data-lucide="send" class="w-5 h-5"></i>
-          <span>Enviar Ocorrência</span>
-        </button>
+        <!-- Submit Button (Garantindo Margem para Não Sobrepor) -->
+        <div class="pt-2 pb-6">
+          <button type="submit" id="btnSubmit" class="w-full py-4 px-6 bg-[#FF4F00] hover:bg-[#E64500] text-white font-bold text-base rounded-2xl shadow-xl shadow-[#FF4F00]/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+            <i data-lucide="send" class="w-5 h-5"></i>
+            <span>Enviar Ocorrência</span>
+          </button>
+        </div>
 
       </form>
     </section>
@@ -314,6 +329,19 @@
     <!-- MÓDULO 2: PAINEL DO TÉCNICO -->
     <section id="moduleTech" class="space-y-5 hidden">
       
+      <!-- Role Switcher Badge -->
+      <div class="flex items-center justify-between bg-[#282e38] p-3 rounded-2xl border border-[#353d49]">
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400 font-medium">Modo de Acesso:</span>
+          <span id="roleDisplayBadge" class="text-xs px-2.5 py-1 rounded-full font-bold bg-[#FF4F00]/20 text-[#FF4F00] border border-[#FF4F00]/30">
+            Técnico / Operação
+          </span>
+        </div>
+        <button onclick="requestNotificationPermission()" title="Ativar Notificações" class="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1">
+          <i data-lucide="bell" class="w-3.5 h-3.5"></i> Notificações
+        </button>
+      </div>
+
       <!-- Stats Header -->
       <div class="grid grid-cols-3 gap-3">
         <div class="bg-[#282e38] p-3.5 rounded-2xl border border-[#353d49] shadow-sm text-center">
@@ -368,8 +396,8 @@
 
   </main>
 
-  <!-- BOTTOM NAVIGATION BAR -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#282e38]/95 backdrop-blur-lg border-t border-[#353d49] py-2.5 px-6 max-w-lg mx-auto flex items-center justify-around shadow-2xl">
+  <!-- BOTTOM NAVIGATION BAR (COM Z-INDEX E BLUR AJUSTADO) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#282e38]/95 backdrop-blur-md border-t border-[#353d49] py-3 px-6 max-w-lg mx-auto flex items-center justify-around shadow-2xl">
     <button onclick="switchTab('report')" id="navReportBtn" class="flex flex-col items-center gap-1 text-[#FF4F00] font-bold transition-all">
       <i data-lucide="camera" class="w-6 h-6"></i>
       <span class="text-[11px]">Reportar</span>
@@ -382,6 +410,45 @@
       <span class="text-[11px]">Fila Técnica</span>
     </button>
   </nav>
+
+  <!-- MODAL: CHAT DE COMUNICAÇÃO DIRETA TÉCNICO <-> REPORTADOR -->
+  <div id="modalChat" class="fixed inset-0 z-50 bg-[#1b2028]/85 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="bg-[#282e38] border border-[#353d49] rounded-3xl max-w-md w-full h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      
+      <!-- Chat Header -->
+      <div class="p-4 border-b border-[#353d49] flex items-center justify-between bg-[#232933]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#FF4F00]/20 text-[#FF4F00] flex items-center justify-center border border-[#FF4F00]/30">
+            <i data-lucide="message-square" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+              Chat do Chamado <span id="chatTicketId" class="text-[#FF4F00] font-mono"></span>
+            </h3>
+            <p id="chatTicketTitle" class="text-[11px] text-slate-400 line-clamp-1">Ativo / Problema</p>
+          </div>
+        </div>
+        <button onclick="closeModalChat()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Messages History Container -->
+      <div id="chatMessagesContainer" class="flex-1 p-4 overflow-y-auto space-y-3 bg-[#1b2028]">
+        <!-- Dynamic chat bubbles -->
+      </div>
+
+      <!-- Chat Input Footer -->
+      <form onsubmit="handleSendChatMessage(event)" class="p-3 border-t border-[#353d49] bg-[#232933] flex items-center gap-2">
+        <input type="text" id="chatInputText" placeholder="Escreva uma pergunta ou atualização..." required
+          class="flex-1 bg-[#1b2028] border border-[#353d49] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00]">
+        <button type="submit" class="bg-[#FF4F00] hover:bg-[#E64500] text-white p-2.5 rounded-xl shadow-md flex items-center justify-center">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+    </div>
+  </div>
 
   <!-- MODAL: RESOLVER OCORRÊNCIA -->
   <div id="modalResolve" class="fixed inset-0 z-50 bg-[#1b2028]/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
@@ -463,6 +530,7 @@
     let selectedAsset = "";
     let selectedFault = "";
     let activeFilterStatus = "TODOS";
+    let activeChatTicketId = null;
 
     // MOCK DATA INICIAL
     let occurrences = [
@@ -480,7 +548,10 @@
         tecnicoResponsavel: "",
         fotoResolucaoUrl: "",
         dataConclusao: "",
-        observacoesTecnicas: ""
+        observacoesTecnicas: "",
+        mensagens: [
+          { autor: "Carlos Silva", email: "carlos@eletromidia.com.br", texto: "Painel apagou por volta das 09h após oscilação de energia.", data: "01/12/2026 09:16:00", perfil: "reportador" }
+        ]
       },
       {
         id: "OC-2025-0888",
@@ -496,7 +567,11 @@
         tecnicoResponsavel: "Roberto Lima (roberto@redeeletromidia.com.br)",
         fotoResolucaoUrl: "",
         dataConclusao: "",
-        observacoesTecnicas: ""
+        observacoesTecnicas: "",
+        mensagens: [
+          { autor: "Fernanda Costa", email: "fernanda@aqui.globo", texto: "O logo da tela congelou e não atualiza a programação.", data: "01/12/2026 08:31:00", perfil: "reportador" },
+          { autor: "Roberto Lima", email: "roberto@redeeletromidia.com.br", texto: "Estou a caminho da estação com o leitor de sinal.", data: "01/12/2026 08:45:00", perfil: "tecnico" }
+        ]
       }
     ];
 
@@ -507,53 +582,154 @@
       loadLocalOccurrences();
       fetchGPSLocation();
       renderOccurrences();
-      fetchBackendOccurrences();
+      initGoogleIdentity();
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(err => console.log('SW error:', err));
       }
     });
 
-    // SSO LOGIN SYSTEM
-    function checkSSOUser() {
-      const stored = localStorage.getItem("eletro_sso_user");
-      if (stored) {
+    // GOOGLE IDENTITY SERVICES INTEGRATION
+    function initGoogleIdentity() {
+      if (window.google && google.accounts) {
         try {
-          currentUser = JSON.parse(stored);
-          document.getElementById("ssoLoginModal").classList.add("hidden");
-          document.getElementById("headerUserBadge").innerHTML = `<span class="text-[#FF4F00] font-medium">${currentUser.name}</span> (${currentUser.email})`;
-          return;
+          google.accounts.id.initialize({
+            client_id: "SEU_CLIENT_ID_GOOGLE.apps.googleusercontent.com",
+            callback: handleGoogleCredentialResponse
+          });
+          google.accounts.id.renderButton(
+            document.getElementById("googleBtnWrapper"),
+            { theme: "outline", size: "large", text: "continue_with", shape: "pill", width: 280 }
+          );
         } catch(e) {}
       }
-      document.getElementById("ssoLoginModal").classList.remove("hidden");
     }
 
-    function handleSSOLogin(e) {
-      e.preventDefault();
-      const name = document.getElementById("ssoName").value.trim();
-      const email = document.getElementById("ssoEmail").value.trim().toLowerCase();
+    function handleGoogleCredentialResponse(response) {
+      if (!response.credential) return;
+      const decoded = parseJwt(response.credential);
+      if (decoded && decoded.email) {
+        processSSOLogin(decoded.name || decoded.email.split("@")[0], decoded.email, decoded.picture);
+      }
+    }
+
+    function parseJwt(token) {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(window.atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+        return JSON.parse(jsonPayload);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function simulateGoogleLogin() {
+      const email = prompt("Digite seu e-mail do Google corporativo para teste:\nEx: carlos@eletromidia.com.br ou fernanda@aqui.globo", "colaborador@eletromidia.com.br");
+      if (!email) return;
+      const name = email.split("@")[0].replace(".", " ").replace(/\b\w/g, l => l.toUpperCase());
+      processSSOLogin(name, email, `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=FF4F00&color=fff`);
+    }
+
+    function processSSOLogin(name, email, picture) {
+      const domain = email.split("@")[1];
       const errorMsg = document.getElementById("ssoErrorMsg");
 
-      const domain = email.split("@")[1];
-      if (!domain || !ALLOWED_DOMAINS.includes(domain)) {
+      if (!domain || !ALLOWED_DOMAINS.includes(domain.toLowerCase())) {
         document.getElementById("ssoErrorText").innerText = `O e-mail '@${domain || 'inválido'}' não é um domínio corporativo autorizado. Domínios permitidos: @aqui.globo, @eletromidia.com.br, @4yousse.com.br e @redeeletromidia.com.br.`;
         errorMsg.classList.remove("hidden");
         return;
       }
 
       errorMsg.classList.add("hidden");
-      currentUser = { name, email, domain };
+      currentUser = { name, email, domain: domain.toLowerCase(), picture: picture || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=FF4F00&color=fff` };
       localStorage.setItem("eletro_sso_user", JSON.stringify(currentUser));
+      
       document.getElementById("ssoLoginModal").classList.add("hidden");
-      document.getElementById("headerUserBadge").innerHTML = `<span class="text-[#FF4F00] font-medium">${currentUser.name}</span> (${currentUser.email})`;
+      updateUserHeader();
+      showToast(`Bem-vindo(a), ${currentUser.name}!`, "success");
+    }
+
+    function updateUserHeader() {
+      if (!currentUser) return;
+      document.getElementById("headerUserBadge").innerText = `${currentUser.email}`;
+      document.getElementById("userNameHeader").innerText = currentUser.name;
+      document.getElementById("userAvatarImg").src = currentUser.picture;
+      document.getElementById("userAvatarWrapper").classList.remove("hidden");
+    }
+
+    function checkSSOUser() {
+      const stored = localStorage.getItem("eletro_sso_user");
+      if (stored) {
+        try {
+          currentUser = JSON.parse(stored);
+          document.getElementById("ssoLoginModal").classList.add("hidden");
+          updateUserHeader();
+          return;
+        } catch(e) {}
+      }
+      document.getElementById("ssoLoginModal").classList.remove("hidden");
     }
 
     function handleLogout() {
-      if (confirm("Deseja encerrar sua sessão SSO?")) {
+      if (confirm("Deseja encerrar sua sessão SSO do Google?")) {
         localStorage.removeItem("eletro_sso_user");
         currentUser = null;
+        document.getElementById("userAvatarWrapper").classList.add("hidden");
         document.getElementById("ssoLoginModal").classList.remove("hidden");
       }
+    }
+
+    // SYSTEM NOTIFICATIONS & TOASTS
+    function requestNotificationPermission() {
+      if ("Notification" in window) {
+        Notification.requestPermission().then(permission => {
+          if (permission === "granted") {
+            showToast("Notificações ativadas com sucesso!", "success");
+          } else {
+            showToast("Permissão de notificação negada no navegador.", "warning");
+          }
+        });
+      } else {
+        showToast("Seu navegador não suporta notificações de sistema.", "info");
+      }
+    }
+
+    function sendSystemNotification(title, body) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body, icon: "https://www.eletromidia.com.br/icons/favicon.png" });
+      }
+      showToast(`${title}: ${body}`, "info");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      
+      let borderClass = "border-slate-700 bg-[#282e38] text-white";
+      if (type === "success") borderClass = "border-emerald-500/50 bg-emerald-950/90 text-emerald-200";
+      if (type === "warning") borderClass = "border-amber-500/50 bg-amber-950/90 text-amber-200";
+
+      toast.className = `p-3 rounded-2xl border text-xs font-semibold shadow-2xl flex items-center justify-between pointer-events-auto transition-all transform translate-y-2 opacity-0 ${borderClass}`;
+      toast.innerHTML = `
+        <div class="flex items-center gap-2">
+          <i data-lucide="bell" class="w-4 h-4 flex-shrink-0"></i>
+          <span>${message}</span>
+        </div>
+        <button onclick="this.parentElement.remove()" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      `;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      }, 10);
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0");
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
     }
 
     // TROCA DE ABAS
@@ -577,7 +753,7 @@
       }
     }
 
-    // GEOLOCALIZAÇÃO & REVERSE GEOCODING
+    // GEOLOCALIZAÇÃO
     function fetchGPSLocation() {
       const addressElem = document.getElementById("gpsAddress");
       const coordsElem = document.getElementById("gpsCoords");
@@ -718,34 +894,16 @@
         tecnicoResponsavel: "",
         fotoResolucaoUrl: "",
         dataConclusao: "",
-        observacoesTecnicas: obs
+        observacoesTecnicas: obs,
+        mensagens: [
+          { autor: currentUser.name, email: currentUser.email, texto: obs || "Chamado aberto com foto em anexo.", data: nowStr, perfil: "reportador" }
+        ]
       };
-
-      if (BACKEND_API_URL && BACKEND_API_URL !== "SUA_URL_GOOGLE_APPS_SCRIPT") {
-        try {
-          await fetch(BACKEND_API_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "CRIAR",
-              usuario: `${currentUser.name} (${currentUser.email})`,
-              tipoAtivo: selectedAsset,
-              problema: selectedFault,
-              endereco: currentGeo.address,
-              latitude: currentGeo.lat,
-              longitude: currentGeo.lng,
-              fotoBase64: currentPhotoBase64,
-              observacao: obs
-            })
-          });
-        } catch (err) {}
-      }
 
       occurrences.unshift(newOccurrence);
       saveLocalOccurrences();
 
-      alert(`✅ Ocorrência registrada com sucesso!\n\nID: ${newId}\nAtivo: ${selectedAsset}`);
+      sendSystemNotification("Nova Ocorrência", `${selectedAsset} - ${selectedFault}`);
 
       clearPhoto();
       document.getElementById("observations").value = "";
@@ -756,7 +914,7 @@
       switchTab('tech');
     }
 
-    // MÓDULO TÉCNICO
+    // MÓDULO TÉCNICO & FILA
     function setFilterStatus(status) {
       activeFilterStatus = status;
       document.querySelectorAll(".filter-tab-btn").forEach(btn => {
@@ -811,6 +969,13 @@
 
         const mapsUrl = `https://www.google.com/maps?q=${occ.latitude},${occ.longitude}`;
         const distKm = calculateDistance(currentGeo.lat, currentGeo.lng, occ.latitude, occ.longitude);
+        const msgCount = occ.mensagens ? occ.mensagens.length : 0;
+
+        // Permissões:
+        // Apenas o Técnico Responsável vinculado ou se estiver "Aberto" para ser assumido
+        const userEmail = currentUser ? currentUser.email : "";
+        const isOwner = occ.usuario.includes(userEmail);
+        const isAssignedTech = occ.tecnicoResponsavel.includes(userEmail);
 
         return `
           <div class="bg-[#282e38] border border-[#353d49] rounded-2xl p-4 space-y-3.5 shadow-md hover:border-slate-600 transition-all">
@@ -840,7 +1005,7 @@
                 <p class="text-slate-400 text-[11px] line-clamp-2">${occ.endereco}</p>
                 <div class="flex items-center gap-3 pt-1 text-[10px] text-slate-400">
                   <span class="flex items-center gap-1"><i data-lucide="navigation" class="w-3 h-3 text-[#FF4F00]"></i> ${distKm.toFixed(1)} km daqui</span>
-                  ${occ.tecnicoResponsavel ? `<span class="flex items-center gap-1 text-amber-400"><i data-lucide="user-check" class="w-3 h-3"></i> ${occ.tecnicoResponsavel}</span>` : ''}
+                  ${occ.tecnicoResponsavel ? `<span class="flex items-center gap-1 text-amber-400"><i data-lucide="user-check" class="w-3 h-3"></i> Técnico: ${occ.tecnicoResponsavel.split('(')[0]}</span>` : ''}
                 </div>
               </div>
             </div>
@@ -852,24 +1017,37 @@
               </div>
             ` : ''}
 
+            <!-- Card Actions -->
             <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#353d49]">
-              <a href="${mapsUrl}" target="_blank" class="bg-[#1b2028] hover:bg-slate-800 text-slate-300 text-xs px-3 py-2 rounded-xl border border-[#353d49] flex items-center gap-1.5 font-medium transition-all">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#FF4F00]"></i> Como Chegar
-              </a>
+              
+              <div class="flex items-center gap-2">
+                <a href="${mapsUrl}" target="_blank" class="bg-[#1b2028] hover:bg-slate-800 text-slate-300 text-xs px-2.5 py-2 rounded-xl border border-[#353d49] flex items-center gap-1 font-medium transition-all">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#FF4F00]"></i> Mapa
+                </a>
+
+                <!-- Chat Button -->
+                <button onclick="openModalChat('${occ.id}')" class="bg-[#1b2028] hover:bg-slate-800 text-slate-200 text-xs px-2.5 py-2 rounded-xl border border-[#353d49] flex items-center gap-1 font-medium transition-all relative">
+                  <i data-lucide="message-square" class="w-3.5 h-3.5 text-[#FF4F00]"></i> Chat
+                  ${msgCount > 0 ? `<span class="bg-[#FF4F00] text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full">${msgCount}</span>` : ''}
+                </button>
+              </div>
 
               <div class="flex items-center gap-2">
+                <!-- Se o chamado está ABERTO, permite que qualquer técnico com SSO assuma -->
                 ${occ.status === 'Aberto' ? `
                   <button onclick="takeTicket('${occ.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-md">
                     <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Assumir
                   </button>
                 ` : ''}
 
-                ${occ.status !== 'Resolvido' ? `
+                <!-- Se o chamado está EM ATENDIMENTO e o usuário logado é o técnico atribuído, exibe botão para Resolver -->
+                ${occ.status === 'Em Atendimento' && (isAssignedTech || !occ.tecnicoResponsavel) ? `
                   <button onclick="openModalResolve('${occ.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-md">
                     <i data-lucide="check" class="w-3.5 h-3.5"></i> Resolver
                   </button>
                 ` : ''}
               </div>
+
             </div>
 
           </div>
@@ -887,22 +1065,102 @@
       if (index !== -1) {
         occurrences[index].status = "Em Atendimento";
         occurrences[index].tecnicoResponsavel = techName;
+        
+        if (!occurrences[index].mensagens) occurrences[index].mensagens = [];
+        occurrences[index].mensagens.push({
+          autor: currentUser.name,
+          email: currentUser.email,
+          texto: `Técnico ${currentUser.name} assumiu este chamado.`,
+          data: new Date().toLocaleString("pt-BR"),
+          perfil: "tecnico"
+        });
+
         saveLocalOccurrences();
         renderOccurrences();
-
-        if (BACKEND_API_URL && BACKEND_API_URL !== "SUA_URL_GOOGLE_APPS_SCRIPT") {
-          try {
-            await fetch(BACKEND_API_URL, {
-              method: "POST",
-              mode: "no-cors",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ action: "ATUALIZAR_STATUS", id: ticketId, status: "Em Atendimento", tecnico: techName })
-            });
-          } catch(e) {}
-        }
+        sendSystemNotification(`Chamado Assumido [${ticketId}]`, `Técnico: ${currentUser.name}`);
       }
     }
 
+    // CHAT DE COMUNICAÇÃO
+    function openModalChat(ticketId) {
+      activeChatTicketId = ticketId;
+      const occ = occurrences.find(o => o.id === ticketId);
+      if (!occ) return;
+
+      document.getElementById("chatTicketId").innerText = `[${ticketId}]`;
+      document.getElementById("chatTicketTitle").innerText = `${occ.tipoAtivo} — ${occ.problema}`;
+      renderChatMessages();
+      document.getElementById("modalChat").classList.remove("hidden");
+    }
+
+    function closeModalChat() {
+      document.getElementById("modalChat").classList.add("hidden");
+      activeChatTicketId = null;
+    }
+
+    function renderChatMessages() {
+      if (!activeChatTicketId) return;
+      const occ = occurrences.find(o => o.id === activeChatTicketId);
+      const container = document.getElementById("chatMessagesContainer");
+      if (!occ || !container) return;
+
+      const msgs = occ.mensagens || [];
+      if (msgs.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhuma mensagem trocada ainda neste chamado.</p>`;
+        return;
+      }
+
+      container.innerHTML = msgs.map(m => {
+        const isMe = currentUser && m.email === currentUser.email;
+        const isTech = m.perfil === "tecnico";
+        
+        const bubbleBg = isMe ? "bg-[#FF4F00] text-white ml-auto" : "bg-[#282e38] text-slate-100 mr-auto border border-[#353d49]";
+        const badge = isTech ? `<span class="bg-amber-500/20 text-amber-300 text-[9px] px-1.5 py-0.2 rounded font-semibold border border-amber-500/30">Técnico</span>` : `<span class="bg-blue-500/20 text-blue-300 text-[9px] px-1.5 py-0.2 rounded font-semibold border border-blue-500/30">Reportador</span>`;
+
+        return `
+          <div class="max-w-[85%] rounded-2xl p-3 space-y-1 ${bubbleBg} shadow-sm">
+            <div class="flex items-center justify-between gap-2 text-[10px] opacity-80">
+              <span class="font-bold flex items-center gap-1">${m.autor} ${badge}</span>
+              <span>${m.data.split(' ')[1] || ''}</span>
+            </div>
+            <p class="text-xs leading-relaxed">${m.texto}</p>
+          </div>
+        `;
+      }).join("");
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function handleSendChatMessage(e) {
+      e.preventDefault();
+      const textInput = document.getElementById("chatInputText");
+      const text = textInput.value.trim();
+      if (!text || !activeChatTicketId || !currentUser) return;
+
+      const index = occurrences.findIndex(o => o.id === activeChatTicketId);
+      if (index !== -1) {
+        if (!occurrences[index].mensagens) occurrences[index].mensagens = [];
+        
+        const isTech = occurrences[index].tecnicoResponsavel.includes(currentUser.email);
+        
+        occurrences[index].mensagens.push({
+          autor: currentUser.name,
+          email: currentUser.email,
+          texto: text,
+          data: new Date().toLocaleString("pt-BR"),
+          perfil: isTech ? "tecnico" : "reportador"
+        });
+
+        saveLocalOccurrences();
+        renderChatMessages();
+        renderOccurrences();
+        textInput.value = "";
+
+        sendSystemNotification(`Nova Mensagem [${activeChatTicketId}]`, `${currentUser.name}: ${text}`);
+      }
+    }
+
+    // MODAL RESOLVER
     function openModalResolve(ticketId) {
       document.getElementById("resolveTicketId").value = ticketId;
       document.getElementById("modalResolveId").innerText = `[${ticketId}]`;
@@ -950,30 +1208,21 @@
         occurrences[index].dataConclusao = new Date().toLocaleString("pt-BR");
         occurrences[index].observacoesTecnicas = notes || "Atendimento finalizado.";
 
+        if (!occurrences[index].mensagens) occurrences[index].mensagens = [];
+        occurrences[index].mensagens.push({
+          autor: currentUser.name,
+          email: currentUser.email,
+          texto: `✅ Ocorrência resolvida pelo técnico: ${notes || "Atendimento finalizado com foto comprobatória."}`,
+          data: new Date().toLocaleString("pt-BR"),
+          perfil: "tecnico"
+        });
+
         saveLocalOccurrences();
         renderOccurrences();
-
-        if (BACKEND_API_URL && BACKEND_API_URL !== "SUA_URL_GOOGLE_APPS_SCRIPT") {
-          try {
-            await fetch(BACKEND_API_URL, {
-              method: "POST",
-              mode: "no-cors",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                action: "ATUALIZAR_STATUS",
-                id: ticketId,
-                status: "Resolvido",
-                tecnico: techName,
-                fotoResolucaoBase64: resolvePhotoBase64,
-                observacoesTecnicas: notes
-              })
-            });
-          } catch (e) {}
-        }
+        sendSystemNotification(`Ocorrência Concluída [${ticketId}]`, `Status alterado para RESOLVIDO por ${currentUser.name}`);
       }
 
       closeModalResolve();
-      alert(`✅ Chamado ${ticketId} finalizado como RESOLVIDO!`);
     }
 
     function openImageViewer(url) {
@@ -992,7 +1241,7 @@
         return distA - distB;
       });
       renderOccurrences();
-      alert("📍 Fila ordenada por proximidade.");
+      showToast("Fila ordenada por proximidade das coordenadas GPS.", "info");
     }
 
     function calculateDistance(lat1, lon1, lat2, lon2) {
@@ -1015,19 +1264,6 @@
       if (data) {
         try { occurrences = JSON.parse(data); } catch(e) {}
       }
-    }
-
-    async function fetchBackendOccurrences() {
-      if (!BACKEND_API_URL || BACKEND_API_URL === "SUA_URL_GOOGLE_APPS_SCRIPT") return;
-      try {
-        const resp = await fetch(BACKEND_API_URL + "?action=listarOcorrencias");
-        const json = await resp.json();
-        if (json.status === "success" && json.data && json.data.length > 0) {
-          occurrences = json.data;
-          saveLocalOccurrences();
-          renderOccurrences();
-        }
-      } catch (e) {}
     }
   </script>
 </body>
