@@ -5,7 +5,7 @@
 
 const CONFIG = {
   SHEET_NAME: "Ocorrencias",
-  DRIVE_FOLDER_ID: "SEU_ID_DE_PASTA_NO_DRIVE",
+  DRIVE_FOLDER_ID: "", // Opcional (se vazio, salva no Meu Drive raiz)
   SLACK_WEBHOOK_URL: "",
   GOOGLE_CHAT_WEBHOOK_URL: "https://chat.googleapis.com/v1/spaces/AAQApitvSo8/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=f6oEJBvsl2kUcFiBMIFOeF9JGuRDMFv4z1dBxTRFMbw"
 };
@@ -13,11 +13,7 @@ const CONFIG = {
 // GET: Retorna a lista de chamados para o painel dos técnicos
 function doGet(e) {
   try {
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME);
-    if (!sheet) {
-      return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Aba 'Ocorrencias' não encontrada" }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME) || SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
     const data = sheet.getDataRange().getValues();
     const rows = data.slice(1); // Ignora cabeçalho
 
@@ -46,16 +42,18 @@ function doGet(e) {
   }
 }
 
-// POST: Criação e atualização de ocorrências
+// POST: Criação, atualização e exclusão de ocorrências
 function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents);
-    const acao = payload.action; // 'CRIAR' ou 'ATUALIZAR_STATUS'
+    const acao = payload.action;
 
     if (acao === "CRIAR") {
       return criarNovaOcorrencia(payload);
     } else if (acao === "ATUALIZAR_STATUS") {
       return atualizarOcorrencia(payload);
+    } else if (acao === "EXCLUIR") {
+      return excluirOcorrencia(payload);
     }
 
     return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Ação desconhecida" }))
@@ -67,29 +65,40 @@ function doPost(e) {
   }
 }
 
+// SALVA FOTO NO GOOGLE DRIVE E RETORNA URL PÚBLICA PARA EXIBIR NO GOOGLE CHAT
 function salvarImagemNoDrive(base64Data, prefixo, idOcorrencia) {
-  if (!base64Data || CONFIG.DRIVE_FOLDER_ID === "SEU_ID_DE_PASTA_NO_DRIVE") return base64Data || "";
+  if (!base64Data) return "";
+  if (base64Data.startsWith("http://") || base64Data.startsWith("https://")) return base64Data;
+
   try {
-    const folder = DriveApp.getFolderById(CONFIG.DRIVE_FOLDER_ID);
+    let folder = DriveApp.getRootFolder();
+    if (CONFIG.DRIVE_FOLDER_ID && CONFIG.DRIVE_FOLDER_ID.length > 5) {
+      try { folder = DriveApp.getFolderById(CONFIG.DRIVE_FOLDER_ID); } catch(err) {}
+    }
+
     const cleanBase64 = base64Data.includes(",") ? base64Data.split(",")[1] : base64Data;
     const decoded = Utilities.base64Decode(cleanBase64);
     const fileName = `${prefixo}_${idOcorrencia}_${new Date().getTime()}.jpg`;
     const file = folder.createFile(Utilities.newBlob(decoded, "image/jpeg", fileName));
+    
+    // Concede acesso de visualização pública para o Google Chat conseguir renderizar a foto
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    return file.getUrl();
+    
+    // URL direta compatível com Google Chat e navegadores
+    return "https://lh3.googleusercontent.com/d/" + file.getId();
   } catch(e) {
     return base64Data;
   }
 }
 
 function criarNovaOcorrencia(data) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME);
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME) || SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   const idOcorrencia = "OC-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
   const dataCriacao = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
-  const fotoUrl = salvarImagemNoDrive(data.fotoBase64, "PROBLEMA", idOcorrencia);
+  const rawPhoto = (data.fotos && data.fotos.length > 0) ? data.fotos[0] : (data.fotoBase64 || "");
+  const fotoUrl = salvarImagemNoDrive(rawPhoto, "PROBLEMA", idOcorrencia);
 
-  // Grava no Sheets
   sheet.appendRow([
     idOcorrencia,
     dataCriacao,
@@ -103,11 +112,10 @@ function criarNovaOcorrencia(data) {
     "Aberto",
     "", // Técnico
     "", // Foto Resolução
-    "", // Data Conclusão
+    "", // Data Conclusao
     data.observacao || ""
   ]);
 
-  // Dispara notificações nos grupos
   dispararNotificacoes(idOcorrencia, data, fotoUrl, "ABERTURA");
 
   return ContentService.createTextOutput(JSON.stringify({
@@ -118,13 +126,13 @@ function criarNovaOcorrencia(data) {
 }
 
 function atualizarOcorrencia(data) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME);
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME) || SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   const values = sheet.getDataRange().getValues();
   let rowIndex = -1;
 
   for (let i = 1; i < values.length; i++) {
     if (values[i][0] === data.id) {
-      rowIndex = i + 1; // Base 1 no Sheets
+      rowIndex = i + 1;
       break;
     }
   }
@@ -134,7 +142,6 @@ function atualizarOcorrencia(data) {
       .setMimeType(ContentService.MimeType.JSON);
   }
 
-  // Atualiza colunas: J (Status), K (Técnico), L (Foto Resolução), M (Data Conclusão), N (Obs Técnicas)
   if (data.status === "Em Atendimento") {
     sheet.getRange(rowIndex, 10).setValue("Em Atendimento");
     sheet.getRange(rowIndex, 11).setValue(data.tecnico);
@@ -155,109 +162,93 @@ function atualizarOcorrencia(data) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function excluirOcorrencia(data) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME) || SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  const values = sheet.getDataRange().getValues();
+
+  for (let i = 1; i < values.length; i++) {
+    if (values[i][0] === data.id) {
+      sheet.deleteRow(i + 1);
+      return ContentService.createTextOutput(JSON.stringify({ status: "success", message: "Removido com sucesso" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "ID não encontrado" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
 function dispararNotificacoes(id, data, fotoUrl, tipoEvento) {
   const mapsUrl = `https://www.google.com/maps?q=${data.latitude},${data.longitude}`;
 
   if (tipoEvento === "ABERTURA") {
-    // 1. Google Chat Webhook (Novo Chamado)
     if (CONFIG.GOOGLE_CHAT_WEBHOOK_URL && CONFIG.GOOGLE_CHAT_WEBHOOK_URL.startsWith("http")) {
       try {
+        const widgets = [
+          { decoratedText: { topLabel: "Solicitante", text: `<b>${data.usuario}</b>` } },
+          { decoratedText: { topLabel: "Ativo / Problema", text: `<b>${data.tipoAtivo}</b> — ${data.problema}` } },
+          { decoratedText: { topLabel: "Localização GPS", text: `${data.endereco || 'Ver coordenadas'}<br><a href="${mapsUrl}">📍 Abrir Google Maps</a>` } }
+        ];
+
+        if (fotoUrl && fotoUrl.startsWith("http")) {
+          widgets.push({ image: { imageUrl: fotoUrl } });
+        }
+
         const gChatPayload = {
+          text: `🚨 *Ocorrência Registrada [${id}]*\nAtivo: ${data.tipoAtivo}\nProblema: ${data.problema}\nLocal: ${data.endereco}\nMapa: ${mapsUrl}`,
           cardsV2: [{
             cardId: id,
             card: {
               header: {
-                title: `🚨 [${id}] Nova Ocorrência: ${data.tipoAtivo}`,
-                subtitle: `Reportado por: ${data.usuario}`
+                title: `🚨 ELETROMIDIA OCORRÊNCIAS [${id}]`,
+                subtitle: `${data.tipoAtivo} • ${data.usuario}`,
+                imageUrl: "https://www.eletromidia.com.br/icons/favicon.png",
+                imageType: "CIRCLE"
               },
-              sections: [{
-                widgets: [
-                  { decoratedText: { topLabel: "Problema Identificado", text: `<b>${data.problema}</b>` } },
-                  { decoratedText: { topLabel: "Localização", text: data.endereco || "Ver coordenadas" } },
-                  {
-                    buttonList: {
-                      buttons: [
-                        { text: "📍 Abrir no GPS", onClick: { openLink: { url: mapsUrl } } }
-                      ]
-                    }
-                  }
-                ]
-              }]
+              sections: [{ widgets: widgets }]
             }
           }]
         };
+
         UrlFetchApp.fetch(CONFIG.GOOGLE_CHAT_WEBHOOK_URL, {
           method: "post",
-          contentType: "application/json",
+          contentType: "application/json; charset=UTF-8",
           payload: JSON.stringify(gChatPayload)
         });
       } catch(e) {}
     }
-
-    // 2. Slack Webhook (Novo Chamado)
-    if (CONFIG.SLACK_WEBHOOK_URL && CONFIG.SLACK_WEBHOOK_URL.startsWith("http")) {
-      try {
-        const slackPayload = {
-          text: `🚨 *Ocorrência Aberta [${id}]*: ${data.tipoAtivo} - ${data.problema}`,
-          attachments: [{
-            color: "#E53E3E",
-            fields: [
-              { title: "Ativo", value: data.tipoAtivo, short: true },
-              { title: "Problema", value: data.problema, short: true },
-              { title: "Local", value: `<${mapsUrl}|${data.endereco || "Abrir no Mapa"}>`, short: false }
-            ]
-          }]
-        };
-        UrlFetchApp.fetch(CONFIG.SLACK_WEBHOOK_URL, {
-          method: "post",
-          contentType: "application/json",
-          payload: JSON.stringify(slackPayload)
-        });
-      } catch(e) {}
-    }
   } else if (tipoEvento === "RESOLUCAO") {
-    // Notificação de chamado resolvido (Card Verde)
     if (CONFIG.GOOGLE_CHAT_WEBHOOK_URL && CONFIG.GOOGLE_CHAT_WEBHOOK_URL.startsWith("http")) {
       try {
+        const widgets = [
+          { decoratedText: { topLabel: "Técnico Responsável", text: `<b>${data.tecnico}</b>` } },
+          { decoratedText: { topLabel: "Observação Técnica", text: data.observacoesTecnicas || "Finalizado com sucesso" } }
+        ];
+
+        if (fotoUrl && fotoUrl.startsWith("http")) {
+          widgets.push({ image: { imageUrl: fotoUrl } });
+        }
+
         const gChatResolved = {
+          text: `✅ *Ocorrência Resolvida [${id}]*\nTécnico: ${data.tecnico}\nNota: ${data.observacoesTecnicas}`,
           cardsV2: [{
             cardId: id + "_resolved",
             card: {
               header: {
-                title: `✅ [${id}] Ocorrência Resolvida!`,
-                subtitle: `Técnico: ${data.tecnico}`
+                title: `✅ ELETROMIDIA [${id}] RESOLVIDO`,
+                subtitle: `Técnico: ${data.tecnico}`,
+                imageUrl: "https://www.eletromidia.com.br/icons/favicon.png",
+                imageType: "CIRCLE"
               },
-              sections: [{
-                widgets: [
-                  { decoratedText: { topLabel: "Ação Realizada", text: data.observacoesTecnicas || "Manutenção concluída" } }
-                ]
-              }]
+              sections: [{ widgets: widgets }]
             }
           }]
         };
+
         UrlFetchApp.fetch(CONFIG.GOOGLE_CHAT_WEBHOOK_URL, {
           method: "post",
-          contentType: "application/json",
+          contentType: "application/json; charset=UTF-8",
           payload: JSON.stringify(gChatResolved)
-        });
-      } catch(e) {}
-    }
-
-    if (CONFIG.SLACK_WEBHOOK_URL && CONFIG.SLACK_WEBHOOK_URL.startsWith("http")) {
-      try {
-        const slackResolved = {
-          text: `✅ *Ocorrência Resolvida [${id}]* pelo técnico *${data.tecnico}*`,
-          attachments: [{
-            color: "#38A169",
-            fields: [
-              { title: "Nota Técnica", value: data.observacoesTecnicas || "Normalizado", short: false }
-            ]
-          }]
-        };
-        UrlFetchApp.fetch(CONFIG.SLACK_WEBHOOK_URL, {
-          method: "post",
-          contentType: "application/json",
-          payload: JSON.stringify(slackResolved)
         });
       } catch(e) {}
     }
