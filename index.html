@@ -1582,32 +1582,35 @@
       btnSubmit.innerHTML = `<i data-lucide="send" class="w-5 h-5"></i> Enviar Ocorrência para o Google Chat`;
       lucide.createIcons();
 
-      // 2. DISPARA INTEGRAÇÃO BACKEND (SALVA NO SHEETS, DRIVE E NOTIFICA GOOGLE CHAT)
-      if (BACKEND_API_URL) {
-        try {
-          await fetch(BACKEND_API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json; charset=UTF-8" },
-            body: JSON.stringify({
-              action: "CRIAR",
-              id: newId,
-              usuario: `${currentUser.name} (${currentUser.email})`,
-              tipoAtivo: selectedAsset,
-              problema: selectedFault,
-              endereco: currentGeo.address,
-              latitude: currentGeo.lat,
-              longitude: currentGeo.lng,
-              fotos: currentPhotosBase64,
-              fotoBase64: currentPhotosBase64[0] || "",
-              observacao: obs
-            })
-          });
-        } catch (err) {
-          try { await sendGoogleChatNotification(newOccurrence, "NOVA_OCORRENCIA"); } catch (e) {}
+      // 2. DISPARA INTEGRAÇÃO BACKEND EM SEGUNDO PLANO (SEM TRAVAR O BOTÃO PROCESSANDO)
+      (async () => {
+        if (BACKEND_API_URL) {
+          try {
+            await fetch(BACKEND_API_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "CRIAR",
+                id: newId,
+                usuario: `${currentUser.name} (${currentUser.email})`,
+                tipoAtivo: selectedAsset,
+                problema: selectedFault,
+                endereco: currentGeo.address,
+                latitude: currentGeo.lat,
+                longitude: currentGeo.lng,
+                fotos: currentPhotosBase64,
+                fotoBase64: currentPhotosBase64[0] || "",
+                observacao: obs
+              })
+            });
+          } catch (err) {
+            try { sendGoogleChatNotification(newOccurrence, "NOVA_OCORRENCIA"); } catch (e) {}
+          }
+        } else {
+          try { sendGoogleChatNotification(newOccurrence, "NOVA_OCORRENCIA"); } catch (e) {}
         }
-      } else {
-        try { await sendGoogleChatNotification(newOccurrence, "NOVA_OCORRENCIA"); } catch (e) {}
-      }
+      })();
     }
 
     // EXCLUIR OCORRÊNCIA (APENAS PARA ADMIN TI OU CRIADOR)
