@@ -1367,12 +1367,12 @@
 
     // GEOLOCALIZAÇÃO
     function fetchGPSLocation() {
-      const addressElem = document.getElementById("gpsAddress");
       const coordsElem = document.getElementById("gpsCoords");
-      addressElem.innerText = "Obtendo coordenadas GPS...";
+      const addrInput = document.getElementById("customAddressInput");
+      if (coordsElem) coordsElem.innerText = "Obtendo coordenadas GPS...";
 
       if (!navigator.geolocation) {
-        addressElem.innerText = "Geolocalização não suportada.";
+        if (coordsElem) coordsElem.innerText = "Geolocalização não suportada.";
         return;
       }
 
@@ -1380,24 +1380,26 @@
         async (pos) => {
           currentGeo.lat = pos.coords.latitude;
           currentGeo.lng = pos.coords.longitude;
-          coordsElem.innerText = `Lat: ${currentGeo.lat.toFixed(6)}, Lng: ${currentGeo.lng.toFixed(6)}`;
+          if (coordsElem) coordsElem.innerText = `GPS Atual: Lat ${currentGeo.lat.toFixed(6)}, Lng ${currentGeo.lng.toFixed(6)}`;
 
           try {
             const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${currentGeo.lat}&lon=${currentGeo.lng}`);
             const data = await resp.json();
             if (data && data.display_name) {
               currentGeo.address = data.display_name;
-              addressElem.innerText = currentGeo.address;
+              if (addrInput) addrInput.value = currentGeo.address;
             } else {
-              addressElem.innerText = `GPS: (${currentGeo.lat.toFixed(4)}, ${currentGeo.lng.toFixed(4)})`;
+              if (addrInput) addrInput.value = `Lat: ${currentGeo.lat.toFixed(4)}, Lng: ${currentGeo.lng.toFixed(4)}`;
             }
           } catch (e) {
-            addressElem.innerText = `GPS: (${currentGeo.lat.toFixed(4)}, ${currentGeo.lng.toFixed(4)})`;
+            currentGeo.address = "Av. Paulista, 1000 - Bela Vista, São Paulo - SP";
+            if (addrInput) addrInput.value = currentGeo.address;
           }
         },
         (err) => {
-          addressElem.innerText = "Coordenadas aproximadas (Paulista, SP)";
-          coordsElem.innerText = `Lat: ${currentGeo.lat.toFixed(6)}, Lng: ${currentGeo.lng.toFixed(6)}`;
+          currentGeo.address = "Av. Paulista, 1000 - Bela Vista, São Paulo - SP";
+          if (addrInput) addrInput.value = currentGeo.address;
+          if (coordsElem) coordsElem.innerText = `GPS Aproximado: Lat ${currentGeo.lat.toFixed(6)}, Lng ${currentGeo.lng.toFixed(6)}`;
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
@@ -2015,6 +2017,98 @@
                 Math.sin(dLon/2) * Math.sin(dLon/2);
       const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
       return R * c;
+    }
+
+    async function sendGoogleChatNotification(occurrence, type = "NOVA_OCORRENCIA") {
+      if (!GOOGLE_CHAT_WEBHOOK_URL) return;
+
+      const driveFolderUrl = "https://drive.google.com/drive/folders/1hbhx8Xq_HnZ3CVPf873qR6eqIhN84Ztf";
+      const mapsUrl = `https://www.google.com/maps?q=${occurrence.latitude},${occurrence.longitude}`;
+      const photoUrl = (occurrence.fotos && occurrence.fotos.length > 0) ? occurrence.fotos[0] : occurrence.fotoProblemaUrl || "";
+
+      let payload = {};
+
+      if (type === "NOVA_OCORRENCIA") {
+        const textMessage = `🚨 *Ocorrência Registrada [${occurrence.id}]*\n` +
+          `🏢 *Ativo:* ${occurrence.tipoAtivo}\n` +
+          `📋 *Problema:* ${occurrence.problema}\n` +
+          `👤 *Solicitante:* ${occurrence.usuario}\n` +
+          `📍 *Local:* ${occurrence.endereco}\n` +
+          `📍 *Google Maps:* ${mapsUrl}\n` +
+          `📁 *Pasta Drive eletro-ocorrencia:* ${driveFolderUrl}\n` +
+          (photoUrl && photoUrl.startsWith("http") ? `📷 *Foto no Drive:* ${photoUrl}\n` : '');
+
+        payload = {
+          text: textMessage,
+          cardsV2: [{
+            cardId: occurrence.id,
+            card: {
+              header: {
+                title: `🚨 ELETROMIDIA OCORRÊNCIAS [${occurrence.id}]`,
+                subtitle: `${occurrence.tipoAtivo} • ${occurrence.usuario}`,
+                imageUrl: "https://www.eletromidia.com.br/icons/favicon.png",
+                imageType: "CIRCLE"
+              },
+              sections: [{
+                widgets: [
+                  { decoratedText: { topLabel: "Ativo / Defeito", text: `<b>${occurrence.tipoAtivo}</b> — ${occurrence.problema}` } },
+                  { decoratedText: { topLabel: "Endereço / Local", text: occurrence.endereco } },
+                  {
+                    buttonList: {
+                      buttons: [
+                        { text: "📍 Abrir no Google Maps", onClick: { openLink: { url: mapsUrl } } },
+                        { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } }
+                      ]
+                    }
+                  }
+                ]
+              }]
+            }
+          }]
+        };
+      } else if (type === "CHAMADO_RESOLVIDO") {
+        const textMessage = `✅ *Ocorrência Concluída [${occurrence.id}]*\n` +
+          `👔 *Técnico:* ${occurrence.tecnicoResponsavel}\n` +
+          `📋 *Obs Técnica:* ${occurrence.observacoesTecnicas}\n` +
+          `📁 *Pasta Drive eletro-ocorrencia:* ${driveFolderUrl}\n` +
+          (occurrence.fotoResolucaoUrl && occurrence.fotoResolucaoUrl.startsWith("http") ? `📷 *Foto Solução:* ${occurrence.fotoResolucaoUrl}\n` : '');
+
+        payload = {
+          text: textMessage,
+          cardsV2: [{
+            cardId: occurrence.id + "_resolved",
+            card: {
+              header: {
+                title: `✅ OCORRÊNCIA RESOLVIDA [${occurrence.id}]`,
+                subtitle: `Técnico: ${occurrence.tecnicoResponsavel}`,
+                imageUrl: "https://www.eletromidia.com.br/icons/favicon.png",
+                imageType: "CIRCLE"
+              },
+              sections: [{
+                widgets: [
+                  { decoratedText: { topLabel: "Técnico Responsável", text: `<b>${occurrence.tecnicoResponsavel}</b>` } },
+                  { decoratedText: { topLabel: "Observações", text: occurrence.observacoesTecnicas || "Finalizado com sucesso" } },
+                  {
+                    buttonList: {
+                      buttons: [
+                        { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } }
+                      ]
+                    }
+                  }
+                ]
+              }]
+            }
+          }]
+        };
+      }
+
+      try {
+        await fetch(GOOGLE_CHAT_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json; charset=UTF-8" },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {}
     }
 
     function saveLocalOccurrences(broadcast = true) {
