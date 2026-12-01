@@ -1,14 +1,19 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="h-full bg-slate-950 text-slate-100">
+<html lang="pt-BR" class="h-full bg-[#1b2028] text-slate-100">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Eletromidia Ocorrências — App Operacional</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#282e38">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/shield-alert.svg">
+  <link rel="shortcut icon" href="https://www.eletromidia.com.br/icons/favicon.png" type="image/png">
+
+  <!-- Google Fonts: Rethink Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,15 +22,18 @@
       darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['"Rethink Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
           colors: {
             brand: {
-              blue: '#00A3E0',
-              blueDark: '#0082B3',
-              cyan: '#00E5FF',
-              orange: '#FF6B00',
-              slateBg: '#0b1329',
-              cardBg: '#131e3a',
-              border: '#1e2d5a'
+              orange: '#FF4F00',
+              orangeHover: '#E64500',
+              orangeLight: 'rgba(255, 79, 0, 0.15)',
+              dark: '#282e38',
+              darkBg: '#1b2028',
+              cardBg: '#232933',
+              border: '#353d49'
             }
           }
         }
@@ -38,8 +46,9 @@
   
   <style>
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Rethink Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
+      background-color: #1b2028;
     }
     .hide-scrollbar::-webkit-scrollbar {
       display: none;
@@ -48,48 +57,51 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    .logo-orange {
+      filter: invert(36%) sepia(98%) saturate(2943%) hue-rotate(359deg) brightness(101%) contrast(106%);
+    }
   </style>
 </head>
-<body class="h-full flex flex-col antialiased selection:bg-cyan-500 selection:text-slate-900 pb-20">
+<body class="h-full flex flex-col antialiased selection:bg-[#FF4F00] selection:text-white pb-20">
 
   <!-- SSO LOGIN MODAL (GATEKEEPER) -->
-  <div id="ssoLoginModal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 space-y-6 shadow-2xl relative overflow-hidden">
+  <div id="ssoLoginModal" class="fixed inset-0 z-50 bg-[#1b2028]/95 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="bg-[#282e38] border border-[#353d49] rounded-3xl max-w-md w-full p-6 space-y-6 shadow-2xl relative overflow-hidden">
       
       <!-- Top Decorative Glow -->
-      <div class="absolute -top-12 -left-12 w-32 h-32 bg-cyan-500/20 rounded-full blur-3xl"></div>
-      <div class="absolute -top-12 -right-12 w-32 h-32 bg-blue-600/20 rounded-full blur-3xl"></div>
+      <div class="absolute -top-12 -left-12 w-32 h-32 bg-[#FF4F00]/20 rounded-full blur-3xl"></div>
+      <div class="absolute -top-12 -right-12 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl"></div>
 
       <!-- Header -->
-      <div class="text-center space-y-2 relative z-10">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 mx-auto flex items-center justify-center text-slate-950 font-black shadow-xl shadow-cyan-500/20">
-          <i data-lucide="shield-check" class="w-8 h-8 text-slate-950"></i>
+      <div class="text-center space-y-3 relative z-10">
+        <div class="flex items-center justify-center py-2">
+          <img src="https://www.eletromidia.com.br/logos/logo-eletromidia.svg" alt="Eletromidia" class="h-9 w-auto logo-orange">
         </div>
-        <h2 class="text-xl font-black tracking-tight text-white mt-3">ELETROMIDIA OPS</h2>
+        <p class="text-xs text-slate-300 font-semibold tracking-wide uppercase">Gestão & Ocorrências de Campo</p>
         <p class="text-xs text-slate-400">Acesso restrito para colaboradores e técnicos autorizados.</p>
       </div>
 
       <!-- Form -->
       <form id="ssoLoginForm" onsubmit="handleSSOLogin(event)" class="space-y-4 relative z-10">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Nome Completo</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Nome Completo</label>
           <input type="text" id="ssoName" required placeholder="Seu Nome"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-all">
+            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00] transition-all">
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">E-mail Corporativo Autorizado</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">E-mail Corporativo Autorizado</label>
           <input type="email" id="ssoEmail" required placeholder="seunome@eletromidia.com.br"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-all">
+            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00] transition-all">
           
           <!-- Allowed Domains Badge -->
-          <div class="mt-2 text-[11px] text-slate-500 space-y-1">
-            <p class="font-medium text-slate-400">Domínios aceitos para SSO:</p>
+          <div class="mt-2.5 text-[11px] text-slate-400 space-y-1.5">
+            <p class="font-medium text-slate-300">Domínios autorizados para acesso:</p>
             <div class="flex flex-wrap gap-1">
-              <span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700/80 text-cyan-400 font-mono">@aqui.globo</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700/80 text-cyan-400 font-mono">@eletromidia.com.br</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700/80 text-cyan-400 font-mono">@4yousse.com.br</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700/80 text-cyan-400 font-mono">@redeeletromidia.com.br</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@aqui.globo</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@eletromidia.com.br</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@4yousse.com.br</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@redeeletromidia.com.br</span>
             </div>
           </div>
         </div>
@@ -99,8 +111,8 @@
           <span id="ssoErrorText">E-mail não pertence a um domínio corporativo autorizado.</span>
         </div>
 
-        <button type="submit" class="w-full py-3.5 px-6 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm rounded-xl shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
-          <i data-lucide="log-in" class="w-4 h-4"></i> Autenticar com SSO
+        <button type="submit" class="w-full py-3.5 px-6 bg-[#FF4F00] hover:bg-[#E64500] text-white font-bold text-sm rounded-xl shadow-lg shadow-[#FF4F00]/20 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+          <i data-lucide="log-in" class="w-4 h-4"></i> Entrar com SSO Corporativo
         </button>
       </form>
 
@@ -108,22 +120,23 @@
   </div>
 
   <!-- TOP HEADER -->
-  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between shadow-lg">
+  <header class="sticky top-0 z-30 bg-[#282e38]/95 backdrop-blur-md border-b border-[#353d49] px-4 py-3 flex items-center justify-between shadow-xl">
     <div class="flex items-center space-x-3">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-slate-950 font-black shadow-md shadow-cyan-500/20">
-        <i data-lucide="activity" class="w-6 h-6 text-slate-950"></i>
-      </div>
+      <a href="/" class="flex items-center">
+        <img src="https://www.eletromidia.com.br/logos/logo-eletromidia.svg" alt="Eletromidia" class="h-6 w-auto logo-orange">
+      </a>
+      <div class="h-4 w-[1px] bg-[#353d49]"></div>
       <div>
-        <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
-          ELETROMIDIA <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 font-semibold border border-cyan-500/30">OPS</span>
+        <h1 class="text-xs font-black tracking-tight text-white flex items-center gap-1.5 uppercase">
+          OPS <span class="text-[10px] px-1.5 py-0.2 rounded bg-[#FF4F00]/20 text-[#FF4F00] font-bold border border-[#FF4F00]/30">PWA</span>
         </h1>
-        <p id="headerUserBadge" class="text-xs text-slate-400">Gestão & Ocorrências de Campo</p>
+        <p id="headerUserBadge" class="text-[11px] text-slate-400">Ocorrências de Campo</p>
       </div>
     </div>
 
     <!-- User Profile & Logout -->
     <div class="flex items-center space-x-2">
-      <button onclick="handleLogout()" title="Sair do SSO" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+      <button onclick="handleLogout()" title="Sair do SSO" class="bg-[#1b2028] hover:bg-slate-800 border border-[#353d49] text-slate-300 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1">
         <i data-lucide="log-out" class="w-3.5 h-3.5 text-rose-400"></i>
         <span class="hidden sm:inline">Sair</span>
       </button>
@@ -136,25 +149,25 @@
     <!-- MÓDULO 1: REPORTAR PAINEL -->
     <section id="moduleReport" class="space-y-5">
       <!-- Title Header -->
-      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 p-4 rounded-2xl border border-slate-800 shadow-md">
-        <h2 class="text-lg font-bold text-white flex items-center gap-2">
-          <i data-lucide="alert-triangle" class="w-5 h-5 text-cyan-400"></i>
-          Nova Ocorrência
+      <div class="bg-gradient-to-r from-[#282e38] via-[#232933] to-[#282e38] p-4 rounded-2xl border border-[#353d49] shadow-md">
+        <h2 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-[#FF4F00]"></i>
+          Nova Ocorrência de Painel
         </h2>
-        <p class="text-xs text-slate-400 mt-1">Registre falhas tirando uma foto na hora ou anexando da galeria.</p>
+        <p class="text-xs text-slate-400 mt-1">Registre a falha tirando uma foto agora ou selecionando da sua galeria.</p>
       </div>
 
       <!-- Form Card -->
       <form id="occurrenceForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
 
         <!-- 1. Captura/Anexo de Foto (DUAS OPÇÕES) -->
-        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800/80 space-y-3 shadow-sm">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+        <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center justify-between">
             <span class="flex items-center gap-1.5">
-              <i data-lucide="camera" class="w-4 h-4 text-cyan-400"></i>
+              <i data-lucide="camera" class="w-4 h-4 text-[#FF4F00]"></i>
               Foto do Defeito <span class="text-rose-400">*</span>
             </span>
-            <span class="text-[10px] text-slate-500">Câmera ou Galeria</span>
+            <span class="text-[10px] text-slate-400">Câmera ou Galeria</span>
           </label>
 
           <!-- Input 1: Câmera nativa -->
@@ -166,35 +179,35 @@
           <div id="photoPlaceholder" class="grid grid-cols-2 gap-3">
             <!-- Opção 1: Câmera -->
             <button type="button" onclick="document.getElementById('cameraInput').click()"
-              class="border border-slate-700 hover:border-cyan-500/50 bg-slate-950 p-4 rounded-2xl text-center transition-all group flex flex-col items-center justify-center gap-2">
-              <div class="w-10 h-10 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+              class="border border-[#353d49] hover:border-[#FF4F00]/60 bg-[#1b2028] p-4 rounded-2xl text-center transition-all group flex flex-col items-center justify-center gap-2">
+              <div class="w-10 h-10 rounded-full bg-[#FF4F00]/10 border border-[#FF4F00]/30 text-[#FF4F00] flex items-center justify-center group-hover:scale-110 transition-transform">
                 <i data-lucide="camera" class="w-5 h-5"></i>
               </div>
               <div>
                 <p class="text-xs font-bold text-slate-200">Tirar Foto Agora</p>
-                <p class="text-[10px] text-slate-500 mt-0.5">Abrir câmera</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Abrir Câmera</p>
               </div>
             </button>
 
             <!-- Opção 2: Galeria -->
             <button type="button" onclick="document.getElementById('galleryInput').click()"
-              class="border border-slate-700 hover:border-blue-500/50 bg-slate-950 p-4 rounded-2xl text-center transition-all group flex flex-col items-center justify-center gap-2">
-              <div class="w-10 h-10 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+              class="border border-[#353d49] hover:border-amber-500/60 bg-[#1b2028] p-4 rounded-2xl text-center transition-all group flex flex-col items-center justify-center gap-2">
+              <div class="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
                 <i data-lucide="image" class="w-5 h-5"></i>
               </div>
               <div>
                 <p class="text-xs font-bold text-slate-200">Anexar da Galeria</p>
-                <p class="text-[10px] text-slate-500 mt-0.5">Foto já tirada</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Foto do Celular</p>
               </div>
             </button>
           </div>
 
           <!-- Photo Preview Container -->
-          <div id="photoPreviewContainer" class="hidden relative rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-950">
+          <div id="photoPreviewContainer" class="hidden relative rounded-2xl overflow-hidden border border-[#FF4F00]/40 bg-[#1b2028]">
             <img id="photoPreview" src="" alt="Preview" class="w-full h-56 object-cover">
             <div class="absolute bottom-2 right-2 flex gap-2">
-              <button type="button" onclick="document.getElementById('galleryInput').click()" class="bg-slate-900/90 text-slate-200 border border-slate-700 text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-md hover:bg-slate-800">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Trocar Foto
+              <button type="button" onclick="document.getElementById('galleryInput').click()" class="bg-[#282e38]/90 text-slate-200 border border-[#353d49] text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-md hover:bg-slate-800">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Trocar
               </button>
               <button type="button" onclick="clearPhoto()" class="bg-rose-500/90 text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-md hover:bg-rose-600">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remover
@@ -204,93 +217,93 @@
         </div>
 
         <!-- 2. Localização & GPS -->
-        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800/80 space-y-3 shadow-sm">
+        <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <i data-lucide="map-pin" class="w-4 h-4 text-cyan-400"></i>
-              Localização GPS Automática
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="map-pin" class="w-4 h-4 text-[#FF4F00]"></i>
+              Localização GPS
             </label>
-            <button type="button" onclick="fetchGPSLocation()" class="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
+            <button type="button" onclick="fetchGPSLocation()" class="text-xs text-[#FF4F00] hover:underline flex items-center gap-1">
               <i data-lucide="locate" class="w-3.5 h-3.5"></i> Atualizar
             </button>
           </div>
 
-          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-start gap-3">
-            <div class="p-2 rounded-lg bg-cyan-500/10 text-cyan-400 mt-0.5">
+          <div class="bg-[#1b2028] p-3 rounded-xl border border-[#353d49] flex items-start gap-3">
+            <div class="p-2 rounded-lg bg-[#FF4F00]/10 text-[#FF4F00] mt-0.5">
               <i data-lucide="navigation" class="w-4 h-4"></i>
             </div>
             <div class="flex-1 text-xs space-y-1">
               <p id="gpsAddress" class="text-slate-200 font-medium leading-relaxed">Obtendo coordenadas GPS...</p>
-              <p id="gpsCoords" class="text-slate-500 font-mono text-[11px]">-</p>
+              <p id="gpsCoords" class="text-slate-400 font-mono text-[11px]">-</p>
             </div>
           </div>
         </div>
 
         <!-- 3. Tipo de Ativo (Chips) -->
-        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800/80 space-y-3 shadow-sm">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <i data-lucide="monitor" class="w-4 h-4 text-cyan-400"></i>
+        <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="monitor" class="w-4 h-4 text-[#FF4F00]"></i>
             Tipo de Ativo <span class="text-rose-400">*</span>
           </label>
           <div class="grid grid-cols-2 gap-2" id="assetChips">
-            <button type="button" onclick="selectAsset('MUB Digital', this)" class="asset-chip border border-slate-700 bg-slate-950 hover:border-cyan-500/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-cyan-400"></span> MUB Digital
+            <button type="button" onclick="selectAsset('MUB Digital', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#FF4F00]"></span> MUB Digital
             </button>
-            <button type="button" onclick="selectAsset('MUB Estático', this)" class="asset-chip border border-slate-700 bg-slate-950 hover:border-cyan-500/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+            <button type="button" onclick="selectAsset('MUB Estático', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-slate-500"></span> MUB Estático
             </button>
-            <button type="button" onclick="selectAsset('TV Minuto', this)" class="asset-chip border border-slate-700 bg-slate-950 hover:border-cyan-500/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+            <button type="button" onclick="selectAsset('TV Minuto', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-purple-400"></span> TV Minuto
             </button>
-            <button type="button" onclick="selectAsset('Painel Metrô/CPTM', this)" class="asset-chip border border-slate-700 bg-slate-950 hover:border-cyan-500/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+            <button type="button" onclick="selectAsset('Painel Metrô/CPTM', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-amber-400"></span> Painel Metrô/CPTM
             </button>
-            <button type="button" onclick="selectAsset('Totem Aeroporto/Shopping', this)" class="asset-chip border border-slate-700 bg-slate-950 hover:border-cyan-500/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+            <button type="button" onclick="selectAsset('Totem Aeroporto/Shopping', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-blue-400"></span> Totem Aeroporto
             </button>
-            <button type="button" onclick="selectAsset('Abrigo de Ônibus', this)" class="asset-chip border border-slate-700 bg-slate-950 hover:border-cyan-500/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+            <button type="button" onclick="selectAsset('Abrigo de Ônibus', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Abrigo de Ônibus
             </button>
           </div>
         </div>
 
         <!-- 4. Tipo de Falha (Chips) -->
-        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800/80 space-y-3 shadow-sm">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <i data-lucide="wrench" class="w-4 h-4 text-cyan-400"></i>
+        <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="wrench" class="w-4 h-4 text-[#FF4F00]"></i>
             Problema Identificado <span class="text-rose-400">*</span>
           </label>
           <div class="flex flex-wrap gap-2" id="faultChips">
-            <button type="button" onclick="selectFault('Tela Apagada/Sem Sinal', this)" class="fault-chip border border-slate-700 bg-slate-950 hover:border-rose-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+            <button type="button" onclick="selectFault('Tela Apagada/Sem Sinal', this)" class="fault-chip border border-[#353d49] bg-[#1b2028] hover:border-rose-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
               🔴 Tela Apagada/Sem Sinal
             </button>
-            <button type="button" onclick="selectFault('Player Travado/Erro', this)" class="fault-chip border border-slate-700 bg-slate-950 hover:border-amber-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+            <button type="button" onclick="selectFault('Player Travado/Erro', this)" class="fault-chip border border-[#353d49] bg-[#1b2028] hover:border-amber-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
               🟡 Player Travado/Erro
             </button>
-            <button type="button" onclick="selectFault('Vandalismo/Vidro Quebrado', this)" class="fault-chip border border-slate-700 bg-slate-950 hover:border-purple-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+            <button type="button" onclick="selectFault('Vandalismo/Vidro Quebrado', this)" class="fault-chip border border-[#353d49] bg-[#1b2028] hover:border-purple-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
               🟣 Vandalismo/Dano Físico
             </button>
-            <button type="button" onclick="selectFault('Falha Elétrica/Fiação', this)" class="fault-chip border border-slate-700 bg-slate-950 hover:border-cyan-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+            <button type="button" onclick="selectFault('Falha Elétrica/Fiação', this)" class="fault-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
               ⚡ Falha Elétrica
             </button>
-            <button type="button" onclick="selectFault('Sem Conexão / Off-line', this)" class="fault-chip border border-slate-700 bg-slate-950 hover:border-blue-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+            <button type="button" onclick="selectFault('Sem Conexão / Off-line', this)" class="fault-chip border border-[#353d49] bg-[#1b2028] hover:border-blue-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
               📡 Sem Conexão 4G
             </button>
           </div>
         </div>
 
         <!-- 5. Observações Opcionais -->
-        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800/80 space-y-2 shadow-sm">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <i data-lucide="file-text" class="w-4 h-4 text-cyan-400"></i>
+        <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-2 shadow-sm">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="file-text" class="w-4 h-4 text-[#FF4F00]"></i>
             Observações Adicionais (Opcional)
           </label>
           <textarea id="observations" rows="2" placeholder="Detalhes como número de série do totem, ponto de referência, etc."
-            class="w-full bg-slate-950 border border-slate-700/80 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-all resize-none"></textarea>
+            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00] transition-all resize-none"></textarea>
         </div>
 
         <!-- Submit Button -->
-        <button type="submit" id="btnSubmit" class="w-full py-4 px-6 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-base rounded-2xl shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+        <button type="submit" id="btnSubmit" class="w-full py-4 px-6 bg-[#FF4F00] hover:bg-[#E64500] text-white font-bold text-base rounded-2xl shadow-lg shadow-[#FF4F00]/20 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
           <i data-lucide="send" class="w-5 h-5"></i>
           <span>Enviar Ocorrência</span>
         </button>
@@ -303,46 +316,46 @@
       
       <!-- Stats Header -->
       <div class="grid grid-cols-3 gap-3">
-        <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 shadow-sm text-center">
+        <div class="bg-[#282e38] p-3.5 rounded-2xl border border-[#353d49] shadow-sm text-center">
           <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Abertos</p>
           <p id="statOpen" class="text-2xl font-black text-rose-400 mt-0.5">0</p>
         </div>
-        <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 shadow-sm text-center">
+        <div class="bg-[#282e38] p-3.5 rounded-2xl border border-[#353d49] shadow-sm text-center">
           <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Em Atendimento</p>
           <p id="statInProg" class="text-2xl font-black text-amber-400 mt-0.5">0</p>
         </div>
-        <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 shadow-sm text-center">
+        <div class="bg-[#282e38] p-3.5 rounded-2xl border border-[#353d49] shadow-sm text-center">
           <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Resolvidos</p>
           <p id="statResolved" class="text-2xl font-black text-emerald-400 mt-0.5">0</p>
         </div>
       </div>
 
       <!-- Search & Filters -->
-      <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 shadow-sm space-y-3">
+      <div class="bg-[#282e38] p-3.5 rounded-2xl border border-[#353d49] shadow-sm space-y-3">
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
           <input type="text" id="techSearchInput" oninput="renderOccurrences()" placeholder="Buscar por ID, ativo ou local..."
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl pl-10 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00]">
         </div>
 
         <div class="flex items-center justify-between gap-2 overflow-x-auto hide-scrollbar pb-1">
           <div class="flex items-center gap-1.5">
-            <button onclick="setFilterStatus('TODOS')" class="filter-tab-btn active bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap">
+            <button onclick="setFilterStatus('TODOS')" class="filter-tab-btn active bg-[#FF4F00]/20 text-[#FF4F00] border border-[#FF4F00]/40 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap">
               Todos
             </button>
-            <button onclick="setFilterStatus('Aberto')" class="filter-tab-btn bg-slate-950 text-slate-400 border border-slate-800 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white">
+            <button onclick="setFilterStatus('Aberto')" class="filter-tab-btn bg-[#1b2028] text-slate-400 border border-[#353d49] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white">
               Abertos
             </button>
-            <button onclick="setFilterStatus('Em Atendimento')" class="filter-tab-btn bg-slate-950 text-slate-400 border border-slate-800 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white">
+            <button onclick="setFilterStatus('Em Atendimento')" class="filter-tab-btn bg-[#1b2028] text-slate-400 border border-[#353d49] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white">
               Em Atendimento
             </button>
-            <button onclick="setFilterStatus('Resolvido')" class="filter-tab-btn bg-slate-950 text-slate-400 border border-slate-800 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white">
+            <button onclick="setFilterStatus('Resolvido')" class="filter-tab-btn bg-[#1b2028] text-slate-400 border border-[#353d49] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white">
               Resolvidos
             </button>
           </div>
 
-          <button onclick="sortByProximity()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 whitespace-nowrap border border-slate-700">
-            <i data-lucide="navigation-2" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <button onclick="sortByProximity()" class="bg-[#1b2028] hover:bg-slate-800 text-slate-200 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 whitespace-nowrap border border-[#353d49]">
+            <i data-lucide="navigation-2" class="w-3.5 h-3.5 text-[#FF4F00]"></i>
             Proximidade
           </button>
         </div>
@@ -356,8 +369,8 @@
   </main>
 
   <!-- BOTTOM NAVIGATION BAR -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 py-2 px-6 max-w-lg mx-auto flex items-center justify-around shadow-2xl">
-    <button onclick="switchTab('report')" id="navReportBtn" class="flex flex-col items-center gap-1 text-cyan-400 font-semibold transition-all">
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#282e38]/95 backdrop-blur-lg border-t border-[#353d49] py-2.5 px-6 max-w-lg mx-auto flex items-center justify-around shadow-2xl">
+    <button onclick="switchTab('report')" id="navReportBtn" class="flex flex-col items-center gap-1 text-[#FF4F00] font-bold transition-all">
       <i data-lucide="camera" class="w-6 h-6"></i>
       <span class="text-[11px]">Reportar</span>
     </button>
@@ -371,12 +384,12 @@
   </nav>
 
   <!-- MODAL: RESOLVER OCORRÊNCIA -->
-  <div id="modalResolve" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+  <div id="modalResolve" class="fixed inset-0 z-50 bg-[#1b2028]/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-[#282e38] border border-[#353d49] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[#353d49] pb-3">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
           <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
-          Concluir Atendimento <span id="modalResolveId" class="text-cyan-400 font-mono"></span>
+          Concluir Atendimento <span id="modalResolveId" class="text-[#FF4F00] font-mono"></span>
         </h3>
         <button onclick="closeModalResolve()" class="text-slate-400 hover:text-white p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -387,34 +400,34 @@
         <input type="hidden" id="resolveTicketId">
 
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Foto da Tela Consertada <span class="text-rose-400">*</span></label>
+          <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">Foto da Tela Consertada <span class="text-rose-400">*</span></label>
           
           <input type="file" id="resolveCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleResolvePhotoCapture(event)">
           <input type="file" id="resolveGalleryInput" accept="image/*" class="hidden" onchange="handleResolvePhotoCapture(event)">
 
           <div id="resolvePhotoPlaceholder" class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="document.getElementById('resolveCameraInput').click()" class="border border-slate-700 bg-slate-950 p-3 rounded-xl text-center hover:border-emerald-500/50 transition-all flex flex-col items-center gap-1">
+            <button type="button" onclick="document.getElementById('resolveCameraInput').click()" class="border border-[#353d49] bg-[#1b2028] p-3 rounded-xl text-center hover:border-emerald-500/50 transition-all flex flex-col items-center gap-1">
               <i data-lucide="camera" class="w-5 h-5 text-emerald-400"></i>
               <span class="text-[11px] font-bold text-slate-200">Tirar Foto</span>
             </button>
-            <button type="button" onclick="document.getElementById('resolveGalleryInput').click()" class="border border-slate-700 bg-slate-950 p-3 rounded-xl text-center hover:border-blue-500/50 transition-all flex flex-col items-center gap-1">
-              <i data-lucide="image" class="w-5 h-5 text-blue-400"></i>
+            <button type="button" onclick="document.getElementById('resolveGalleryInput').click()" class="border border-[#353d49] bg-[#1b2028] p-3 rounded-xl text-center hover:border-amber-500/50 transition-all flex flex-col items-center gap-1">
+              <i data-lucide="image" class="w-5 h-5 text-amber-400"></i>
               <span class="text-[11px] font-bold text-slate-200">Galeria</span>
             </button>
           </div>
 
           <div id="resolvePhotoPreviewContainer" class="hidden relative rounded-xl overflow-hidden border border-emerald-500/30 mt-2">
             <img id="resolvePhotoPreview" src="" class="w-full h-40 object-cover">
-            <button type="button" onclick="document.getElementById('resolveGalleryInput').click()" class="absolute bottom-2 right-2 bg-slate-900/90 text-xs text-white px-2.5 py-1 rounded-lg border border-slate-700">
+            <button type="button" onclick="document.getElementById('resolveGalleryInput').click()" class="absolute bottom-2 right-2 bg-[#282e38]/90 text-xs text-white px-2.5 py-1 rounded-lg border border-[#353d49]">
               Trocar Foto
             </button>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Notas da Manutenção</label>
+          <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">Notas da Manutenção</label>
           <textarea id="resolveNotes" rows="2" placeholder="Ex: Reiniciado disjuntor do totem e substituído cabo de sinal."
-            class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl p-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 resize-none"></textarea>
         </div>
 
         <button type="submit" id="btnConfirmResolve" class="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm rounded-xl shadow-lg flex items-center justify-center gap-2">
@@ -425,10 +438,10 @@
   </div>
 
   <!-- MODAL: IMAGE VIEWER -->
-  <div id="modalImageViewer" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 hidden" onclick="closeImageViewer()">
+  <div id="modalImageViewer" class="fixed inset-0 z-50 bg-[#1b2028]/90 backdrop-blur-md flex items-center justify-center p-4 hidden" onclick="closeImageViewer()">
     <div class="relative max-w-lg w-full">
-      <img id="imageViewerImg" src="" class="w-full h-auto max-h-[80vh] object-contain rounded-2xl border border-slate-800 shadow-2xl">
-      <button onclick="closeImageViewer()" class="absolute -top-10 right-0 text-white bg-slate-800/80 p-2 rounded-full">
+      <img id="imageViewerImg" src="" class="w-full h-auto max-h-[80vh] object-contain rounded-2xl border border-[#353d49] shadow-2xl">
+      <button onclick="closeImageViewer()" class="absolute -top-10 right-0 text-white bg-[#282e38]/80 p-2 rounded-full">
         <i data-lucide="x" class="w-6 h-6"></i>
       </button>
     </div>
@@ -508,7 +521,7 @@
         try {
           currentUser = JSON.parse(stored);
           document.getElementById("ssoLoginModal").classList.add("hidden");
-          document.getElementById("headerUserBadge").innerHTML = `<span class="text-cyan-400 font-medium">${currentUser.name}</span> (${currentUser.email})`;
+          document.getElementById("headerUserBadge").innerHTML = `<span class="text-[#FF4F00] font-medium">${currentUser.name}</span> (${currentUser.email})`;
           return;
         } catch(e) {}
       }
@@ -532,7 +545,7 @@
       currentUser = { name, email, domain };
       localStorage.setItem("eletro_sso_user", JSON.stringify(currentUser));
       document.getElementById("ssoLoginModal").classList.add("hidden");
-      document.getElementById("headerUserBadge").innerHTML = `<span class="text-cyan-400 font-medium">${currentUser.name}</span> (${currentUser.email})`;
+      document.getElementById("headerUserBadge").innerHTML = `<span class="text-[#FF4F00] font-medium">${currentUser.name}</span> (${currentUser.email})`;
     }
 
     function handleLogout() {
@@ -553,12 +566,12 @@
       if (tab === 'report') {
         reportMod.classList.remove("hidden");
         techMod.classList.add("hidden");
-        navReport.className = "flex flex-col items-center gap-1 text-cyan-400 font-semibold transition-all";
+        navReport.className = "flex flex-col items-center gap-1 text-[#FF4F00] font-bold transition-all";
         navTech.className = "flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-all";
       } else {
         reportMod.classList.add("hidden");
         techMod.classList.remove("hidden");
-        navTech.className = "flex flex-col items-center gap-1 text-cyan-400 font-semibold transition-all";
+        navTech.className = "flex flex-col items-center gap-1 text-[#FF4F00] font-bold transition-all";
         navReport.className = "flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-all";
         renderOccurrences();
       }
@@ -652,21 +665,21 @@
     function selectAsset(assetName, btn) {
       selectedAsset = assetName;
       document.querySelectorAll(".asset-chip").forEach(b => {
-        b.classList.remove("border-cyan-500", "bg-cyan-500/10", "text-cyan-400");
-        b.classList.add("border-slate-700", "bg-slate-950", "text-slate-300");
+        b.classList.remove("border-[#FF4F00]", "bg-[#FF4F00]/10", "text-[#FF4F00]");
+        b.classList.add("border-[#353d49]", "bg-[#1b2028]", "text-slate-300");
       });
-      btn.classList.remove("border-slate-700", "bg-slate-950", "text-slate-300");
-      btn.classList.add("border-cyan-500", "bg-cyan-500/10", "text-cyan-400");
+      btn.classList.remove("border-[#353d49]", "bg-[#1b2028]", "text-slate-300");
+      btn.classList.add("border-[#FF4F00]", "bg-[#FF4F00]/10", "text-[#FF4F00]");
     }
 
     function selectFault(faultName, btn) {
       selectedFault = faultName;
       document.querySelectorAll(".fault-chip").forEach(b => {
-        b.classList.remove("border-cyan-500", "bg-cyan-500/10", "text-cyan-400");
-        b.classList.add("border-slate-700", "bg-slate-950", "text-slate-300");
+        b.classList.remove("border-[#FF4F00]", "bg-[#FF4F00]/10", "text-[#FF4F00]");
+        b.classList.add("border-[#353d49]", "bg-[#1b2028]", "text-slate-300");
       });
-      btn.classList.remove("border-slate-700", "bg-slate-950", "text-slate-300");
-      btn.classList.add("border-cyan-500", "bg-cyan-500/10", "text-cyan-400");
+      btn.classList.remove("border-[#353d49]", "bg-[#1b2028]", "text-slate-300");
+      btn.classList.add("border-[#FF4F00]", "bg-[#FF4F00]/10", "text-[#FF4F00]");
     }
 
     // SUBMIT OCORRÊNCIA
@@ -748,9 +761,9 @@
       activeFilterStatus = status;
       document.querySelectorAll(".filter-tab-btn").forEach(btn => {
         if (btn.innerText.trim().toUpperCase() === status.toUpperCase() || (status === 'TODOS' && btn.innerText.trim() === 'Todos')) {
-          btn.className = "filter-tab-btn active bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap";
+          btn.className = "filter-tab-btn active bg-[#FF4F00]/20 text-[#FF4F00] border border-[#FF4F00]/40 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap";
         } else {
-          btn.className = "filter-tab-btn bg-slate-950 text-slate-400 border border-slate-800 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white";
+          btn.className = "filter-tab-btn bg-[#1b2028] text-slate-400 border border-[#353d49] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white";
         }
       });
       renderOccurrences();
@@ -776,7 +789,7 @@
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-8 text-center space-y-2">
+          <div class="bg-[#282e38] border border-[#353d49] rounded-2xl p-8 text-center space-y-2">
             <i data-lucide="check-circle" class="w-10 h-10 text-slate-600 mx-auto"></i>
             <p class="text-sm font-semibold text-slate-300">Nenhuma ocorrência encontrada</p>
           </div>
@@ -800,12 +813,12 @@
         const distKm = calculateDistance(currentGeo.lat, currentGeo.lng, occ.latitude, occ.longitude);
 
         return `
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-md hover:border-slate-700 transition-all">
+          <div class="bg-[#282e38] border border-[#353d49] rounded-2xl p-4 space-y-3.5 shadow-md hover:border-slate-600 transition-all">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-mono font-bold text-cyan-400">${occ.id}</span>
-                  <span class="text-[10px] text-slate-500">• ${occ.dataCriacao}</span>
+                  <span class="text-xs font-mono font-bold text-[#FF4F00]">${occ.id}</span>
+                  <span class="text-[10px] text-slate-400">• ${occ.dataCriacao}</span>
                 </div>
                 <h4 class="text-sm font-bold text-white mt-1">${occ.tipoAtivo}</h4>
               </div>
@@ -815,18 +828,18 @@
               </span>
             </div>
 
-            <div class="flex gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800">
+            <div class="flex gap-3 bg-[#1b2028] p-3 rounded-xl border border-[#353d49]">
               ${occ.fotoProblemaUrl ? `
                 <img src="${occ.fotoProblemaUrl}" onclick="openImageViewer('${occ.fotoProblemaUrl}')"
-                  class="w-16 h-16 rounded-lg object-cover cursor-pointer hover:opacity-80 border border-slate-700 flex-shrink-0">
+                  class="w-16 h-16 rounded-lg object-cover cursor-pointer hover:opacity-80 border border-[#353d49] flex-shrink-0">
               ` : ''}
               <div class="flex-1 text-xs space-y-1">
                 <p class="font-semibold text-rose-400 flex items-center gap-1">
                   <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> ${occ.problema}
                 </p>
                 <p class="text-slate-400 text-[11px] line-clamp-2">${occ.endereco}</p>
-                <div class="flex items-center gap-3 pt-1 text-[10px] text-slate-500">
-                  <span class="flex items-center gap-1"><i data-lucide="navigation" class="w-3 h-3 text-cyan-400"></i> ${distKm.toFixed(1)} km daqui</span>
+                <div class="flex items-center gap-3 pt-1 text-[10px] text-slate-400">
+                  <span class="flex items-center gap-1"><i data-lucide="navigation" class="w-3 h-3 text-[#FF4F00]"></i> ${distKm.toFixed(1)} km daqui</span>
                   ${occ.tecnicoResponsavel ? `<span class="flex items-center gap-1 text-amber-400"><i data-lucide="user-check" class="w-3 h-3"></i> ${occ.tecnicoResponsavel}</span>` : ''}
                 </div>
               </div>
@@ -839,9 +852,9 @@
               </div>
             ` : ''}
 
-            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
-              <a href="${mapsUrl}" target="_blank" class="bg-slate-950 hover:bg-slate-800 text-slate-300 text-xs px-3 py-2 rounded-xl border border-slate-800 flex items-center gap-1.5 font-medium transition-all">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-cyan-400"></i> Como Chegar
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#353d49]">
+              <a href="${mapsUrl}" target="_blank" class="bg-[#1b2028] hover:bg-slate-800 text-slate-300 text-xs px-3 py-2 rounded-xl border border-[#353d49] flex items-center gap-1.5 font-medium transition-all">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#FF4F00]"></i> Como Chegar
               </a>
 
               <div class="flex items-center gap-2">
