@@ -145,12 +145,19 @@
       </div>
     </div>
 
-    <!-- User Profile & Logout -->
+    <!-- User Profile, Cloud Config & Logout -->
     <div class="flex items-center space-x-2">
+      <!-- Cloud Sync Button -->
+      <button onclick="openCloudConfigModal()" title="Configurar Conexão Cloud DB" class="bg-[#1b2028] hover:bg-slate-800 border border-[#353d49] text-cyan-400 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+        <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Nuvem</span>
+      </button>
+
       <div id="userAvatarWrapper" class="hidden flex items-center gap-2 bg-[#1b2028] border border-[#353d49] px-2 py-1 rounded-xl">
         <img id="userAvatarImg" src="" class="w-6 h-6 rounded-full object-cover">
         <span id="userNameHeader" class="text-xs font-semibold text-slate-200 hidden sm:inline"></span>
       </div>
+      
       <button onclick="handleLogout()" title="Sair do SSO" class="bg-[#1b2028] hover:bg-slate-800 border border-[#353d49] text-slate-300 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1">
         <i data-lucide="log-out" class="w-3.5 h-3.5 text-rose-400"></i>
         <span class="hidden sm:inline">Sair</span>
@@ -160,6 +167,17 @@
 
   <!-- MAIN CONTAINER -->
   <main class="flex-1 max-w-lg w-full mx-auto p-4 space-y-6">
+
+    <!-- BANNER DE STATUS DE SINCRONIZAÇÃO EM NUVEM -->
+    <div id="cloudSyncStatusBanner" class="hidden bg-[#282e38] border border-cyan-500/30 p-3 rounded-2xl flex items-center justify-between text-xs">
+      <div class="flex items-center gap-2 text-cyan-300">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span id="cloudSyncStatusText">Sincronizado com Banco de Dados Nuvem</span>
+      </div>
+      <button onclick="fetchBackendOccurrences()" class="text-cyan-400 hover:text-cyan-300 underline font-semibold text-[11px]">
+        Atualizar Agora
+      </button>
+    </div>
 
     <!-- MÓDULO 1: REPORTAR PAINEL -->
     <section id="moduleReport" class="space-y-5">
@@ -315,7 +333,7 @@
             class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00] transition-all resize-none"></textarea>
         </div>
 
-        <!-- Submit Button (Garantindo Margem para Não Sobrepor) -->
+        <!-- Submit Button -->
         <div class="pt-2 pb-6">
           <button type="submit" id="btnSubmit" class="w-full py-4 px-6 bg-[#FF4F00] hover:bg-[#E64500] text-white font-bold text-base rounded-2xl shadow-xl shadow-[#FF4F00]/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
             <i data-lucide="send" class="w-5 h-5"></i>
@@ -396,7 +414,7 @@
 
   </main>
 
-  <!-- BOTTOM NAVIGATION BAR (COM Z-INDEX E BLUR AJUSTADO) -->
+  <!-- BOTTOM NAVIGATION BAR -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#282e38]/95 backdrop-blur-md border-t border-[#353d49] py-3 px-6 max-w-lg mx-auto flex items-center justify-around shadow-2xl">
     <button onclick="switchTab('report')" id="navReportBtn" class="flex flex-col items-center gap-1 text-[#FF4F00] font-bold transition-all">
       <i data-lucide="camera" class="w-6 h-6"></i>
@@ -410,6 +428,42 @@
       <span class="text-[11px]">Fila Técnica</span>
     </button>
   </nav>
+
+  <!-- MODAL: CONFIGURAÇÃO DE BANCO DE DADOS EM NUVEM (CLOUD SYNC) -->
+  <div id="modalCloudConfig" class="fixed inset-0 z-50 bg-[#1b2028]/90 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="bg-[#282e38] border border-[#353d49] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[#353d49] pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5 text-cyan-400"></i>
+          Sincronização em Nuvem Multi-Dispositivos
+        </h3>
+        <button onclick="closeCloudConfigModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <p>Para que ocorrências abertas no dispositivo A apareçam instantaneamente no dispositivo B, conecte a URL da API (Google Apps Script Web App ou Servidor Docker):</p>
+        
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">URL do Web App / API REST</label>
+          <input type="url" id="cloudApiUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono">
+        </div>
+
+        <div class="p-3 bg-[#1b2028] border border-[#353d49] rounded-xl space-y-1 text-[11px] text-slate-400">
+          <p class="font-semibold text-slate-200 flex items-center gap-1">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-cyan-400"></i> Dica de Configuração:
+          </p>
+          <p>Você pode colar o link do **Google Apps Script** (gerado no `Code.gs`) ou a URL do **Servidor Docker** (`http://seu-servidor:3000/api/ocorrencias`).</p>
+        </div>
+
+        <button onclick="saveCloudConfig()" class="w-full py-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-xl shadow-lg flex items-center justify-center gap-1.5">
+          <i data-lucide="save" class="w-4 h-4"></i> Salvar e Sincronizar Todos os Dispositivos
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: CHAT DE COMUNICAÇÃO DIRETA TÉCNICO <-> REPORTADOR -->
   <div id="modalChat" class="fixed inset-0 z-50 bg-[#1b2028]/85 backdrop-blur-md flex items-center justify-center p-4 hidden">
@@ -434,9 +488,7 @@
       </div>
 
       <!-- Messages History Container -->
-      <div id="chatMessagesContainer" class="flex-1 p-4 overflow-y-auto space-y-3 bg-[#1b2028]">
-        <!-- Dynamic chat bubbles -->
-      </div>
+      <div id="chatMessagesContainer" class="flex-1 p-4 overflow-y-auto space-y-3 bg-[#1b2028]"></div>
 
       <!-- Chat Input Footer -->
       <form onsubmit="handleSendChatMessage(event)" class="p-3 border-t border-[#353d49] bg-[#232933] flex items-center gap-2">
@@ -516,13 +568,13 @@
 
   <!-- SCRIPT LOGIC -->
   <script>
-    // CONFIGURAÇÃO BACKEND
-    const BACKEND_API_URL = "SUA_URL_GOOGLE_APPS_SCRIPT";
-
     // DOMÍNIOS CORPORATIVOS PERMITIDOS
     const ALLOWED_DOMAINS = ["aqui.globo", "eletromidia.com.br", "4yousse.com.br", "redeeletromidia.com.br"];
 
-    // STATE DA APLICAÇÃO
+    // BACKEND API URL (DINÂMICO OU CONFIGURADO)
+    let BACKEND_API_URL = localStorage.getItem("eletro_cloud_api_url") || "";
+
+    // STATE DA APLICAÇÃO (SEM OCORRÊNCIAS FALSAS/MOCK - APENAS REAIS CRIADAS PELOS USUÁRIOS)
     let currentUser = null;
     let currentGeo = { lat: -23.561414, lng: -46.655881, address: "Av. Paulista, 1000 - Bela Vista, São Paulo - SP" };
     let currentPhotoBase64 = "";
@@ -532,48 +584,18 @@
     let activeFilterStatus = "TODOS";
     let activeChatTicketId = null;
 
-    // MOCK DATA INICIAL
-    let occurrences = [
-      {
-        id: "OC-2025-0891",
-        dataCriacao: "01/12/2026 09:15:00",
-        usuario: "Carlos Silva (carlos@eletromidia.com.br)",
-        tipoAtivo: "MUB Digital",
-        problema: "Tela Apagada/Sem Sinal",
-        endereco: "Av. Paulista, 1578 - Bela Vista, SP",
-        latitude: -23.561414,
-        longitude: -46.655881,
-        fotoProblemaUrl: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60",
-        status: "Aberto",
-        tecnicoResponsavel: "",
-        fotoResolucaoUrl: "",
-        dataConclusao: "",
-        observacoesTecnicas: "",
-        mensagens: [
-          { autor: "Carlos Silva", email: "carlos@eletromidia.com.br", texto: "Painel apagou por volta das 09h após oscilação de energia.", data: "01/12/2026 09:16:00", perfil: "reportador" }
-        ]
-      },
-      {
-        id: "OC-2025-0888",
-        dataCriacao: "01/12/2026 08:30:00",
-        usuario: "Fernanda Costa (fernanda@aqui.globo)",
-        tipoAtivo: "TV Minuto",
-        problema: "Player Travado/Erro",
-        endereco: "Estação Sé Metrô - Centro, SP",
-        latitude: -23.550520,
-        longitude: -46.633309,
-        fotoProblemaUrl: "https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=500&auto=format&fit=crop&q=60",
-        status: "Em Atendimento",
-        tecnicoResponsavel: "Roberto Lima (roberto@redeeletromidia.com.br)",
-        fotoResolucaoUrl: "",
-        dataConclusao: "",
-        observacoesTecnicas: "",
-        mensagens: [
-          { autor: "Fernanda Costa", email: "fernanda@aqui.globo", texto: "O logo da tela congelou e não atualiza a programação.", data: "01/12/2026 08:31:00", perfil: "reportador" },
-          { autor: "Roberto Lima", email: "roberto@redeeletromidia.com.br", texto: "Estou a caminho da estação com o leitor de sinal.", data: "01/12/2026 08:45:00", perfil: "tecnico" }
-        ]
+    // BANCO DE DADOS EM MEMÓRIA (ZERADO INICIALMENTE)
+    let occurrences = [];
+
+    // BROADCAST CHANNEL PARA SINCRONIZAÇÃO EM TEMPO REAL ENTRE ABAS/DISPOSITIVOS LOCAIS
+    const syncChannel = new BroadcastChannel("eletro_occurrences_channel");
+    syncChannel.onmessage = (event) => {
+      if (event.data && event.data.type === "SYNC_OCCURRENCES") {
+        occurrences = event.data.occurrences;
+        saveLocalOccurrences(false); // não re-dispara canal
+        renderOccurrences();
       }
-    ];
+    };
 
     // INICIALIZAÇÃO
     document.addEventListener("DOMContentLoaded", () => {
@@ -583,6 +605,12 @@
       fetchGPSLocation();
       renderOccurrences();
       initGoogleIdentity();
+      checkCloudSyncBanner();
+
+      // Long Polling de Sincronização Nuvem (a cada 4s)
+      setInterval(() => {
+        fetchBackendOccurrences();
+      }, 4000);
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(err => console.log('SW error:', err));
@@ -625,7 +653,7 @@
     }
 
     function simulateGoogleLogin() {
-      const email = prompt("Digite seu e-mail do Google corporativo para teste:\nEx: carlos@eletromidia.com.br ou fernanda@aqui.globo", "colaborador@eletromidia.com.br");
+      const email = prompt("Digite seu e-mail do Google corporativo:\nEx: carlos@eletromidia.com.br ou fernanda@aqui.globo", "colaborador@eletromidia.com.br");
       if (!email) return;
       const name = email.split("@")[0].replace(".", " ").replace(/\b\w/g, l => l.toUpperCase());
       processSSOLogin(name, email, `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=FF4F00&color=fff`);
@@ -648,6 +676,7 @@
       document.getElementById("ssoLoginModal").classList.add("hidden");
       updateUserHeader();
       showToast(`Bem-vindo(a), ${currentUser.name}!`, "success");
+      fetchBackendOccurrences();
     }
 
     function updateUserHeader() {
@@ -680,7 +709,54 @@
       }
     }
 
-    // SYSTEM NOTIFICATIONS & TOASTS
+    // CLOUD CONFIG & BACKEND SYNC
+    function openCloudConfigModal() {
+      document.getElementById("cloudApiUrlInput").value = BACKEND_API_URL;
+      document.getElementById("modalCloudConfig").classList.remove("hidden");
+    }
+
+    function closeCloudConfigModal() {
+      document.getElementById("modalCloudConfig").classList.add("hidden");
+    }
+
+    function saveCloudConfig() {
+      const url = document.getElementById("cloudApiUrlInput").value.trim();
+      BACKEND_API_URL = url;
+      localStorage.setItem("eletro_cloud_api_url", url);
+      closeCloudConfigModal();
+      checkCloudSyncBanner();
+      fetchBackendOccurrences();
+      showToast("Configurações de Nuvem salvas com sucesso!", "success");
+    }
+
+    function checkCloudSyncBanner() {
+      const banner = document.getElementById("cloudSyncStatusBanner");
+      if (BACKEND_API_URL) {
+        banner.classList.remove("hidden");
+        document.getElementById("cloudSyncStatusText").innerText = "Conectado ao Banco de Dados Nuvem";
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    async function fetchBackendOccurrences() {
+      if (!BACKEND_API_URL) return;
+      try {
+        const fetchUrl = BACKEND_API_URL.includes("?") ? `${BACKEND_API_URL}&action=listarOcorrencias` : `${BACKEND_API_URL}?action=listarOcorrencias`;
+        const resp = await fetch(fetchUrl);
+        const json = await resp.json();
+        if (json && (json.status === "success" || Array.isArray(json.data))) {
+          const list = json.data || json;
+          if (Array.isArray(list)) {
+            occurrences = list;
+            saveLocalOccurrences(true);
+            renderOccurrences();
+          }
+        }
+      } catch (e) {}
+    }
+
+    // NOTIFICAÇÕES & TOASTS
     function requestNotificationPermission() {
       if ("Notification" in window) {
         Notification.requestPermission().then(permission => {
@@ -896,14 +972,35 @@
         dataConclusao: "",
         observacoesTecnicas: obs,
         mensagens: [
-          { autor: currentUser.name, email: currentUser.email, texto: obs || "Chamado aberto com foto em anexo.", data: nowStr, perfil: "reportador" }
+          { autor: currentUser.name, email: currentUser.email, texto: obs || "Ocorrência registrada.", data: nowStr, perfil: "reportador" }
         ]
       };
 
-      occurrences.unshift(newOccurrence);
-      saveLocalOccurrences();
+      // Envia ao Backend API Cloud se configurado
+      if (BACKEND_API_URL) {
+        try {
+          await fetch(BACKEND_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "CRIAR",
+              usuario: `${currentUser.name} (${currentUser.email})`,
+              tipoAtivo: selectedAsset,
+              problema: selectedFault,
+              endereco: currentGeo.address,
+              latitude: currentGeo.lat,
+              longitude: currentGeo.lng,
+              fotoBase64: currentPhotoBase64,
+              observacao: obs
+            })
+          });
+        } catch (err) {}
+      }
 
-      sendSystemNotification("Nova Ocorrência", `${selectedAsset} - ${selectedFault}`);
+      occurrences.unshift(newOccurrence);
+      saveLocalOccurrences(true);
+
+      sendSystemNotification("Ocorrência Registrada", `${selectedAsset} - ${selectedFault}`);
 
       clearPhoto();
       document.getElementById("observations").value = "";
@@ -949,7 +1046,8 @@
         container.innerHTML = `
           <div class="bg-[#282e38] border border-[#353d49] rounded-2xl p-8 text-center space-y-2">
             <i data-lucide="check-circle" class="w-10 h-10 text-slate-600 mx-auto"></i>
-            <p class="text-sm font-semibold text-slate-300">Nenhuma ocorrência encontrada</p>
+            <p class="text-sm font-semibold text-slate-300">Nenhuma ocorrência registrada ainda.</p>
+            <p class="text-xs text-slate-500">Submeta uma nova ocorrência na aba "Reportar".</p>
           </div>
         `;
         lucide.createIcons();
@@ -971,11 +1069,8 @@
         const distKm = calculateDistance(currentGeo.lat, currentGeo.lng, occ.latitude, occ.longitude);
         const msgCount = occ.mensagens ? occ.mensagens.length : 0;
 
-        // Permissões:
-        // Apenas o Técnico Responsável vinculado ou se estiver "Aberto" para ser assumido
         const userEmail = currentUser ? currentUser.email : "";
-        const isOwner = occ.usuario.includes(userEmail);
-        const isAssignedTech = occ.tecnicoResponsavel.includes(userEmail);
+        const isAssignedTech = occ.tecnicoResponsavel && occ.tecnicoResponsavel.includes(userEmail);
 
         return `
           <div class="bg-[#282e38] border border-[#353d49] rounded-2xl p-4 space-y-3.5 shadow-md hover:border-slate-600 transition-all">
@@ -986,6 +1081,7 @@
                   <span class="text-[10px] text-slate-400">• ${occ.dataCriacao}</span>
                 </div>
                 <h4 class="text-sm font-bold text-white mt-1">${occ.tipoAtivo}</h4>
+                <p class="text-[11px] text-slate-400">Por: ${occ.usuario ? occ.usuario.split('(')[0] : 'Colaborador'}</p>
               </div>
               <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${badgeClass} flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full ${statusDot}"></span>
@@ -1033,14 +1129,12 @@
               </div>
 
               <div class="flex items-center gap-2">
-                <!-- Se o chamado está ABERTO, permite que qualquer técnico com SSO assuma -->
                 ${occ.status === 'Aberto' ? `
                   <button onclick="takeTicket('${occ.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-md">
                     <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Assumir
                   </button>
                 ` : ''}
 
-                <!-- Se o chamado está EM ATENDIMENTO e o usuário logado é o técnico atribuído, exibe botão para Resolver -->
                 ${occ.status === 'Em Atendimento' && (isAssignedTech || !occ.tecnicoResponsavel) ? `
                   <button onclick="openModalResolve('${occ.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-md">
                     <i data-lucide="check" class="w-3.5 h-3.5"></i> Resolver
@@ -1070,12 +1164,22 @@
         occurrences[index].mensagens.push({
           autor: currentUser.name,
           email: currentUser.email,
-          texto: `Técnico ${currentUser.name} assumiu este chamado.`,
+          texto: `Técnico ${currentUser.name} assumiu o chamado.`,
           data: new Date().toLocaleString("pt-BR"),
           perfil: "tecnico"
         });
 
-        saveLocalOccurrences();
+        if (BACKEND_API_URL) {
+          try {
+            await fetch(BACKEND_API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "ATUALIZAR_STATUS", id: ticketId, status: "Em Atendimento", tecnico: techName })
+            });
+          } catch(e) {}
+        }
+
+        saveLocalOccurrences(true);
         renderOccurrences();
         sendSystemNotification(`Chamado Assumido [${ticketId}]`, `Técnico: ${currentUser.name}`);
       }
@@ -1151,7 +1255,7 @@
           perfil: isTech ? "tecnico" : "reportador"
         });
 
-        saveLocalOccurrences();
+        saveLocalOccurrences(true);
         renderChatMessages();
         renderOccurrences();
         textInput.value = "";
@@ -1217,7 +1321,24 @@
           perfil: "tecnico"
         });
 
-        saveLocalOccurrences();
+        if (BACKEND_API_URL) {
+          try {
+            await fetch(BACKEND_API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "ATUALIZAR_STATUS",
+                id: ticketId,
+                status: "Resolvido",
+                tecnico: techName,
+                fotoResolucaoBase64: resolvePhotoBase64,
+                observacoesTecnicas: notes
+              })
+            });
+          } catch(e) {}
+        }
+
+        saveLocalOccurrences(true);
         renderOccurrences();
         sendSystemNotification(`Ocorrência Concluída [${ticketId}]`, `Status alterado para RESOLVIDO por ${currentUser.name}`);
       }
@@ -1255,14 +1376,19 @@
       return R * c;
     }
 
-    function saveLocalOccurrences() {
+    function saveLocalOccurrences(broadcast = true) {
       localStorage.setItem("eletro_occurrences_db", JSON.stringify(occurrences));
+      if (broadcast) {
+        syncChannel.postMessage({ type: "SYNC_OCCURRENCES", occurrences });
+      }
     }
 
     function loadLocalOccurrences() {
       const data = localStorage.getItem("eletro_occurrences_db");
       if (data) {
-        try { occurrences = JSON.parse(data); } catch(e) {}
+        try { occurrences = JSON.parse(data); } catch(e) { occurrences = []; }
+      } else {
+        occurrences = [];
       }
     }
   </script>
