@@ -9,10 +9,24 @@ const CONFIG = {
   GOOGLE_CHAT_WEBHOOK_URL: "https://chat.googleapis.com/v1/spaces/AAQApitvSo8/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=f6oEJBvsl2kUcFiBMIFOeF9JGuRDMFv4z1dBxTRFMbw"
 };
 
+// Obtém a aba da planilha de forma segura sem crash
+function getTargetSheet() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (ss) return ss.getSheetByName(CONFIG.SHEET_NAME) || ss.getSheets()[0];
+  } catch(e) {}
+  return null;
+}
+
 // GET: Retorna a lista de chamados
 function doGet(e) {
   try {
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME) || SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    const sheet = getTargetSheet();
+    if (!sheet) {
+      return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Planilha não encontrada" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     const data = sheet.getDataRange().getValues();
     const rows = data.slice(1);
 
@@ -44,8 +58,13 @@ function doGet(e) {
 // POST: Criação, atualização e exclusão de ocorrências
 function doPost(e) {
   try {
+    if (!e || !e.postData || !e.postData.contents) {
+      return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Dados vazios" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     const payload = JSON.parse(e.postData.contents);
-    const acao = payload.action;
+    const acao = payload.action || "CRIAR";
 
     if (acao === "CRIAR") {
       return criarNovaOcorrencia(payload);
@@ -109,7 +128,7 @@ function salvarImagemNoDriveECDN(base64Data, prefixo, idOcorrencia) {
 }
 
 function criarNovaOcorrencia(data) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME) || SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  const sheet = getTargetSheet();
   const idOcorrencia = data.id || ("OC-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000));
   const dataCriacao = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
@@ -117,22 +136,24 @@ function criarNovaOcorrencia(data) {
   const photoResult = salvarImagemNoDriveECDN(rawPhoto, "PROBLEMA", idOcorrencia);
   const fotoUrl = photoResult.fileUrl || rawPhoto;
 
-  sheet.appendRow([
-    idOcorrencia,
-    dataCriacao,
-    data.usuario,
-    data.tipoAtivo,
-    data.problema,
-    data.endereco || "Endereço não disponível",
-    data.latitude,
-    data.longitude,
-    fotoUrl,
-    "Aberto",
-    "", // Técnico
-    "", // Foto Resolução
-    "", // Data Conclusao
-    data.observacao || ""
-  ]);
+  if (sheet) {
+    sheet.appendRow([
+      idOcorrencia,
+      dataCriacao,
+      data.usuario,
+      data.tipoAtivo,
+      data.problema,
+      data.endereco || "Endereço não disponível",
+      data.latitude,
+      data.longitude,
+      fotoUrl,
+      "Aberto",
+      "", // Técnico
+      "", // Foto Resolução
+      "", // Data Conclusao
+      data.observacao || ""
+    ]);
+  }
 
   dispararNotificacoes(idOcorrencia, data, photoResult, "ABERTURA");
 
@@ -145,7 +166,12 @@ function criarNovaOcorrencia(data) {
 }
 
 function atualizarOcorrencia(data) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME) || SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  const sheet = getTargetSheet();
+  if (!sheet) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Planilha não encontrada" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
   const values = sheet.getDataRange().getValues();
   let rowIndex = -1;
 
@@ -183,7 +209,12 @@ function atualizarOcorrencia(data) {
 }
 
 function excluirOcorrencia(data) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME) || SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  const sheet = getTargetSheet();
+  if (!sheet) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Planilha não encontrada" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
   const values = sheet.getDataRange().getValues();
 
   for (let i = 1; i < values.length; i++) {

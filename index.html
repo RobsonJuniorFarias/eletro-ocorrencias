@@ -1582,11 +1582,7 @@
       btnSubmit.innerHTML = `<i data-lucide="send" class="w-5 h-5"></i> Enviar Ocorrência para o Google Chat`;
       lucide.createIcons();
 
-      // 2. DISPARA NOTIFICAÇÕES EM SEGUNDO PLANO
-      try {
-        await sendGoogleChatNotification(newOccurrence, "NOVA_OCORRENCIA");
-      } catch (e) {}
-
+      // 2. DISPARA INTEGRAÇÃO BACKEND (SALVA NO SHEETS, DRIVE E NOTIFICA GOOGLE CHAT)
       if (BACKEND_API_URL) {
         try {
           await fetch(BACKEND_API_URL, {
@@ -1606,7 +1602,11 @@
               observacao: obs
             })
           });
-        } catch (err) {}
+        } catch (err) {
+          try { await sendGoogleChatNotification(newOccurrence, "NOVA_OCORRENCIA"); } catch (e) {}
+        }
+      } else {
+        try { await sendGoogleChatNotification(newOccurrence, "NOVA_OCORRENCIA"); } catch (e) {}
       }
     }
 
