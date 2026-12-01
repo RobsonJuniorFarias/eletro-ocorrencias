@@ -6,8 +6,8 @@
 const CONFIG = {
   SHEET_NAME: "Ocorrencias",
   DRIVE_FOLDER_ID: "SEU_ID_DE_PASTA_NO_DRIVE",
-  SLACK_WEBHOOK_URL: "URL_DO_WEBHOOK_SLACK",
-  GOOGLE_CHAT_WEBHOOK_URL: "URL_DO_WEBHOOK_GOOGLE_CHAT"
+  SLACK_WEBHOOK_URL: "",
+  GOOGLE_CHAT_WEBHOOK_URL: "https://chat.googleapis.com/v1/spaces/AAQApitvSo8/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=f6oEJBvsl2kUcFiBMIFOeF9JGuRDMFv4z1dBxTRFMbw"
 };
 
 // GET: Retorna a lista de chamados para o painel dos técnicos

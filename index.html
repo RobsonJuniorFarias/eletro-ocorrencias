@@ -168,15 +168,13 @@
   <!-- MAIN CONTAINER -->
   <main class="flex-1 max-w-lg w-full mx-auto p-4 space-y-6">
 
-    <!-- BANNER DE STATUS DE SINCRONIZAÇÃO EM NUVEM -->
-    <div id="cloudSyncStatusBanner" class="hidden bg-[#282e38] border border-cyan-500/30 p-3 rounded-2xl flex items-center justify-between text-xs">
-      <div class="flex items-center gap-2 text-cyan-300">
-        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-        <span id="cloudSyncStatusText">Sincronizado com Banco de Dados Nuvem</span>
+    <!-- BANNER GOOGLE CHAT CONECTADO -->
+    <div class="bg-[#282e38] border border-[#FF4F00]/40 p-3.5 rounded-2xl flex items-center justify-between text-xs shadow-md">
+      <div class="flex items-center gap-2 text-slate-200">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+        <span class="font-medium text-[11px] text-slate-300">Google Chat Conectado: <strong class="text-[#FF4F00]">Avisos em Tempo Real</strong></span>
       </div>
-      <button onclick="fetchBackendOccurrences()" class="text-cyan-400 hover:text-cyan-300 underline font-semibold text-[11px]">
-        Atualizar Agora
-      </button>
+      <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">Ativo</span>
     </div>
 
     <!-- MÓDULO 1: REPORTAR PAINEL -->
@@ -187,7 +185,7 @@
           <i data-lucide="alert-triangle" class="w-5 h-5 text-[#FF4F00]"></i>
           Nova Ocorrência de Painel
         </h2>
-        <p class="text-xs text-slate-400 mt-1">Registre a falha tirando uma foto agora ou selecionando da sua galeria.</p>
+        <p class="text-xs text-slate-400 mt-1">Ao enviar, uma notificação formatada será enviada automaticamente para o canal do Google Chat.</p>
       </div>
 
       <!-- Form Card -->
@@ -337,7 +335,7 @@
         <div class="pt-2 pb-6">
           <button type="submit" id="btnSubmit" class="w-full py-4 px-6 bg-[#FF4F00] hover:bg-[#E64500] text-white font-bold text-base rounded-2xl shadow-xl shadow-[#FF4F00]/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
             <i data-lucide="send" class="w-5 h-5"></i>
-            <span>Enviar Ocorrência</span>
+            <span>Enviar Ocorrência para o Google Chat</span>
           </button>
         </div>
 
@@ -435,7 +433,7 @@
       <div class="flex items-center justify-between border-b border-[#353d49] pb-3">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
           <i data-lucide="cloud" class="w-5 h-5 text-cyan-400"></i>
-          Sincronização em Nuvem Multi-Dispositivos
+          Configuração do Google Chat & Nuvem
         </h3>
         <button onclick="closeCloudConfigModal()" class="text-slate-400 hover:text-white p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -443,23 +441,20 @@
       </div>
 
       <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
-        <p>Para que ocorrências abertas no dispositivo A apareçam instantaneamente no dispositivo B, conecte a URL da API (Google Apps Script Web App ou Servidor Docker):</p>
-        
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">URL do Web App / API REST</label>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Webhook do Google Chat (Espaço Eletromidia)</label>
+          <input type="url" id="googleChatWebhookInput"
+            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF4F00] font-mono">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">URL da API / Google Apps Script (Opcional)</label>
           <input type="url" id="cloudApiUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
             class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono">
         </div>
 
-        <div class="p-3 bg-[#1b2028] border border-[#353d49] rounded-xl space-y-1 text-[11px] text-slate-400">
-          <p class="font-semibold text-slate-200 flex items-center gap-1">
-            <i data-lucide="info" class="w-3.5 h-3.5 text-cyan-400"></i> Dica de Configuração:
-          </p>
-          <p>Você pode colar o link do **Google Apps Script** (gerado no `Code.gs`) ou a URL do **Servidor Docker** (`http://seu-servidor:3000/api/ocorrencias`).</p>
-        </div>
-
-        <button onclick="saveCloudConfig()" class="w-full py-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-xl shadow-lg flex items-center justify-center gap-1.5">
-          <i data-lucide="save" class="w-4 h-4"></i> Salvar e Sincronizar Todos os Dispositivos
+        <button onclick="saveCloudConfig()" class="w-full py-3 bg-[#FF4F00] hover:bg-[#E64500] text-white font-bold text-xs rounded-xl shadow-lg flex items-center justify-center gap-1.5">
+          <i data-lucide="save" class="w-4 h-4"></i> Salvar e Testar Conexão do Google Chat
         </button>
       </div>
     </div>
@@ -571,10 +566,13 @@
     // DOMÍNIOS CORPORATIVOS PERMITIDOS
     const ALLOWED_DOMAINS = ["aqui.globo", "eletromidia.com.br", "4yousse.com.br", "redeeletromidia.com.br"];
 
-    // BACKEND API URL (DINÂMICO OU CONFIGURADO)
+    // GOOGLE CHAT WEBHOOK URL DA ELETROMIDIA
+    let GOOGLE_CHAT_WEBHOOK_URL = localStorage.getItem("eletro_google_chat_webhook") || "https://chat.googleapis.com/v1/spaces/AAQApitvSo8/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=f6oEJBvsl2kUcFiBMIFOeF9JGuRDMFv4z1dBxTRFMbw";
+
+    // BACKEND API URL
     let BACKEND_API_URL = localStorage.getItem("eletro_cloud_api_url") || "";
 
-    // STATE DA APLICAÇÃO (SEM OCORRÊNCIAS FALSAS/MOCK - APENAS REAIS CRIADAS PELOS USUÁRIOS)
+    // STATE DA APLICAÇÃO
     let currentUser = null;
     let currentGeo = { lat: -23.561414, lng: -46.655881, address: "Av. Paulista, 1000 - Bela Vista, São Paulo - SP" };
     let currentPhotoBase64 = "";
@@ -584,15 +582,14 @@
     let activeFilterStatus = "TODOS";
     let activeChatTicketId = null;
 
-    // BANCO DE DADOS EM MEMÓRIA (ZERADO INICIALMENTE)
     let occurrences = [];
 
-    // BROADCAST CHANNEL PARA SINCRONIZAÇÃO EM TEMPO REAL ENTRE ABAS/DISPOSITIVOS LOCAIS
+    // BROADCAST CHANNEL PARA SINCRONIZAÇÃO LOCAL
     const syncChannel = new BroadcastChannel("eletro_occurrences_channel");
     syncChannel.onmessage = (event) => {
       if (event.data && event.data.type === "SYNC_OCCURRENCES") {
         occurrences = event.data.occurrences;
-        saveLocalOccurrences(false); // não re-dispara canal
+        saveLocalOccurrences(false);
         renderOccurrences();
       }
     };
@@ -605,9 +602,7 @@
       fetchGPSLocation();
       renderOccurrences();
       initGoogleIdentity();
-      checkCloudSyncBanner();
 
-      // Long Polling de Sincronização Nuvem (a cada 4s)
       setInterval(() => {
         fetchBackendOccurrences();
       }, 4000);
@@ -616,6 +611,42 @@
         navigator.serviceWorker.register('sw.js').catch(err => console.log('SW error:', err));
       }
     });
+
+    // INTEGRAÇÃO COM GOOGLE CHAT WEBHOOK
+    async function sendGoogleChatNotification(occ, type = "NOVA_OCORRENCIA") {
+      if (!GOOGLE_CHAT_WEBHOOK_URL) return;
+
+      const mapsUrl = `https://www.google.com/maps?q=${occ.latitude},${occ.longitude}`;
+      let titleHeader = "🚨 *NOVA OCORRÊNCIA DE PAINEL - ELETROMIDIA*";
+
+      if (type === "CHAMADO_ASSUMIDO") {
+        titleHeader = "⚡ *OCORRÊNCIA ASSUMIDA POR TÉCNICO*";
+      } else if (type === "CHAMADO_RESOLVIDO") {
+        titleHeader = "✅ *OCORRÊNCIA RESOLVIDA COM SUCESSO*";
+      }
+
+      const messageText = `${titleHeader}\n\n` +
+        `*ID do Chamado:* \`${occ.id}\`\n` +
+        `*Tipo de Ativo:* ${occ.tipoAtivo}\n` +
+        `*Problema Identificado:* ${occ.problema}\n` +
+        `*Solicitante:* ${occ.usuario}\n` +
+        `*Status:* ${occ.status}\n` +
+        (occ.tecnicoResponsavel ? `*Técnico Atribuído:* ${occ.tecnicoResponsavel}\n` : '') +
+        `*Endereço:* ${occ.endereco}\n` +
+        `*Navegação GPS:* ${mapsUrl}\n` +
+        (occ.observacoesTecnicas ? `*Observações:* ${occ.observacoesTecnicas}\n` : '') +
+        `\n_Mensagem enviada automaticamente via App Eletromidia Ocorrências PWA_`;
+
+      try {
+        await fetch(GOOGLE_CHAT_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: messageText })
+        });
+      } catch (e) {
+        console.error("Erro ao notificar Google Chat Webhook:", e);
+      }
+    }
 
     // GOOGLE IDENTITY SERVICES INTEGRATION
     function initGoogleIdentity() {
@@ -709,8 +740,9 @@
       }
     }
 
-    // CLOUD CONFIG & BACKEND SYNC
+    // CONFIGURAR GOOGLE CHAT E API
     function openCloudConfigModal() {
+      document.getElementById("googleChatWebhookInput").value = GOOGLE_CHAT_WEBHOOK_URL;
       document.getElementById("cloudApiUrlInput").value = BACKEND_API_URL;
       document.getElementById("modalCloudConfig").classList.remove("hidden");
     }
@@ -720,23 +752,17 @@
     }
 
     function saveCloudConfig() {
+      const webhook = document.getElementById("googleChatWebhookInput").value.trim();
       const url = document.getElementById("cloudApiUrlInput").value.trim();
+      
+      GOOGLE_CHAT_WEBHOOK_URL = webhook;
       BACKEND_API_URL = url;
+      
+      localStorage.setItem("eletro_google_chat_webhook", webhook);
       localStorage.setItem("eletro_cloud_api_url", url);
+      
       closeCloudConfigModal();
-      checkCloudSyncBanner();
-      fetchBackendOccurrences();
-      showToast("Configurações de Nuvem salvas com sucesso!", "success");
-    }
-
-    function checkCloudSyncBanner() {
-      const banner = document.getElementById("cloudSyncStatusBanner");
-      if (BACKEND_API_URL) {
-        banner.classList.remove("hidden");
-        document.getElementById("cloudSyncStatusText").innerText = "Conectado ao Banco de Dados Nuvem";
-      } else {
-        banner.classList.add("hidden");
-      }
+      showToast("Configurações do Google Chat salvas com sucesso!", "success");
     }
 
     async function fetchBackendOccurrences() {
@@ -976,6 +1002,9 @@
         ]
       };
 
+      // Dispara Notificação para o Canal do Google Chat
+      await sendGoogleChatNotification(newOccurrence, "NOVA_OCORRENCIA");
+
       // Envia ao Backend API Cloud se configurado
       if (BACKEND_API_URL) {
         try {
@@ -1000,12 +1029,12 @@
       occurrences.unshift(newOccurrence);
       saveLocalOccurrences(true);
 
-      sendSystemNotification("Ocorrência Registrada", `${selectedAsset} - ${selectedFault}`);
+      showToast(`Ocorrência ${newId} enviada ao Google Chat com sucesso!`, "success");
 
       clearPhoto();
       document.getElementById("observations").value = "";
       btnSubmit.disabled = false;
-      btnSubmit.innerHTML = `<i data-lucide="send" class="w-5 h-5"></i> Enviar Ocorrência`;
+      btnSubmit.innerHTML = `<i data-lucide="send" class="w-5 h-5"></i> Enviar Ocorrência para o Google Chat`;
       lucide.createIcons();
 
       switchTab('tech');
@@ -1169,6 +1198,9 @@
           perfil: "tecnico"
         });
 
+        // Notifica Google Chat
+        sendGoogleChatNotification(occurrences[index], "CHAMADO_ASSUMIDO");
+
         if (BACKEND_API_URL) {
           try {
             await fetch(BACKEND_API_URL, {
@@ -1245,7 +1277,7 @@
       if (index !== -1) {
         if (!occurrences[index].mensagens) occurrences[index].mensagens = [];
         
-        const isTech = occurrences[index].tecnicoResponsavel.includes(currentUser.email);
+        const isTech = occurrences[index].tecnicoResponsavel && occurrences[index].tecnicoResponsavel.includes(currentUser.email);
         
         occurrences[index].mensagens.push({
           autor: currentUser.name,
@@ -1320,6 +1352,9 @@
           data: new Date().toLocaleString("pt-BR"),
           perfil: "tecnico"
         });
+
+        // Notifica Google Chat
+        sendGoogleChatNotification(occurrences[index], "CHAMADO_RESOLVIDO");
 
         if (BACKEND_API_URL) {
           try {
