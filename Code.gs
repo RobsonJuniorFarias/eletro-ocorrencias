@@ -5,7 +5,7 @@
 
 const CONFIG = {
   SHEET_NAME: "Ocorrencias",
-  DRIVE_FOLDER_ID: "", // Opcional (se vazio, salva no Meu Drive raiz)
+  DRIVE_FOLDER_ID: "1hbhx8Xq_HnZ3CVPf873qR6eqIhN84Ztf", // Pasta 'eletro-ocorrencia'
   SLACK_WEBHOOK_URL: "",
   GOOGLE_CHAT_WEBHOOK_URL: "https://chat.googleapis.com/v1/spaces/AAQApitvSo8/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=f6oEJBvsl2kUcFiBMIFOeF9JGuRDMFv4z1dBxTRFMbw"
 };
@@ -65,27 +65,23 @@ function doPost(e) {
   }
 }
 
-// SALVA FOTO NO GOOGLE DRIVE E RETORNA URL PÚBLICA PARA EXIBIR NO GOOGLE CHAT
+// SALVA FOTO NA PASTA 'eletro-ocorrencia' DO GOOGLE DRIVE E RETORNA A URL DE VISUALIZAÇÃO DIRETA
 function salvarImagemNoDrive(base64Data, prefixo, idOcorrencia) {
   if (!base64Data) return "";
   if (base64Data.startsWith("http://") || base64Data.startsWith("https://")) return base64Data;
 
   try {
-    let folder = DriveApp.getRootFolder();
-    if (CONFIG.DRIVE_FOLDER_ID && CONFIG.DRIVE_FOLDER_ID.length > 5) {
-      try { folder = DriveApp.getFolderById(CONFIG.DRIVE_FOLDER_ID); } catch(err) {}
-    }
-
+    let folder = DriveApp.getFolderById(CONFIG.DRIVE_FOLDER_ID);
     const cleanBase64 = base64Data.includes(",") ? base64Data.split(",")[1] : base64Data;
     const decoded = Utilities.base64Decode(cleanBase64);
     const fileName = `${prefixo}_${idOcorrencia}_${new Date().getTime()}.jpg`;
     const file = folder.createFile(Utilities.newBlob(decoded, "image/jpeg", fileName));
     
-    // Concede acesso de visualização pública para o Google Chat conseguir renderizar a foto
+    // Concede acesso de visualização pública para o link abrir direto igual ao Google Forms
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     
-    // URL direta compatível com Google Chat e navegadores
-    return "https://lh3.googleusercontent.com/d/" + file.getId();
+    // URL de visualização direta
+    return file.getUrl();
   } catch(e) {
     return base64Data;
   }
@@ -191,11 +187,22 @@ function dispararNotificacoes(id, data, fotoUrl, tipoEvento) {
         ];
 
         if (fotoUrl && fotoUrl.startsWith("http")) {
-          widgets.push({ image: { imageUrl: fotoUrl } });
+          widgets.push({
+            buttonList: {
+              buttons: [
+                { text: "📷 Abrir Foto no Google Drive", onClick: { openLink: { url: fotoUrl } } }
+              ]
+            }
+          });
         }
 
         const gChatPayload = {
-          text: `🚨 *Ocorrência Registrada [${id}]*\nAtivo: ${data.tipoAtivo}\nProblema: ${data.problema}\nLocal: ${data.endereco}\nMapa: ${mapsUrl}`,
+          text: `🚨 *Ocorrência Registrada [${id}]*\n` +
+                `🏢 *Ativo:* ${data.tipoAtivo}\n` +
+                `📋 *Problema:* ${data.problema}\n` +
+                `📍 *Local:* ${data.endereco}\n` +
+                `📍 *Mapa:* ${mapsUrl}\n` +
+                (fotoUrl ? `📷 *Foto no Drive:* ${fotoUrl}\n` : ''),
           cardsV2: [{
             cardId: id,
             card: {
@@ -226,11 +233,20 @@ function dispararNotificacoes(id, data, fotoUrl, tipoEvento) {
         ];
 
         if (fotoUrl && fotoUrl.startsWith("http")) {
-          widgets.push({ image: { imageUrl: fotoUrl } });
+          widgets.push({
+            buttonList: {
+              buttons: [
+                { text: "📷 Foto da Solução no Drive", onClick: { openLink: { url: fotoUrl } } }
+              ]
+            }
+          });
         }
 
         const gChatResolved = {
-          text: `✅ *Ocorrência Resolvida [${id}]*\nTécnico: ${data.tecnico}\nNota: ${data.observacoesTecnicas}`,
+          text: `✅ *Ocorrência Resolvida [${id}]*\n` +
+                `👔 *Técnico:* ${data.tecnico}\n` +
+                `📋 *Nota:* ${data.observacoesTecnicas}\n` +
+                (fotoUrl ? `📷 *Foto Solução:* ${fotoUrl}\n` : ''),
           cardsV2: [{
             cardId: id + "_resolved",
             card: {
