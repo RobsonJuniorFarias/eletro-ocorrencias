@@ -172,7 +172,7 @@
     <div class="bg-[#282e38] border border-[#FF4F00]/40 p-3.5 rounded-2xl flex items-center justify-between text-xs shadow-md">
       <div class="flex items-center gap-2 text-slate-200">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-        <span class="font-medium text-[11px] text-slate-300">Google Chat Conectado: <strong class="text-[#FF4F00]">Envio de Imagens & Cards V2</strong></span>
+        <span class="font-medium text-[11px] text-slate-300">Google Chat Conectado: <strong class="text-[#FF4F00]">Formato Padronizado de Emojis</strong></span>
       </div>
       <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">Ativo</span>
     </div>
@@ -185,7 +185,7 @@
           <i data-lucide="alert-triangle" class="w-5 h-5 text-[#FF4F00]"></i>
           Nova Ocorrência / Formulário
         </h2>
-        <p class="text-xs text-slate-400 mt-1">Sua solicitação será gravada na Fila Geral de todos os dispositivos e enviada ao grupo do Google Chat com card e foto.</p>
+        <p class="text-xs text-slate-400 mt-1">Envio padronizado com emojis diretamente para a Fila Geral e grupo do Google Chat.</p>
       </div>
 
       <!-- Form Card -->
@@ -327,7 +327,7 @@
             <i data-lucide="file-text" class="w-4 h-4 text-[#FF4F00]"></i>
             Observações e Dados do Formulário
           </label>
-          <textarea id="observations" rows="3" placeholder="Insira aqui as observações, detalhes do local, equipamentos ou formulário preenchido..."
+          <textarea id="observations" rows="4" placeholder="Insira aqui os dados adicionais, detalhes do local, telefones de contato ou observações..."
             class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00] transition-all resize-none"></textarea>
         </div>
 
@@ -566,7 +566,7 @@
     // GOOGLE CHAT WEBHOOK URL DA ELETROMIDIA
     let GOOGLE_CHAT_WEBHOOK_URL = localStorage.getItem("eletro_google_chat_webhook") || "https://chat.googleapis.com/v1/spaces/AAQApitvSo8/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=f6oEJBvsl2kUcFiBMIFOeF9JGuRDMFv4z1dBxTRFMbw";
 
-    // BACKEND API URL & CLOUD RELAY
+    // BACKEND API URL
     let BACKEND_API_URL = localStorage.getItem("eletro_cloud_api_url") || "";
 
     // STATE DA APLICAÇÃO
@@ -577,7 +577,7 @@
     let selectedAsset = "";
     let selectedFault = "";
     let activeFilterStatus = "TODOS";
-    let activeViewScope = "TODAS"; // DEFAULT: 'TODAS' PARA GARANTIR QUE APAREÇA NA FILA GERAL DE TODOS OS DISPOSITIVOS
+    let activeViewScope = "TODAS"; // DEFAULT: 'TODAS' PARA EXIBIR NA FILA GERAL DE TODOS OS DISPOSITIVOS
     let activeChatTicketId = null;
 
     let occurrences = [];
@@ -625,106 +625,66 @@
       renderOccurrences();
     }
 
-    // DISPARO DE MENSAGEM NO GOOGLE CHAT USANDO CARDS V2 COM FOTO E DADOS RICOS
+    // ENVIO PADRONIZADO COM EMOJIS PARA O GOOGLE CHAT
     async function sendGoogleChatNotification(occ, type = "NOVA_OCORRENCIA") {
       if (!GOOGLE_CHAT_WEBHOOK_URL) return;
 
       const mapsUrl = `https://www.google.com/maps?q=${occ.latitude},${occ.longitude}`;
-      let titleHeader = "🚨 NOVA OCORRÊNCIA / SOLICITAÇÃO";
-      let statusColor = "🔴 Aberto";
+      let titleHeader = "📋 *Formulário de Ocorrência / Solicitação Preenchido!*";
 
       if (type === "CHAMADO_ASSUMIDO") {
-        titleHeader = "⚡ OCORRÊNCIA ASSUMIDA POR TÉCNICO";
-        statusColor = "🟡 Em Atendimento";
+        titleHeader = "⚡ *Ocorrência Assumida por Técnico!*";
       } else if (type === "CHAMADO_RESOLVIDO") {
-        titleHeader = "✅ OCORRÊNCIA RESOLVIDA COM SUCESSO";
-        statusColor = "🟢 Concluído";
+        titleHeader = "✅ *Ocorrência Resolvida com Sucesso!*";
       }
 
-      // Constrói o Payload CardsV2 do Google Chat
-      const cardWidgets = [
-        {
-          decoratedText: {
-            topLabel: "Solicitante",
-            text: `<b>${occ.usuario}</b>`,
-            startIcon: { knownIcon: "PERSON" }
-          }
-        },
-        {
-          decoratedText: {
-            topLabel: "Categoria / Ativo",
-            text: `<b>${occ.tipoAtivo}</b>`,
-            startIcon: { knownIcon: "DESCRIPTION" }
-          }
-        },
-        {
-          decoratedText: {
-            topLabel: "Problema / Motivo",
-            text: `<b>${occ.problema}</b>`,
-            startIcon: { knownIcon: "MEMO" }
-          }
-        },
-        {
-          decoratedText: {
-            topLabel: "Endereço e GPS",
-            text: `${occ.endereco}<br><a href="${mapsUrl}">📍 Abrir no Google Maps</a>`,
-            startIcon: { knownIcon: "MAP_PIN" }
-          }
-        }
-      ];
+      const userEmail = occ.usuario ? (occ.usuario.includes('(') ? occ.usuario.split('(')[1].replace(')', '') : occ.usuario) : '';
+      const userName = occ.usuario ? occ.usuario.split('(')[0].trim() : 'Colaborador';
 
-      if (occ.observacoesTecnicas) {
-        cardWidgets.push({
-          decoratedText: {
-            topLabel: "Observações / Detalhes",
-            text: occ.observacoesTecnicas,
-            startIcon: { knownIcon: "BOOKMARK" }
-          }
-        });
-      }
+      // FORMATO PADRONIZADO COM EMOJIS SOLICITADO
+      const textMessage = `${titleHeader}\n\n` +
+        `🆔 *ID do Chamado:* \`${occ.id}\`\n` +
+        `🧑 *Nome:* ${userName}\n` +
+        `👔 *Email Corporativo:* ${userEmail}\n` +
+        `🏢 *Departamento / Ativo:* ${occ.tipoAtivo}\n` +
+        `📍 *Localidade:* ${occ.endereco}\n` +
+        `📍 *Navegação GPS:* ${mapsUrl}\n` +
+        `📋 *Motivo / Problema:* ${occ.problema}\n` +
+        (occ.observacoesTecnicas ? `📋 *Observação:* ${occ.observacoesTecnicas}\n` : '') +
+        (occ.tecnicoResponsavel ? `👔 *Técnico Responsável:* ${occ.tecnicoResponsavel}\n` : '') +
+        `⌚ *Recebido em:* ${occ.dataCriacao}`;
 
-      // Se existir URL de imagem válida (http/https), insere no widget de imagem do CardV2
-      let imageWidget = null;
+      const payload = {
+        text: textMessage
+      };
+
+      // Se houver foto em URL pública http/https, insere no card também
       if (occ.fotoProblemaUrl && occ.fotoProblemaUrl.startsWith("http")) {
-        imageWidget = { image: { imageUrl: occ.fotoProblemaUrl } };
-      } else {
-        imageWidget = {
-          decoratedText: {
-            topLabel: "Evidência / Foto",
-            text: "📸 <i>Foto em Alta Resolução Anexada no App PWA</i>",
-            startIcon: { knownIcon: "CAMERA" }
-          }
-        };
-      }
-      cardWidgets.push(imageWidget);
-
-      const cardPayload = {
-        cardsV2: [
+        payload.cardsV2 = [
           {
-            cardId: "eletroCardMessage",
+            cardId: "photoCard",
             card: {
               header: {
-                title: titleHeader,
-                subtitle: `ID: ${occ.id} • Status: ${statusColor}`,
-                imageUrl: "https://www.eletromidia.com.br/icons/favicon.png",
-                imageType: "CIRCLE"
+                title: "📸 Evidência Anexada",
+                subtitle: `ID: ${occ.id}`
               },
               sections: [
                 {
-                  header: "📋 Dados da Solicitação — Eletromidia OPS",
-                  widgets: cardWidgets
+                  widgets: [
+                    { image: { imageUrl: occ.fotoProblemaUrl } }
+                  ]
                 }
               ]
             }
           }
-        ]
-      };
+        ];
+      }
 
       try {
         await fetch(GOOGLE_CHAT_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(cardPayload)
+          body: JSON.stringify(payload)
         });
       } catch (e) {
         console.error("Erro ao notificar Google Chat Webhook:", e);
@@ -1085,7 +1045,7 @@
         ]
       };
 
-      // Dispara Notificação Formatada para o Canal do Google Chat
+      // Dispara Notificação Formatada com Emojis para o Canal do Google Chat
       await sendGoogleChatNotification(newOccurrence, "NOVA_OCORRENCIA");
 
       // Envia ao Backend API Cloud se configurado
