@@ -115,7 +115,7 @@
           <div class="flex flex-wrap gap-1">
             <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@aqui.globo</span>
             <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@eletromidia.com.br</span>
-            <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@4yousse.com.br</span>
+            <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@4yousee.com.br</span>
             <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@redeeletromidia.com.br</span>
           </div>
         </div>
@@ -172,7 +172,7 @@
     <div class="bg-[#282e38] border border-[#FF4F00]/40 p-3.5 rounded-2xl flex items-center justify-between text-xs shadow-md">
       <div class="flex items-center gap-2 text-slate-200">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-        <span class="font-medium text-[11px] text-slate-300">Google Chat Conectado: <strong class="text-[#FF4F00]">Avisos em Tempo Real</strong></span>
+        <span class="font-medium text-[11px] text-slate-300">Google Chat Conectado: <strong class="text-[#FF4F00]">Envio de Imagens & Cards V2</strong></span>
       </div>
       <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">Ativo</span>
     </div>
@@ -183,9 +183,9 @@
       <div class="bg-gradient-to-r from-[#282e38] via-[#232933] to-[#282e38] p-4 rounded-2xl border border-[#353d49] shadow-md">
         <h2 class="text-base font-bold text-white flex items-center gap-2">
           <i data-lucide="alert-triangle" class="w-5 h-5 text-[#FF4F00]"></i>
-          Nova Ocorrência de Painel
+          Nova Ocorrência / Formulário
         </h2>
-        <p class="text-xs text-slate-400 mt-1">Ao enviar, uma notificação formatada será enviada automaticamente para o canal do Google Chat.</p>
+        <p class="text-xs text-slate-400 mt-1">Sua solicitação será gravada na Fila Geral de todos os dispositivos e enviada ao grupo do Google Chat com card e foto.</p>
       </div>
 
       <!-- Form Card -->
@@ -196,7 +196,7 @@
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center justify-between">
             <span class="flex items-center gap-1.5">
               <i data-lucide="camera" class="w-4 h-4 text-[#FF4F00]"></i>
-              Foto do Defeito <span class="text-rose-400">*</span>
+              Foto do Defeito / Evidência <span class="text-rose-400">*</span>
             </span>
             <span class="text-[10px] text-slate-400">Câmera ou Galeria</span>
           </label>
@@ -268,11 +268,11 @@
           </div>
         </div>
 
-        <!-- 3. Tipo de Ativo (Chips) -->
+        <!-- 3. Tipo de Ativo / Categoria (Chips) -->
         <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
             <i data-lucide="monitor" class="w-4 h-4 text-[#FF4F00]"></i>
-            Tipo de Ativo <span class="text-rose-400">*</span>
+            Tipo de Ativo / Categoria <span class="text-rose-400">*</span>
           </label>
           <div class="grid grid-cols-2 gap-2" id="assetChips">
             <button type="button" onclick="selectAsset('MUB Digital', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
@@ -290,8 +290,8 @@
             <button type="button" onclick="selectAsset('Totem Aeroporto/Shopping', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-blue-400"></span> Totem Aeroporto
             </button>
-            <button type="button" onclick="selectAsset('Abrigo de Ônibus', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Abrigo de Ônibus
+            <button type="button" onclick="selectAsset('Solicitação de Desligamento / G&G', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-400"></span> Desligamento G&G
             </button>
           </div>
         </div>
@@ -300,7 +300,7 @@
         <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
             <i data-lucide="wrench" class="w-4 h-4 text-[#FF4F00]"></i>
-            Problema Identificado <span class="text-rose-400">*</span>
+            Problema Identificado / Motivo <span class="text-rose-400">*</span>
           </label>
           <div class="flex flex-wrap gap-2" id="faultChips">
             <button type="button" onclick="selectFault('Tela Apagada/Sem Sinal', this)" class="fault-chip border border-[#353d49] bg-[#1b2028] hover:border-rose-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
@@ -315,19 +315,19 @@
             <button type="button" onclick="selectFault('Falha Elétrica/Fiação', this)" class="fault-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
               ⚡ Falha Elétrica
             </button>
-            <button type="button" onclick="selectFault('Sem Conexão / Off-line', this)" class="fault-chip border border-[#353d49] bg-[#1b2028] hover:border-blue-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
-              📡 Sem Conexão 4G
+            <button type="button" onclick="selectFault('Desligamento Voluntário', this)" class="fault-chip border border-[#353d49] bg-[#1b2028] hover:border-blue-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+              📋 Desligamento Voluntário
             </button>
           </div>
         </div>
 
-        <!-- 5. Observações Opcionais -->
+        <!-- 5. Observações Opcionais / Formulário Detalhado -->
         <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-2 shadow-sm">
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
             <i data-lucide="file-text" class="w-4 h-4 text-[#FF4F00]"></i>
-            Observações Adicionais (Opcional)
+            Observações e Dados do Formulário
           </label>
-          <textarea id="observations" rows="2" placeholder="Detalhes como número de série do totem, ponto de referência, etc."
+          <textarea id="observations" rows="3" placeholder="Insira aqui as observações, detalhes do local, equipamentos ou formulário preenchido..."
             class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00] transition-all resize-none"></textarea>
         </div>
 
@@ -335,7 +335,7 @@
         <div class="pt-2 pb-6">
           <button type="submit" id="btnSubmit" class="w-full py-4 px-6 bg-[#FF4F00] hover:bg-[#E64500] text-white font-bold text-base rounded-2xl shadow-xl shadow-[#FF4F00]/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
             <i data-lucide="send" class="w-5 h-5"></i>
-            <span>Enviar Ocorrência para o Google Chat</span>
+            <span>Enviar para o Google Chat e Fila Geral</span>
           </button>
         </div>
 
@@ -347,11 +347,11 @@
       
       <!-- User Scope Selector (MINHAS x TODAS) -->
       <div class="bg-[#282e38] p-1.5 rounded-2xl border border-[#353d49] grid grid-cols-2 gap-1.5 shadow-sm">
-        <button onclick="setViewScope('MINHAS')" id="scopeMinhasBtn" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-[#FF4F00] text-white shadow-md">
+        <button onclick="setViewScope('MINHAS')" id="scopeMinhasBtn" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200">
           <i data-lucide="user" class="w-4 h-4"></i> Minhas Ocorrências
         </button>
-        <button onclick="setViewScope('TODAS')" id="scopeTodasBtn" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200">
-          <i data-lucide="globe" class="w-4 h-4"></i> Fila Geral (Técnicos)
+        <button onclick="setViewScope('TODAS')" id="scopeTodasBtn" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-[#FF4F00] text-white shadow-md">
+          <i data-lucide="globe" class="w-4 h-4"></i> Fila Geral (Todas)
         </button>
       </div>
 
@@ -375,7 +375,7 @@
       <div class="bg-[#282e38] p-3.5 rounded-2xl border border-[#353d49] shadow-sm space-y-3">
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
-          <input type="text" id="techSearchInput" oninput="renderOccurrences()" placeholder="Buscar por ID, ativo ou local..."
+          <input type="text" id="techSearchInput" oninput="renderOccurrences()" placeholder="Buscar por ID, ativo, nome ou local..."
             class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl pl-10 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00]">
         </div>
 
@@ -420,7 +420,7 @@
         <i data-lucide="history" class="w-6 h-6"></i>
         <span id="openBadgeCount" class="absolute -top-1 -right-2 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full hidden">0</span>
       </div>
-      <span class="text-[11px]">Histórico / Fila</span>
+      <span class="text-[11px]">Fila Geral / Histórico</span>
     </button>
   </nav>
 
@@ -561,12 +561,12 @@
   <!-- SCRIPT LOGIC -->
   <script>
     // DOMÍNIOS CORPORATIVOS PERMITIDOS
-    const ALLOWED_DOMAINS = ["aqui.globo", "eletromidia.com.br", "4yousse.com.br", "redeeletromidia.com.br"];
+    const ALLOWED_DOMAINS = ["aqui.globo", "eletromidia.com.br", "4yousee.com.br", "redeeletromidia.com.br"];
 
     // GOOGLE CHAT WEBHOOK URL DA ELETROMIDIA
     let GOOGLE_CHAT_WEBHOOK_URL = localStorage.getItem("eletro_google_chat_webhook") || "https://chat.googleapis.com/v1/spaces/AAQApitvSo8/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=f6oEJBvsl2kUcFiBMIFOeF9JGuRDMFv4z1dBxTRFMbw";
 
-    // BACKEND API URL
+    // BACKEND API URL & CLOUD RELAY
     let BACKEND_API_URL = localStorage.getItem("eletro_cloud_api_url") || "";
 
     // STATE DA APLICAÇÃO
@@ -577,7 +577,7 @@
     let selectedAsset = "";
     let selectedFault = "";
     let activeFilterStatus = "TODOS";
-    let activeViewScope = "MINHAS"; // DEFAULT: 'MINHAS' OCORRÊNCIAS DO USUÁRIO LOGADO
+    let activeViewScope = "TODAS"; // DEFAULT: 'TODAS' PARA GARANTIR QUE APAREÇA NA FILA GERAL DE TODOS OS DISPOSITIVOS
     let activeChatTicketId = null;
 
     let occurrences = [];
@@ -603,7 +603,7 @@
 
       setInterval(() => {
         fetchBackendOccurrences();
-      }, 4000);
+      }, 3000);
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(err => console.log('SW error:', err));
@@ -625,36 +625,106 @@
       renderOccurrences();
     }
 
-    // INTEGRAÇÃO COM GOOGLE CHAT WEBHOOK
+    // DISPARO DE MENSAGEM NO GOOGLE CHAT USANDO CARDS V2 COM FOTO E DADOS RICOS
     async function sendGoogleChatNotification(occ, type = "NOVA_OCORRENCIA") {
       if (!GOOGLE_CHAT_WEBHOOK_URL) return;
 
       const mapsUrl = `https://www.google.com/maps?q=${occ.latitude},${occ.longitude}`;
-      let titleHeader = "🚨 *NOVA OCORRÊNCIA DE PAINEL - ELETROMIDIA*";
+      let titleHeader = "🚨 NOVA OCORRÊNCIA / SOLICITAÇÃO";
+      let statusColor = "🔴 Aberto";
 
       if (type === "CHAMADO_ASSUMIDO") {
-        titleHeader = "⚡ *OCORRÊNCIA ASSUMIDA POR TÉCNICO*";
+        titleHeader = "⚡ OCORRÊNCIA ASSUMIDA POR TÉCNICO";
+        statusColor = "🟡 Em Atendimento";
       } else if (type === "CHAMADO_RESOLVIDO") {
-        titleHeader = "✅ *OCORRÊNCIA RESOLVIDA COM SUCESSO*";
+        titleHeader = "✅ OCORRÊNCIA RESOLVIDA COM SUCESSO";
+        statusColor = "🟢 Concluído";
       }
 
-      const messageText = `${titleHeader}\n\n` +
-        `*ID do Chamado:* \`${occ.id}\`\n` +
-        `*Tipo de Ativo:* ${occ.tipoAtivo}\n` +
-        `*Problema Identificado:* ${occ.problema}\n` +
-        `*Solicitante:* ${occ.usuario}\n` +
-        `*Status:* ${occ.status}\n` +
-        (occ.tecnicoResponsavel ? `*Técnico Atribuído:* ${occ.tecnicoResponsavel}\n` : '') +
-        `*Endereço:* ${occ.endereco}\n` +
-        `*Navegação GPS:* ${mapsUrl}\n` +
-        (occ.observacoesTecnicas ? `*Observações:* ${occ.observacoesTecnicas}\n` : '') +
-        `\n_Mensagem enviada automaticamente via App Eletromidia Ocorrências PWA_`;
+      // Constrói o Payload CardsV2 do Google Chat
+      const cardWidgets = [
+        {
+          decoratedText: {
+            topLabel: "Solicitante",
+            text: `<b>${occ.usuario}</b>`,
+            startIcon: { knownIcon: "PERSON" }
+          }
+        },
+        {
+          decoratedText: {
+            topLabel: "Categoria / Ativo",
+            text: `<b>${occ.tipoAtivo}</b>`,
+            startIcon: { knownIcon: "DESCRIPTION" }
+          }
+        },
+        {
+          decoratedText: {
+            topLabel: "Problema / Motivo",
+            text: `<b>${occ.problema}</b>`,
+            startIcon: { knownIcon: "MEMO" }
+          }
+        },
+        {
+          decoratedText: {
+            topLabel: "Endereço e GPS",
+            text: `${occ.endereco}<br><a href="${mapsUrl}">📍 Abrir no Google Maps</a>`,
+            startIcon: { knownIcon: "MAP_PIN" }
+          }
+        }
+      ];
+
+      if (occ.observacoesTecnicas) {
+        cardWidgets.push({
+          decoratedText: {
+            topLabel: "Observações / Detalhes",
+            text: occ.observacoesTecnicas,
+            startIcon: { knownIcon: "BOOKMARK" }
+          }
+        });
+      }
+
+      // Se existir URL de imagem válida (http/https), insere no widget de imagem do CardV2
+      let imageWidget = null;
+      if (occ.fotoProblemaUrl && occ.fotoProblemaUrl.startsWith("http")) {
+        imageWidget = { image: { imageUrl: occ.fotoProblemaUrl } };
+      } else {
+        imageWidget = {
+          decoratedText: {
+            topLabel: "Evidência / Foto",
+            text: "📸 <i>Foto em Alta Resolução Anexada no App PWA</i>",
+            startIcon: { knownIcon: "CAMERA" }
+          }
+        };
+      }
+      cardWidgets.push(imageWidget);
+
+      const cardPayload = {
+        cardsV2: [
+          {
+            cardId: "eletroCardMessage",
+            card: {
+              header: {
+                title: titleHeader,
+                subtitle: `ID: ${occ.id} • Status: ${statusColor}`,
+                imageUrl: "https://www.eletromidia.com.br/icons/favicon.png",
+                imageType: "CIRCLE"
+              },
+              sections: [
+                {
+                  header: "📋 Dados da Solicitação — Eletromidia OPS",
+                  widgets: cardWidgets
+                }
+              ]
+            }
+          }
+        ]
+      };
 
       try {
         await fetch(GOOGLE_CHAT_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: messageText })
+          body: JSON.stringify(cardPayload)
         });
       } catch (e) {
         console.error("Erro ao notificar Google Chat Webhook:", e);
@@ -697,7 +767,7 @@
     }
 
     function simulateGoogleLogin() {
-      const email = prompt("Digite seu e-mail do Google corporativo:\nEx: carlos@eletromidia.com.br ou fernanda@aqui.globo", "colaborador@eletromidia.com.br");
+      const email = prompt("Digite seu e-mail do Google corporativo:\nEx: carlos@eletromidia.com.br ou aline.quadros@4yousee.com.br", "aline.quadros@4yousee.com.br");
       if (!email) return;
       const name = email.split("@")[0].replace(".", " ").replace(/\b\w/g, l => l.toUpperCase());
       processSSOLogin(name, email, `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=FF4F00&color=fff`);
@@ -708,7 +778,7 @@
       const errorMsg = document.getElementById("ssoErrorMsg");
 
       if (!domain || !ALLOWED_DOMAINS.includes(domain.toLowerCase())) {
-        document.getElementById("ssoErrorText").innerText = `O e-mail '@${domain || 'inválido'}' não é um domínio corporativo autorizado. Domínios permitidos: @aqui.globo, @eletromidia.com.br, @4yousse.com.br e @redeeletromidia.com.br.`;
+        document.getElementById("ssoErrorText").innerText = `O e-mail '@${domain || 'inválido'}' não é um domínio corporativo autorizado. Domínios permitidos: @aqui.globo, @eletromidia.com.br, @4yousee.com.br e @redeeletromidia.com.br.`;
         errorMsg.classList.remove("hidden");
         return;
       }
@@ -973,7 +1043,7 @@
       btn.classList.add("border-[#FF4F00]", "bg-[#FF4F00]/10", "text-[#FF4F00]");
     }
 
-    // SUBMIT OCORRÊNCIA
+    // SUBMIT OCORRÊNCIA / FORMULÁRIO
     async function handleFormSubmit(e) {
       e.preventDefault();
 
@@ -1011,11 +1081,11 @@
         dataConclusao: "",
         observacoesTecnicas: obs,
         mensagens: [
-          { autor: currentUser.name, email: currentUser.email, texto: obs || "Ocorrência registrada.", data: nowStr, perfil: "reportador" }
+          { autor: currentUser.name, email: currentUser.email, texto: obs || "Solicitação registrada.", data: nowStr, perfil: "reportador" }
         ]
       };
 
-      // Dispara Notificação para o Canal do Google Chat
+      // Dispara Notificação Formatada para o Canal do Google Chat
       await sendGoogleChatNotification(newOccurrence, "NOVA_OCORRENCIA");
 
       // Envia ao Backend API Cloud se configurado
@@ -1042,14 +1112,16 @@
       occurrences.unshift(newOccurrence);
       saveLocalOccurrences(true);
 
-      showToast(`Ocorrência ${newId} enviada com sucesso!`, "success");
+      showToast(`Solicitação ${newId} enviada para a Fila Geral e Google Chat!`, "success");
 
       clearPhoto();
       document.getElementById("observations").value = "";
       btnSubmit.disabled = false;
-      btnSubmit.innerHTML = `<i data-lucide="send" class="w-5 h-5"></i> Enviar Ocorrência para o Google Chat`;
+      btnSubmit.innerHTML = `<i data-lucide="send" class="w-5 h-5"></i> Enviar para o Google Chat e Fila Geral`;
       lucide.createIcons();
 
+      // Muda automaticamente para a Fila Geral para o usuário visualizar o item
+      activeViewScope = "TODAS";
       switchTab('tech');
     }
 
@@ -1083,6 +1155,7 @@
           occ.id.toLowerCase().includes(searchQuery) ||
           occ.tipoAtivo.toLowerCase().includes(searchQuery) ||
           occ.problema.toLowerCase().includes(searchQuery) ||
+          occ.usuario.toLowerCase().includes(searchQuery) ||
           occ.endereco.toLowerCase().includes(searchQuery);
         return matchesStatus && matchesSearch;
       });
@@ -1104,7 +1177,8 @@
           container.innerHTML = `
             <div class="bg-[#282e38] border border-[#353d49] rounded-2xl p-8 text-center space-y-2">
               <i data-lucide="check-circle" class="w-10 h-10 text-slate-600 mx-auto"></i>
-              <p class="text-sm font-semibold text-slate-300">Nenhuma ocorrência encontrada na fila geral.</p>
+              <p class="text-sm font-semibold text-slate-300">Nenhuma ocorrência na Fila Geral.</p>
+              <p class="text-xs text-slate-500">Submeta uma nova solicitação na aba "Reportar".</p>
             </div>
           `;
         }
@@ -1138,7 +1212,7 @@
                   <span class="text-[10px] text-slate-400">• ${occ.dataCriacao}</span>
                 </div>
                 <h4 class="text-sm font-bold text-white mt-1">${occ.tipoAtivo}</h4>
-                <p class="text-[11px] text-slate-400">Por: ${occ.usuario ? occ.usuario.split('(')[0] : 'Colaborador'}</p>
+                <p class="text-[11px] text-slate-400">Por: <strong class="text-slate-200">${occ.usuario ? occ.usuario.split('(')[0] : 'Colaborador'}</strong></p>
               </div>
               <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${badgeClass} flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full ${statusDot}"></span>
@@ -1163,10 +1237,10 @@
               </div>
             </div>
 
-            ${occ.status === 'Resolvido' && occ.observacoesTecnicas ? `
-              <div class="bg-emerald-950/30 border border-emerald-500/20 p-2.5 rounded-xl text-xs space-y-1">
-                <p class="text-emerald-400 font-medium flex items-center gap-1"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Solução Técnica:</p>
-                <p class="text-slate-300 text-[11px]">${occ.observacoesTecnicas}</p>
+            ${occ.observacoesTecnicas ? `
+              <div class="bg-[#1b2028] border border-[#353d49] p-2.5 rounded-xl text-xs space-y-1">
+                <p class="text-slate-300 font-medium flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5 text-[#FF4F00]"></i> Detalhes / Observações:</p>
+                <p class="text-slate-300 text-[11px] whitespace-pre-wrap">${occ.observacoesTecnicas}</p>
               </div>
             ` : ''}
 
