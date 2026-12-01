@@ -2082,8 +2082,8 @@
           { decoratedText: { topLabel: "Solicitante", text: occurrence.usuario } }
         ];
 
-        // RENDERIZA A FOTO DIRETA INLINE DENTRO DO CARD DA MENSAGEM DO GOOGLE CHAT
-        if (directImgUrl && directImgUrl.startsWith("http")) {
+        // RENDERIZA A FOTO DIRETA INLINE SE FOR UMA URL HTTPS VÁLIDA (NUNCA BASE64 PARA EVITAR REJEIÇÃO 400 DO CHAT)
+        if (directImgUrl && directImgUrl.startsWith("http") && !directImgUrl.startsWith("data:")) {
           widgets.push({
             image: {
               imageUrl: directImgUrl,
@@ -2126,7 +2126,7 @@
           { decoratedText: { topLabel: "Observação Técnica", text: occurrence.observacoesTecnicas || "Finalizado com sucesso" } }
         ];
 
-        if (resolvePhoto && resolvePhoto.startsWith("http")) {
+        if (resolvePhoto && resolvePhoto.startsWith("http") && !resolvePhoto.startsWith("data:")) {
           widgets.push({
             image: {
               imageUrl: resolvePhoto,
