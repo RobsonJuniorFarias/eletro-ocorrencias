@@ -172,7 +172,7 @@
     <div class="bg-[#282e38] border border-[#FF4F00]/40 p-3.5 rounded-2xl flex items-center justify-between text-xs shadow-md">
       <div class="flex items-center gap-2 text-slate-200">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-        <span class="font-medium text-[11px] text-slate-300">Google Chat Conectado: <strong class="text-[#FF4F00]">Formato Padronizado de Emojis</strong></span>
+        <span class="font-medium text-[11px] text-slate-300">Google Chat: <strong class="text-[#FF4F00]">UTF-8 + Múltiplas Fotos Habilitadas</strong></span>
       </div>
       <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">Ativo</span>
     </div>
@@ -185,26 +185,26 @@
           <i data-lucide="alert-triangle" class="w-5 h-5 text-[#FF4F00]"></i>
           Nova Ocorrência / Formulário
         </h2>
-        <p class="text-xs text-slate-400 mt-1">Envio padronizado com emojis diretamente para a Fila Geral e grupo do Google Chat.</p>
+        <p class="text-xs text-slate-400 mt-1">Você pode tirar ou anexar <strong>múltiplas fotos</strong> do problema antes de enviar.</p>
       </div>
 
       <!-- Form Card -->
       <form id="occurrenceForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
 
-        <!-- 1. Captura/Anexo de Foto (DUAS OPÇÕES) -->
+        <!-- 1. Captura/Anexo de MÚLTIPLAS Fotos -->
         <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center justify-between">
-            <span class="flex items-center gap-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
               <i data-lucide="camera" class="w-4 h-4 text-[#FF4F00]"></i>
-              Foto do Defeito / Evidência <span class="text-rose-400">*</span>
-            </span>
-            <span class="text-[10px] text-slate-400">Câmera ou Galeria</span>
-          </label>
+              Fotos do Defeito / Evidências <span class="text-rose-400">*</span>
+            </label>
+            <span id="photoCountBadge" class="text-[10px] px-2 py-0.5 rounded bg-[#FF4F00]/20 text-[#FF4F00] font-bold border border-[#FF4F00]/30">0 Foto(s)</span>
+          </div>
 
           <!-- Input 1: Câmera nativa -->
           <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoCapture(event)">
-          <!-- Input 2: Galeria/Arquivos -->
-          <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handlePhotoCapture(event)">
+          <!-- Input 2: Galeria/Arquivos (Múltipla Seleção) -->
+          <input type="file" id="galleryInput" accept="image/*" multiple class="hidden" onchange="handlePhotoCapture(event)">
 
           <!-- Dual Buttons Container -->
           <div id="photoPlaceholder" class="grid grid-cols-2 gap-3">
@@ -222,24 +222,30 @@
             <button type="button" onclick="document.getElementById('galleryInput').click()"
               class="border border-[#353d49] hover:border-amber-500/60 bg-[#1b2028] p-4 rounded-2xl text-center transition-all group flex flex-col items-center justify-center gap-2">
               <div class="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-                <i data-lucide="image" class="w-5 h-5"></i>
+                <i data-lucide="images" class="w-5 h-5"></i>
               </div>
               <div>
-                <p class="text-xs font-bold text-slate-200">Anexar da Galeria</p>
-                <p class="text-[10px] text-slate-400 mt-0.5">Foto do Celular</p>
+                <p class="text-xs font-bold text-slate-200">Anexar Galeria</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Várias Fotos</p>
               </div>
             </button>
           </div>
 
-          <!-- Photo Preview Container -->
-          <div id="photoPreviewContainer" class="hidden relative rounded-2xl overflow-hidden border border-[#FF4F00]/40 bg-[#1b2028]">
-            <img id="photoPreview" src="" alt="Preview" class="w-full h-56 object-cover">
-            <div class="absolute bottom-2 right-2 flex gap-2">
-              <button type="button" onclick="document.getElementById('galleryInput').click()" class="bg-[#282e38]/90 text-slate-200 border border-[#353d49] text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-md hover:bg-slate-800">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Trocar
-              </button>
-              <button type="button" onclick="clearPhoto()" class="bg-rose-500/90 text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-md hover:bg-rose-600">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remover
+          <!-- Multiple Photos Grid Preview Container -->
+          <div id="photoPreviewContainer" class="hidden space-y-3">
+            <div id="photoGrid" class="grid grid-cols-3 gap-2"></div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#353d49]">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="document.getElementById('cameraInput').click()" class="bg-[#1b2028] text-slate-200 border border-[#353d49] text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-md hover:bg-slate-800">
+                  <i data-lucide="camera" class="w-3.5 h-3.5 text-[#FF4F00]"></i> +Foto Câmera
+                </button>
+                <button type="button" onclick="document.getElementById('galleryInput').click()" class="bg-[#1b2028] text-slate-200 border border-[#353d49] text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-md hover:bg-slate-800">
+                  <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-amber-400"></i> +Fotos Galeria
+                </button>
+              </div>
+              <button type="button" onclick="clearAllPhotos()" class="bg-rose-500/20 text-rose-300 text-xs px-2.5 py-1.5 rounded-lg border border-rose-500/30 hover:bg-rose-500/30">
+                Limpar Todas
               </button>
             </div>
           </div>
@@ -335,7 +341,7 @@
         <div class="pt-2 pb-6">
           <button type="submit" id="btnSubmit" class="w-full py-4 px-6 bg-[#FF4F00] hover:bg-[#E64500] text-white font-bold text-base rounded-2xl shadow-xl shadow-[#FF4F00]/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
             <i data-lucide="send" class="w-5 h-5"></i>
-            <span>Enviar para o Google Chat e Fila Geral</span>
+            <span>Enviar Ocorrência para o Google Chat</span>
           </button>
         </div>
 
@@ -572,12 +578,14 @@
     // STATE DA APLICAÇÃO
     let currentUser = null;
     let currentGeo = { lat: -23.561414, lng: -46.655881, address: "Av. Paulista, 1000 - Bela Vista, São Paulo - SP" };
-    let currentPhotoBase64 = "";
+    
+    // ARRAY DE MÚLTIPLAS FOTOS DA OCORRÊNCIA
+    let currentPhotosBase64 = [];
     let resolvePhotoBase64 = "";
     let selectedAsset = "";
     let selectedFault = "";
     let activeFilterStatus = "TODOS";
-    let activeViewScope = "TODAS"; // DEFAULT: 'TODAS' PARA EXIBIR NA FILA GERAL DE TODOS OS DISPOSITIVOS
+    let activeViewScope = "TODAS";
     let activeChatTicketId = null;
 
     let occurrences = [];
@@ -625,7 +633,7 @@
       renderOccurrences();
     }
 
-    // ENVIO PADRONIZADO COM EMOJIS PARA O GOOGLE CHAT
+    // ENVIO COM UTF-8 GARANTIDO E EMOJIS COMPATÍVEIS PARA O GOOGLE CHAT
     async function sendGoogleChatNotification(occ, type = "NOVA_OCORRENCIA") {
       if (!GOOGLE_CHAT_WEBHOOK_URL) return;
 
@@ -640,8 +648,9 @@
 
       const userEmail = occ.usuario ? (occ.usuario.includes('(') ? occ.usuario.split('(')[1].replace(')', '') : occ.usuario) : '';
       const userName = occ.usuario ? occ.usuario.split('(')[0].trim() : 'Colaborador';
+      const numFotos = occ.fotos ? occ.fotos.length : 1;
 
-      // FORMATO PADRONIZADO COM EMOJIS SOLICITADO
+      // FORMATO PADRONIZADO ESTRUTURADO
       const textMessage = `${titleHeader}\n\n` +
         `🆔 *ID do Chamado:* \`${occ.id}\`\n` +
         `🧑 *Nome:* ${userName}\n` +
@@ -651,6 +660,7 @@
         `📍 *Navegação GPS:* ${mapsUrl}\n` +
         `📋 *Motivo / Problema:* ${occ.problema}\n` +
         (occ.observacoesTecnicas ? `📋 *Observação:* ${occ.observacoesTecnicas}\n` : '') +
+        `🖼️ *Fotos Anexadas:* ${numFotos} foto(s) de evidência\n` +
         (occ.tecnicoResponsavel ? `👔 *Técnico Responsável:* ${occ.tecnicoResponsavel}\n` : '') +
         `⌚ *Recebido em:* ${occ.dataCriacao}`;
 
@@ -658,21 +668,20 @@
         text: textMessage
       };
 
-      // Se houver foto em URL pública http/https, insere no card também
-      if (occ.fotoProblemaUrl && occ.fotoProblemaUrl.startsWith("http")) {
+      // Se houver fotos em URL pública http/https, inclui card com a imagem
+      const validPhotoUrls = (occ.fotos || [occ.fotoProblemaUrl]).filter(f => f && f.startsWith("http"));
+      if (validPhotoUrls.length > 0) {
         payload.cardsV2 = [
           {
-            cardId: "photoCard",
+            cardId: "photoGalleryCard",
             card: {
               header: {
-                title: "📸 Evidência Anexada",
-                subtitle: `ID: ${occ.id}`
+                title: "📸 Evidências do Chamado",
+                subtitle: `${numFotos} foto(s) registrada(s)`
               },
               sections: [
                 {
-                  widgets: [
-                    { image: { imageUrl: occ.fotoProblemaUrl } }
-                  ]
+                  widgets: validPhotoUrls.map(url => ({ image: { imageUrl: url } }))
                 }
               ]
             }
@@ -683,7 +692,9 @@
       try {
         await fetch(GOOGLE_CHAT_WEBHOOK_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { 
+            "Content-Type": "application/json; charset=UTF-8"
+          },
           body: JSON.stringify(payload)
         });
       } catch (e) {
@@ -936,29 +947,67 @@
       );
     }
 
-    // CAPTURA E ANEXO DE FOTO
+    // CAPTURA E ANEXO DE MÚLTIPLAS FOTOS
     function handlePhotoCapture(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
 
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        compressImage(event.target.result, 800, 0.75, (compressedBase64) => {
-          currentPhotoBase64 = compressedBase64;
-          document.getElementById("photoPreview").src = compressedBase64;
-          document.getElementById("photoPlaceholder").classList.add("hidden");
-          document.getElementById("photoPreviewContainer").classList.remove("hidden");
-        });
-      };
-      reader.readAsDataURL(file);
+      let processed = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          compressImage(event.target.result, 800, 0.75, (compressedBase64) => {
+            currentPhotosBase64.push(compressedBase64);
+            processed++;
+            if (processed === files.length) {
+              renderPhotoPreviews();
+            }
+          });
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
-    function clearPhoto() {
-      currentPhotoBase64 = "";
+    function renderPhotoPreviews() {
+      const container = document.getElementById("photoPreviewContainer");
+      const placeholder = document.getElementById("photoPlaceholder");
+      const photoGrid = document.getElementById("photoGrid");
+      const badge = document.getElementById("photoCountBadge");
+
+      badge.innerText = `${currentPhotosBase64.length} Foto(s)`;
+
+      if (currentPhotosBase64.length === 0) {
+        container.classList.add("hidden");
+        placeholder.classList.remove("hidden");
+        return;
+      }
+
+      placeholder.classList.add("hidden");
+      container.classList.remove("hidden");
+
+      photoGrid.innerHTML = currentPhotosBase64.map((src, index) => `
+        <div class="relative group rounded-xl overflow-hidden border border-[#353d49] bg-[#1b2028]">
+          <img src="${src}" class="w-full h-24 object-cover">
+          <button type="button" onclick="removePhoto(${index})" 
+            class="absolute top-1 right-1 bg-rose-500/90 text-white p-1 rounded-full text-xs hover:bg-rose-600 shadow-md">
+            <i data-lucide="x" class="w-3 h-3"></i>
+          </button>
+        </div>
+      `).join("");
+
+      lucide.createIcons();
+    }
+
+    function removePhoto(index) {
+      currentPhotosBase64.splice(index, 1);
+      renderPhotoPreviews();
+    }
+
+    function clearAllPhotos() {
+      currentPhotosBase64 = [];
       document.getElementById("cameraInput").value = "";
       document.getElementById("galleryInput").value = "";
-      document.getElementById("photoPlaceholder").classList.remove("hidden");
-      document.getElementById("photoPreviewContainer").classList.add("hidden");
+      renderPhotoPreviews();
     }
 
     function compressImage(base64Str, maxWidth = 800, quality = 0.7, callback) {
@@ -1014,7 +1063,7 @@
       }
       if (!selectedAsset) { alert("Selecione o Tipo de Ativo."); return; }
       if (!selectedFault) { alert("Selecione o Problema Identificado."); return; }
-      if (!currentPhotoBase64) { alert("Tire uma foto ou anexe da galeria."); return; }
+      if (currentPhotosBase64.length === 0) { alert("Anexe ou tire pelo menos uma foto de evidência."); return; }
 
       const obs = document.getElementById("observations").value.trim();
       const btnSubmit = document.getElementById("btnSubmit");
@@ -1034,7 +1083,8 @@
         endereco: currentGeo.address,
         latitude: currentGeo.lat,
         longitude: currentGeo.lng,
-        fotoProblemaUrl: currentPhotoBase64,
+        fotos: [...currentPhotosBase64],
+        fotoProblemaUrl: currentPhotosBase64[0] || "",
         status: "Aberto",
         tecnicoResponsavel: "",
         fotoResolucaoUrl: "",
@@ -1045,7 +1095,7 @@
         ]
       };
 
-      // Dispara Notificação Formatada com Emojis para o Canal do Google Chat
+      // Dispara Notificação Formatada com Emojis e UTF-8 para o Canal do Google Chat
       await sendGoogleChatNotification(newOccurrence, "NOVA_OCORRENCIA");
 
       // Envia ao Backend API Cloud se configurado
@@ -1053,7 +1103,7 @@
         try {
           await fetch(BACKEND_API_URL, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
             body: JSON.stringify({
               action: "CRIAR",
               usuario: `${currentUser.name} (${currentUser.email})`,
@@ -1062,7 +1112,8 @@
               endereco: currentGeo.address,
               latitude: currentGeo.lat,
               longitude: currentGeo.lng,
-              fotoBase64: currentPhotoBase64,
+              fotos: currentPhotosBase64,
+              fotoBase64: currentPhotosBase64[0] || "",
               observacao: obs
             })
           });
@@ -1072,12 +1123,12 @@
       occurrences.unshift(newOccurrence);
       saveLocalOccurrences(true);
 
-      showToast(`Solicitação ${newId} enviada para a Fila Geral e Google Chat!`, "success");
+      showToast(`Solicitação ${newId} enviada para o Google Chat e Fila Geral!`, "success");
 
-      clearPhoto();
+      clearAllPhotos();
       document.getElementById("observations").value = "";
       btnSubmit.disabled = false;
-      btnSubmit.innerHTML = `<i data-lucide="send" class="w-5 h-5"></i> Enviar para o Google Chat e Fila Geral`;
+      btnSubmit.innerHTML = `<i data-lucide="send" class="w-5 h-5"></i> Enviar Ocorrência para o Google Chat`;
       lucide.createIcons();
 
       // Muda automaticamente para a Fila Geral para o usuário visualizar o item
@@ -1160,6 +1211,7 @@
         const mapsUrl = `https://www.google.com/maps?q=${occ.latitude},${occ.longitude}`;
         const distKm = calculateDistance(currentGeo.lat, currentGeo.lng, occ.latitude, occ.longitude);
         const msgCount = occ.mensagens ? occ.mensagens.length : 0;
+        const occPhotos = occ.fotos || (occ.fotoProblemaUrl ? [occ.fotoProblemaUrl] : []);
 
         const isAssignedTech = occ.tecnicoResponsavel && occ.tecnicoResponsavel.includes(myEmail);
 
@@ -1180,12 +1232,18 @@
               </span>
             </div>
 
-            <div class="flex gap-3 bg-[#1b2028] p-3 rounded-xl border border-[#353d49]">
-              ${occ.fotoProblemaUrl ? `
-                <img src="${occ.fotoProblemaUrl}" onclick="openImageViewer('${occ.fotoProblemaUrl}')"
-                  class="w-16 h-16 rounded-lg object-cover cursor-pointer hover:opacity-80 border border-[#353d49] flex-shrink-0">
+            <div class="bg-[#1b2028] p-3 rounded-xl border border-[#353d49] space-y-2">
+              <!-- Photos Horizontal Scroll Gallery -->
+              ${occPhotos.length > 0 ? `
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar">
+                  ${occPhotos.map(pUrl => `
+                    <img src="${pUrl}" onclick="openImageViewer('${pUrl}')"
+                      class="w-16 h-16 rounded-lg object-cover cursor-pointer hover:opacity-80 border border-[#353d49] flex-shrink-0">
+                  `).join("")}
+                </div>
               ` : ''}
-              <div class="flex-1 text-xs space-y-1">
+
+              <div class="text-xs space-y-1">
                 <p class="font-semibold text-rose-400 flex items-center gap-1">
                   <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> ${occ.problema}
                 </p>
@@ -1267,7 +1325,7 @@
           try {
             await fetch(BACKEND_API_URL, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "application/json; charset=UTF-8" },
               body: JSON.stringify({ action: "ATUALIZAR_STATUS", id: ticketId, status: "Em Atendimento", tecnico: techName })
             });
           } catch(e) {}
@@ -1422,7 +1480,7 @@
           try {
             await fetch(BACKEND_API_URL, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "application/json; charset=UTF-8" },
               body: JSON.stringify({
                 action: "ATUALIZAR_STATUS",
                 id: ticketId,
