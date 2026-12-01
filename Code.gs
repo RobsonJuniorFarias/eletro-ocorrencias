@@ -1,21 +1,20 @@
 /**
  * Backend Google Apps Script para Gestão de Ocorrências Eletromidia
- * Integração: Google Sheets, Google Drive, Slack e Google Chat
+ * Integração: Google Sheets, Google Drive, e Google Chat Cards V2
  */
 
 const CONFIG = {
   SHEET_NAME: "Ocorrencias",
   DRIVE_FOLDER_ID: "1hbhx8Xq_HnZ3CVPf873qR6eqIhN84Ztf", // Pasta 'eletro-ocorrencia'
-  SLACK_WEBHOOK_URL: "",
   GOOGLE_CHAT_WEBHOOK_URL: "https://chat.googleapis.com/v1/spaces/AAQApitvSo8/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=f6oEJBvsl2kUcFiBMIFOeF9JGuRDMFv4z1dBxTRFMbw"
 };
 
-// GET: Retorna a lista de chamados para o painel dos técnicos
+// GET: Retorna a lista de chamados
 function doGet(e) {
   try {
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME) || SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
     const data = sheet.getDataRange().getValues();
-    const rows = data.slice(1); // Ignora cabeçalho
+    const rows = data.slice(1);
 
     const ocorrencias = rows.map(r => ({
       id: r[0],
@@ -65,32 +64,48 @@ function doPost(e) {
   }
 }
 
-// SALVA FOTO NA PASTA 'eletro-ocorrencia' DO GOOGLE DRIVE E RETORNA A URL DE VISUALIZAÇÃO DIRETA + DIRETA INLINE
-function salvarImagemNoDrive(base64Data, prefixo, idOcorrencia) {
+// SALVA FOTO NO GOOGLE DRIVE E OBTÉM CDN PARA GOOGLE CHAT
+function salvarImagemNoDriveECDN(base64Data, prefixo, idOcorrencia) {
+  let fileUrl = "";
+  let directImgUrl = "";
+
   if (!base64Data) return { fileUrl: "", directImgUrl: "" };
   if (base64Data.startsWith("http://") || base64Data.startsWith("https://")) {
     return { fileUrl: base64Data, directImgUrl: base64Data };
   }
 
+  // 1. Salva a foto na pasta 'eletro-ocorrencia' do Google Drive
   try {
     let folder = DriveApp.getFolderById(CONFIG.DRIVE_FOLDER_ID);
     const cleanBase64 = base64Data.includes(",") ? base64Data.split(",")[1] : base64Data;
     const decoded = Utilities.base64Decode(cleanBase64);
     const fileName = `${prefixo}_${idOcorrencia}_${new Date().getTime()}.jpg`;
     const file = folder.createFile(Utilities.newBlob(decoded, "image/jpeg", fileName));
-    
-    // Concede acesso de visualização pública com link liberado
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    
-    const fileId = file.getId();
-    const fileUrl = `https://drive.google.com/file/d/${fileId}/view`;
-    // URL de imagem direta para renderização INLINE no Google Chat
-    const directImgUrl = `https://lh3.googleusercontent.com/d/${fileId}`;
+    fileUrl = `https://drive.google.com/file/d/${file.getId()}/view`;
+  } catch(e) {}
 
-    return { fileUrl: fileUrl, directImgUrl: directImgUrl };
-  } catch(e) {
-    return { fileUrl: "", directImgUrl: "" };
-  }
+  // 2. Faz upload para CDN público (ImgBB) para renderização inline nativa no Google Chat
+  try {
+    const cleanBase64 = base64Data.includes(",") ? base64Data.split(",")[1] : base64Data;
+    const options = {
+      method: "post",
+      payload: {
+        key: "d3248ff2f7166dd6622839b83b38c227",
+        image: cleanBase64
+      },
+      muteHttpExceptions: true
+    };
+    const resp = UrlFetchApp.fetch("https://api.imgbb.com/1/upload", options);
+    const json = JSON.parse(resp.getContentText());
+    if (json && json.data && (json.data.display_url || json.data.url)) {
+      directImgUrl = json.data.display_url || json.data.url;
+    }
+  } catch(e) {}
+
+  if (!directImgUrl) directImgUrl = fileUrl;
+
+  return { fileUrl: fileUrl, directImgUrl: directImgUrl };
 }
 
 function criarNovaOcorrencia(data) {
@@ -99,7 +114,7 @@ function criarNovaOcorrencia(data) {
   const dataCriacao = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
   const rawPhoto = (data.fotos && data.fotos.length > 0) ? data.fotos[0] : (data.fotoBase64 || "");
-  const photoResult = salvarImagemNoDrive(rawPhoto, "PROBLEMA", idOcorrencia);
+  const photoResult = salvarImagemNoDriveECDN(rawPhoto, "PROBLEMA", idOcorrencia);
   const fotoUrl = photoResult.fileUrl || rawPhoto;
 
   sheet.appendRow([
@@ -150,7 +165,7 @@ function atualizarOcorrencia(data) {
     sheet.getRange(rowIndex, 10).setValue("Em Atendimento");
     sheet.getRange(rowIndex, 11).setValue(data.tecnico);
   } else if (data.status === "Resolvido") {
-    const photoResult = salvarImagemNoDrive(data.fotoResolucaoBase64, "RESOLVIDO", data.id);
+    const photoResult = salvarImagemNoDriveECDN(data.fotoResolucaoBase64, "RESOLVIDO", data.id);
     const fotoResUrl = photoResult.fileUrl;
     const dataConclusao = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
@@ -193,12 +208,12 @@ function dispararNotificacoes(id, data, photoResult, tipoEvento) {
     if (CONFIG.GOOGLE_CHAT_WEBHOOK_URL && CONFIG.GOOGLE_CHAT_WEBHOOK_URL.startsWith("http")) {
       try {
         const widgets = [
-          { decoratedText: { topLabel: "Solicitante", text: `<b>${data.usuario}</b>` } },
-          { decoratedText: { topLabel: "Ativo / Problema", text: `<b>${data.tipoAtivo}</b> — ${data.problema}` } },
-          { decoratedText: { topLabel: "Localização", text: `${data.endereco || 'Ver coordenadas no mapa'}` } }
+          { decoratedText: { topLabel: "Ativo / Defeito", text: `<b>${data.tipoAtivo}</b> — ${data.problema}` } },
+          { decoratedText: { topLabel: "Endereço / Local", text: data.endereco || "Ver coordenadas" } },
+          { decoratedText: { topLabel: "Solicitante", text: data.usuario } }
         ];
 
-        // RENDERIZA A FOTO DIRETA DENTRO DA MENSAGEM DO GOOGLE CHAT
+        // RENDERIZA A FOTO DIRETA INLINE DENTRO DO CARD DO GOOGLE CHAT
         if (directImgUrl && directImgUrl.startsWith("http")) {
           widgets.push({
             image: {
@@ -218,7 +233,6 @@ function dispararNotificacoes(id, data, photoResult, tipoEvento) {
         });
 
         const gChatPayload = {
-          text: `🚨 *Ocorrência Registrada [${id}]* — *${data.tipoAtivo}* (${data.problema})`,
           cardsV2: [{
             cardId: id,
             card: {
@@ -266,7 +280,6 @@ function dispararNotificacoes(id, data, photoResult, tipoEvento) {
         });
 
         const gChatResolved = {
-          text: `✅ *Ocorrência Concluída [${id}]* — Atendimento finalizado por ${data.tecnico}`,
           cardsV2: [{
             cardId: id + "_resolved",
             card: {

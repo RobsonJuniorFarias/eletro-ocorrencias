@@ -1272,8 +1272,10 @@
         if (json && (json.status === "success" || Array.isArray(json.data))) {
           const list = json.data || json;
           if (Array.isArray(list)) {
-            occurrences = list;
-            saveLocalOccurrences(true);
+            // Preserva ocorrências criadas no próprio celular que ainda não vieram no backend
+            const localOnly = occurrences.filter(l => !list.some(r => r.id === l.id));
+            occurrences = [...localOnly, ...list];
+            saveLocalOccurrences(false);
             renderOccurrences();
             renderDashboard();
           }
@@ -1521,12 +1523,21 @@
       }
       if (!selectedAsset) { alert("Selecione o Tipo de Ativo."); return; }
       if (!selectedFault) { alert("Selecione o Problema Identificado."); return; }
-      if (currentPhotosBase64.length === 0) { alert("Anexe ou tire pelo menos uma foto de evidência."); return; }
+
+      const customAddr = document.getElementById("customAddressInput")?.value.trim();
+      if (customAddr) {
+        currentGeo.address = customAddr;
+      }
+
+      if (currentOriginMode === "LOCAL" && currentPhotosBase64.length === 0) {
+        alert("Anexe ou tire pelo menos uma foto de evidência quando estiver no local.");
+        return;
+      }
 
       const obs = document.getElementById("observations").value.trim();
       const btnSubmit = document.getElementById("btnSubmit");
       btnSubmit.disabled = true;
-      btnSubmit.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Enviando...`;
+      btnSubmit.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Processando...`;
       lucide.createIcons();
 
       const newId = "OC-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
@@ -1553,10 +1564,29 @@
         ]
       };
 
-      // Dispara Notificação Formatada com Emojis, UTF-8 e Imagens Reais para o Google Chat
-      await sendGoogleChatNotification(newOccurrence, "NOVA_OCORRENCIA");
+      // 1. SALVA LOCALMENTE E ATUALIZA A TELA IMEDIATAMENTE (GARANTIA 100% VISÍVEL NO CELULAR)
+      occurrences.unshift(newOccurrence);
+      saveLocalOccurrences(true);
+      renderOccurrences();
+      renderDashboard();
 
-      // Envia ao Backend API Cloud / Docker se configurado
+      showToast(`Solicitação ${newId} criada e salva no seu histórico!`, "success");
+
+      // Redireciona o usuário para a aba "Minhas Ocorrências" para ver seu chamado registrado
+      switchTab('tech');
+
+      // Limpa formulário
+      clearAllPhotos();
+      document.getElementById("observations").value = "";
+      btnSubmit.disabled = false;
+      btnSubmit.innerHTML = `<i data-lucide="send" class="w-5 h-5"></i> Enviar Ocorrência para o Google Chat`;
+      lucide.createIcons();
+
+      // 2. DISPARA NOTIFICAÇÕES EM SEGUNDO PLANO
+      try {
+        await sendGoogleChatNotification(newOccurrence, "NOVA_OCORRENCIA");
+      } catch (e) {}
+
       if (BACKEND_API_URL) {
         try {
           await fetch(BACKEND_API_URL, {
@@ -1564,6 +1594,7 @@
             headers: { "Content-Type": "application/json; charset=UTF-8" },
             body: JSON.stringify({
               action: "CRIAR",
+              id: newId,
               usuario: `${currentUser.name} (${currentUser.email})`,
               tipoAtivo: selectedAsset,
               problema: selectedFault,
@@ -1577,20 +1608,6 @@
           });
         } catch (err) {}
       }
-
-      occurrences.unshift(newOccurrence);
-      saveLocalOccurrences(true);
-
-      showToast(`Solicitação ${newId} enviada para o Google Chat e Minhas Ocorrências!`, "success");
-
-      clearAllPhotos();
-      document.getElementById("observations").value = "";
-      btnSubmit.disabled = false;
-      btnSubmit.innerHTML = `<i data-lucide="send" class="w-5 h-5"></i> Enviar Ocorrência para o Google Chat`;
-      lucide.createIcons();
-
-      // Muda para Minhas Ocorrências
-      switchTab('tech');
     }
 
     // EXCLUIR OCORRÊNCIA (APENAS PARA ADMIN TI OU CRIADOR)
@@ -2079,7 +2096,6 @@
         });
 
         payload = {
-          text: `🚨 *Ocorrência Registrada [${occurrence.id}]* — *${occurrence.tipoAtivo}* (${occurrence.problema})`,
           cardsV2: [{
             cardId: occurrence.id,
             card: {
@@ -2122,7 +2138,6 @@
         });
 
         payload = {
-          text: `✅ *Ocorrência Concluída [${occurrence.id}]* — Atendimento finalizado por ${occurrence.tecnicoResponsavel}`,
           cardsV2: [{
             cardId: occurrence.id + "_resolved",
             card: {
