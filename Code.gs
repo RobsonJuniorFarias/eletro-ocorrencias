@@ -1,6 +1,6 @@
 /**
  * Backend Google Apps Script para Gestão de Ocorrências Eletromidia
- * Arquitetura no estilo Google Forms: Salva a foto no Google Drive, gera a URL própria do arquivo,
+ * Arquitetura Google Forms + Google Chat: Salva a foto no Google Drive com URL própria,
  * registra na planilha Google Sheets e notifica o Google Chat com a imagem inline.
  */
 
@@ -59,12 +59,17 @@ function doGet(e) {
 // POST: Criação, atualização e exclusão de ocorrências
 function doPost(e) {
   try {
-    if (!e || !e.postData || !e.postData.contents) {
-      return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Dados vazios" }))
-        .setMimeType(ContentService.MimeType.JSON);
+    let payload = {};
+    if (e && e.postData && e.postData.contents) {
+      try {
+        payload = JSON.parse(e.postData.contents);
+      } catch(err) {
+        payload = e.parameter || {};
+      }
+    } else if (e && e.parameter) {
+      payload = e.parameter;
     }
 
-    const payload = JSON.parse(e.postData.contents);
     const acao = payload.action || "CRIAR";
 
     if (acao === "CRIAR") {
@@ -107,7 +112,7 @@ function salvarImagemNoDriveECDN(base64Data, prefixo, idOcorrencia) {
     directImgUrl = `https://lh3.googleusercontent.com/d/${file.getId()}`;
   } catch(e) {}
 
-  // 2. Faz upload redundante para CDN público (ImgBB) garantindo renderização inline no Google Chat
+  // 2. Upload para CDN público (ImgBB) garantindo renderização inline no Google Chat
   try {
     const cleanBase64 = base64Data.includes(",") ? base64Data.split(",")[1] : base64Data;
     const options = {
@@ -158,8 +163,6 @@ function criarNovaOcorrencia(data) {
     ]);
   }
 
-  dispararNotificacoes(idOcorrencia, data, photoResult, "ABERTURA");
-
   return ContentService.createTextOutput(JSON.stringify({
     status: "success",
     id: idOcorrencia,
@@ -203,8 +206,6 @@ function atualizarOcorrencia(data) {
     sheet.getRange(rowIndex, 12).setValue(fotoResUrl);
     sheet.getRange(rowIndex, 13).setValue(dataConclusao);
     sheet.getRange(rowIndex, 14).setValue(data.observacoesTecnicas || "Atendimento finalizado");
-
-    dispararNotificacoes(data.id, data, photoResult, "RESOLUCAO");
   }
 
   return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
@@ -230,115 +231,4 @@ function excluirOcorrencia(data) {
 
   return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "ID não encontrado" }))
     .setMimeType(ContentService.MimeType.JSON);
-}
-
-function dispararNotificacoes(id, data, photoResult, tipoEvento) {
-  const mapsUrl = `https://www.google.com/maps?q=${data.latitude},${data.longitude}`;
-  const driveFolderUrl = "https://drive.google.com/drive/folders/1hbhx8Xq_HnZ3CVPf873qR6eqIhN84Ztf";
-
-  const fileUrl = typeof photoResult === "object" ? photoResult.fileUrl : photoResult;
-  const directImgUrl = typeof photoResult === "object" ? (photoResult.directImgUrl || photoResult.fileUrl) : photoResult;
-
-  if (tipoEvento === "ABERTURA") {
-    if (CONFIG.GOOGLE_CHAT_WEBHOOK_URL && CONFIG.GOOGLE_CHAT_WEBHOOK_URL.startsWith("http")) {
-      try {
-        const widgets = [
-          { decoratedText: { topLabel: "Ativo / Defeito", text: `<b>${data.tipoAtivo}</b> — ${data.problema}` } },
-          { decoratedText: { topLabel: "Endereço / Local", text: data.endereco || "Ver coordenadas" } },
-          { decoratedText: { topLabel: "Solicitante", text: data.usuario } }
-        ];
-
-        // RENDERIZA A FOTO DIRETA INLINE DENTRO DO CARD DO GOOGLE CHAT
-        if (directImgUrl && directImgUrl.startsWith("http")) {
-          widgets.push({
-            image: {
-              imageUrl: directImgUrl,
-              altText: "Evidência da Ocorrência"
-            }
-          });
-        }
-
-        const buttons = [
-          { text: "📍 Abrir no Google Maps", onClick: { openLink: { url: mapsUrl } } }
-        ];
-
-        if (fileUrl && fileUrl.startsWith("http")) {
-          buttons.push({ text: "📷 Ver Foto no Google Drive", onClick: { openLink: { url: fileUrl } } });
-        } else {
-          buttons.push({ text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } });
-        }
-
-        widgets.push({ buttonList: { buttons: buttons } });
-
-        const gChatPayload = {
-          cardsV2: [{
-            cardId: id,
-            card: {
-              header: {
-                title: `🚨 ELETROMIDIA OCORRÊNCIAS [${id}]`,
-                subtitle: `${data.tipoAtivo} • ${data.usuario}`,
-                imageUrl: "https://www.eletromidia.com.br/icons/favicon.png",
-                imageType: "CIRCLE"
-              },
-              sections: [{ widgets: widgets }]
-            }
-          }]
-        };
-
-        UrlFetchApp.fetch(CONFIG.GOOGLE_CHAT_WEBHOOK_URL, {
-          method: "post",
-          contentType: "application/json; charset=UTF-8",
-          payload: JSON.stringify(gChatPayload)
-        });
-      } catch(e) {}
-    }
-  } else if (tipoEvento === "RESOLUCAO") {
-    if (CONFIG.GOOGLE_CHAT_WEBHOOK_URL && CONFIG.GOOGLE_CHAT_WEBHOOK_URL.startsWith("http")) {
-      try {
-        const widgets = [
-          { decoratedText: { topLabel: "Técnico Responsável", text: `<b>${data.tecnico}</b>` } },
-          { decoratedText: { topLabel: "Observação Técnica", text: data.observacoesTecnicas || "Finalizado com sucesso" } }
-        ];
-
-        if (directImgUrl && directImgUrl.startsWith("http")) {
-          widgets.push({
-            image: {
-              imageUrl: directImgUrl,
-              altText: "Foto da Solução"
-            }
-          });
-        }
-
-        const buttons = [];
-        if (fileUrl && fileUrl.startsWith("http")) {
-          buttons.push({ text: "📷 Ver Foto da Solução no Drive", onClick: { openLink: { url: fileUrl } } });
-        } else {
-          buttons.push({ text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } });
-        }
-
-        widgets.push({ buttonList: { buttons: buttons } });
-
-        const gChatResolved = {
-          cardsV2: [{
-            cardId: id + "_resolved",
-            card: {
-              header: {
-                title: `✅ ELETROMIDIA [${id}] RESOLVIDO`,
-                subtitle: `Técnico: ${data.tecnico}`,
-                imageUrl: "https://www.eletromidia.com.br/icons/favicon.png",
-                imageType: "CIRCLE"
-              },
-              sections: [{ widgets: widgets }]
-            }
-          }]
-        };
-
-        UrlFetchApp.fetch(CONFIG.GOOGLE_CHAT_WEBHOOK_URL, {
-          method: "post",
-          contentType: "application/json; charset=UTF-8",
-          payload: JSON.stringify(gChatResolved)
-        });
-      } catch(e) {}
-    }
-  }
 }
