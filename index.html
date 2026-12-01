@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Eletromidia Ocorrências — App Operacional</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/shield-alert.svg">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue: '#00A3E0',
+              blueDark: '#0082B3',
+              cyan: '#00E5FF',
+              orange: '#FF6B00',
+              slateBg: '#0b1329',
+              cardBg: '#131e3a',
+              border: '#1e2d5a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Custom Styles -->
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.8; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+    .animate-pulse-glow {
+      animation: pulse-glow 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col antialiased selection:bg-cyan-500 selection:text-slate-900 pb-20">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between shadow-lg">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-slate-950 font-black shadow-md shadow-cyan-500/20">
+        <i data-lucide="activity" class="w-6 h-6 text-slate-950"></i>
+      </div>
+      <div>
+        <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
+          ELETROMIDIA <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 font-semibold border border-cyan-500/30">OPS</span>
+        </h1>
+        <p class="text-xs text-slate-400">Gestão & Ocorrências de Campo</p>
+      </div>
+    </div>
+
+    <!-- Connection Status Badge -->
+    <div id="connectionStatus" class="flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="statusText">Online</span>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-lg w-full mx-auto p-4 space-y-6">
+
+    <!-- MÓDULO 1: REPORTAR PAINEL -->
+    <section id="moduleReport" class="space-y-5">
+      <!-- Title Header -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 p-4 rounded-2xl border border-slate-800 shadow-md">
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-cyan-400"></i>
+          Nova Ocorrência
+        </h2>
+        <p class="text-xs text-slate-400 mt-1">Registre falhas em painéis ou totens em apenas 3 toques.</p>
+      </div>
+
+      <!-- Form Card -->
+      <form id="occurrenceForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
+
+        <!-- 1. Identificação -->
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800/80 space-y-3 shadow-sm">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <i data-lucide="user" class="w-4 h-4 text-cyan-400"></i>
+            Identificação do Colaborador
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <input type="text" id="userName" required placeholder="Seu Nome Completo"
+                class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all">
+            </div>
+            <div>
+              <input type="email" id="userEmail" required placeholder="email@eletromidia.com.br"
+                class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all">
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Captura de Foto -->
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800/80 space-y-3 shadow-sm">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="camera" class="w-4 h-4 text-cyan-400"></i>
+              Foto do Defeito <span class="text-rose-400">*</span>
+            </span>
+            <span class="text-[10px] text-slate-500">Câmera nativa / Galeria</span>
+          </label>
+
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoCapture(event)">
+
+          <!-- Camera Trigger Button -->
+          <div id="photoPlaceholder" onclick="document.getElementById('cameraInput').click()"
+            class="cursor-pointer border-2 border-dashed border-slate-700 hover:border-cyan-500/50 bg-slate-950/60 rounded-2xl p-6 text-center transition-all group flex flex-col items-center justify-center gap-2">
+            <div class="w-12 h-12 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <i data-lucide="camera" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-medium text-slate-200">Toque para abrir a Câmera</p>
+            <p class="text-xs text-slate-500">Tire uma foto clara do painel com problema</p>
+          </div>
+
+          <!-- Photo Preview Container -->
+          <div id="photoPreviewContainer" class="hidden relative rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-950">
+            <img id="photoPreview" src="" alt="Preview" class="w-full h-56 object-cover">
+            <div class="absolute bottom-2 right-2 flex gap-2">
+              <button type="button" onclick="document.getElementById('cameraInput').click()" class="bg-slate-900/90 text-slate-200 border border-slate-700 text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-md hover:bg-slate-800">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refazer
+              </button>
+              <button type="button" onclick="clearPhoto()" class="bg-rose-500/90 text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-md hover:bg-rose-600">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remover
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Localização & GPS -->
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800/80 space-y-3 shadow-sm">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+              <i data-lucide="map-pin" class="w-4 h-4 text-cyan-400"></i>
+              Localização GPS Automática
+            </label>
+            <button type="button" onclick="fetchGPSLocation()" class="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
+              <i data-lucide="locate" class="w-3.5 h-3.5"></i> Atualizar
+            </button>
+          </div>
+
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-start gap-3">
+            <div class="p-2 rounded-lg bg-cyan-500/10 text-cyan-400 mt-0.5">
+              <i data-lucide="navigation" class="w-4 h-4"></i>
+            </div>
+            <div class="flex-1 text-xs space-y-1">
+              <p id="gpsAddress" class="text-slate-200 font-medium leading-relaxed">Obtendo coordenadas GPS...</p>
+              <p id="gpsCoords" class="text-slate-500 font-mono text-[11px]">-</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Tipo de Ativo (Chips) -->
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800/80 space-y-3 shadow-sm">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <i data-lucide="monitor" class="w-4 h-4 text-cyan-400"></i>
+            Tipo de Ativo <span class="text-rose-400">*</span>
+          </label>
+          <div class="grid grid-cols-2 gap-2" id="assetChips">
+            <button type="button" onclick="selectAsset('MUB Digital', this)" class="asset-chip border border-slate-700 bg-slate-950 hover:border-cyan-500/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span> MUB Digital
+            </button>
+            <button type="button" onclick="selectAsset('MUB Estático', this)" class="asset-chip border border-slate-700 bg-slate-950 hover:border-cyan-500/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-slate-500"></span> MUB Estático
+            </button>
+            <button type="button" onclick="selectAsset('TV Minuto', this)" class="asset-chip border border-slate-700 bg-slate-950 hover:border-cyan-500/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-purple-400"></span> TV Minuto
+            </button>
+            <button type="button" onclick="selectAsset('Painel Metrô/CPTM', this)" class="asset-chip border border-slate-700 bg-slate-950 hover:border-cyan-500/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span> Painel Metrô/CPTM
+            </button>
+            <button type="button" onclick="selectAsset('Totem Aeroporto/Shopping', this)" class="asset-chip border border-slate-700 bg-slate-950 hover:border-cyan-500/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-400"></span> Totem Aeroporto
+            </button>
+            <button type="button" onclick="selectAsset('Abrigo de Ônibus', this)" class="asset-chip border border-slate-700 bg-slate-950 hover:border-cyan-500/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Abrigo de Ônibus
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. Tipo de Falha (Chips) -->
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800/80 space-y-3 shadow-sm">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <i data-lucide="wrench" class="w-4 h-4 text-cyan-400"></i>
+            Problema Identificado <span class="text-rose-400">*</span>
+          </label>
+          <div class="flex flex-wrap gap-2" id="faultChips">
+            <button type="button" onclick="selectFault('Tela Apagada/Sem Sinal', this)" class="fault-chip border border-slate-700 bg-slate-950 hover:border-rose-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+              🔴 Tela Apagada/Sem Sinal
+            </button>
+            <button type="button" onclick="selectFault('Player Travado/Erro', this)" class="fault-chip border border-slate-700 bg-slate-950 hover:border-amber-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+              🟡 Player Travado/Erro
+            </button>
+            <button type="button" onclick="selectFault('Vandalismo/Vidro Quebrado', this)" class="fault-chip border border-slate-700 bg-slate-950 hover:border-purple-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+              🟣 Vandalismo/Dano Físico
+            </button>
+            <button type="button" onclick="selectFault('Falha Elétrica/Fiação', this)" class="fault-chip border border-slate-700 bg-slate-950 hover:border-cyan-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+              ⚡ Falha Elétrica
+            </button>
+            <button type="button" onclick="selectFault('Sem Conexão / Off-line', this)" class="fault-chip border border-slate-700 bg-slate-950 hover:border-blue-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+              📡 Sem Conexão 4G
+            </button>
+          </div>
+        </div>
+
+        <!-- 6. Observações Opcionais -->
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800/80 space-y-2 shadow-sm">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <i data-lucide="file-text" class="w-4 h-4 text-cyan-400"></i>
+            Observações Adicionais (Opcional)
+          </label>
+          <textarea id="observations" rows="2" placeholder="Detalhes como número de série do totem, ponto de referência, etc."
+            class="w-full bg-slate-950 border border-slate-700/80 rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all resize-none"></textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="btnSubmit" class="w-full py-4 px-6 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-base rounded-2xl shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+          <i data-lucide="send" class="w-5 h-5"></i>
+          <span>Enviar Ocorrência</span>
+        </button>
+
+      </form>
+    </section>
+
+    <!-- MÓDULO 2: PAINEL DO TÉCNICO -->
+    <section id="moduleTech" class="space-y-5 hidden">
+      
+      <!-- Stats Header -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 shadow-sm text-center">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Abertos</p>
+          <p id="statOpen" class="text-2xl font-black text-rose-400 mt-0.5">0</p>
+        </div>
+        <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 shadow-sm text-center">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Em Atendimento</p>
+          <p id="statInProg" class="text-2xl font-black text-amber-400 mt-0.5">0</p>
+        </div>
+        <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 shadow-sm text-center">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Resolvidos</p>
+          <p id="statResolved" class="text-2xl font-black text-emerald-400 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 shadow-sm space-y-3">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+          <input type="text" id="techSearchInput" oninput="renderOccurrences()" placeholder="Buscar por ID, ativo ou local..."
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+        </div>
+
+        <div class="flex items-center justify-between gap-2 overflow-x-auto hide-scrollbar pb-1">
+          <div class="flex items-center gap-1.5">
+            <button onclick="setFilterStatus('TODOS')" class="filter-tab-btn active bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap">
+              Todos
+            </button>
+            <button onclick="setFilterStatus('Aberto')" class="filter-tab-btn bg-slate-950 text-slate-400 border border-slate-800 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white">
+              Abertos
+            </button>
+            <button onclick="setFilterStatus('Em Atendimento')" class="filter-tab-btn bg-slate-950 text-slate-400 border border-slate-800 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white">
+              Em Atendimento
+            </button>
+            <button onclick="setFilterStatus('Resolvido')" class="filter-tab-btn bg-slate-950 text-slate-400 border border-slate-800 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white">
+              Resolvidos
+            </button>
+          </div>
+
+          <button onclick="sortByProximity()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 whitespace-nowrap border border-slate-700">
+            <i data-lucide="navigation-2" class="w-3.5 h-3.5 text-cyan-400"></i>
+            Proximidade
+          </button>
+        </div>
+      </div>
+
+      <!-- Occurrence Queue List -->
+      <div id="techQueueContainer" class="space-y-4">
+        <!-- Cards injected dynamically via JS -->
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 py-2 px-6 max-w-lg mx-auto flex items-center justify-around shadow-2xl">
+    <button onclick="switchTab('report')" id="navReportBtn" class="flex flex-col items-center gap-1 text-cyan-400 font-semibold transition-all">
+      <i data-lucide="camera" class="w-6 h-6"></i>
+      <span class="text-[11px]">Reportar</span>
+    </button>
+    <button onclick="switchTab('tech')" id="navTechBtn" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-all">
+      <div class="relative">
+        <i data-lucide="wrench" class="w-6 h-6"></i>
+        <span id="openBadgeCount" class="absolute -top-1 -right-2 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full hidden">0</span>
+      </div>
+      <span class="text-[11px]">Fila Técnica</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: RESOLVER OCORRÊNCIA -->
+  <div id="modalResolve" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
+          Concluir Atendimento <span id="modalResolveId" class="text-cyan-400 font-mono"></span>
+        </h3>
+        <button onclick="closeModalResolve()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="resolveForm" onsubmit="handleResolveSubmit(event)" class="space-y-4">
+        <input type="hidden" id="resolveTicketId">
+
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Seu Nome (Técnico)</label>
+          <input type="text" id="techNameInput" required placeholder="Nome do Técnico Responsável"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Foto da Tela Consertada <span class="text-rose-400">*</span></label>
+          <input type="file" id="resolveCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleResolvePhotoCapture(event)">
+          
+          <div id="resolvePhotoPlaceholder" onclick="document.getElementById('resolveCameraInput').click()"
+            class="cursor-pointer border-2 border-dashed border-slate-700 bg-slate-950 rounded-2xl p-4 text-center hover:border-emerald-500/50 transition-all flex flex-col items-center gap-1.5">
+            <i data-lucide="camera" class="w-6 h-6 text-emerald-400"></i>
+            <span class="text-xs font-medium text-slate-200">Tirar foto de comprovação</span>
+          </div>
+
+          <div id="resolvePhotoPreviewContainer" class="hidden relative rounded-xl overflow-hidden border border-emerald-500/30 mt-2">
+            <img id="resolvePhotoPreview" src="" class="w-full h-40 object-cover">
+            <button type="button" onclick="document.getElementById('resolveCameraInput').click()" class="absolute bottom-2 right-2 bg-slate-900/90 text-xs text-white px-2.5 py-1 rounded-lg border border-slate-700">
+              Refazer
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Notas da Manutenção</label>
+          <textarea id="resolveNotes" rows="2" placeholder="Ex: Reiniciado disjuntor do totem e substituído cabo de sinal."
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+        </div>
+
+        <button type="submit" id="btnConfirmResolve" class="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm rounded-xl shadow-lg flex items-center justify-center gap-2">
+          <i data-lucide="check" class="w-4 h-4"></i> Finalizar Ocorrência
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: IMAGE VIEWER -->
+  <div id="modalImageViewer" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 hidden" onclick="closeImageViewer()">
+    <div class="relative max-w-lg w-full">
+      <img id="imageViewerImg" src="" class="w-full h-auto max-h-[80vh] object-contain rounded-2xl border border-slate-800 shadow-2xl">
+      <button onclick="closeImageViewer()" class="absolute -top-10 right-0 text-white bg-slate-800/80 p-2 rounded-full">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    // CONFIGURAÇÃO BACKEND
+    const BACKEND_API_URL = "SUA_URL_GOOGLE_APPS_SCRIPT"; // Substitua após implantar o Apps Script
+
+    // STATE DA APLICAÇÃO
+    let currentGeo = { lat: -23.561414, lng: -46.655881, address: "Av. Paulista, 1000 - Bela Vista, São Paulo - SP" };
+    let currentPhotoBase64 = "";
+    let resolvePhotoBase64 = "";
+    let selectedAsset = "";
+    let selectedFault = "";
+    let activeFilterStatus = "TODOS";
+
+    // MOCK DATA INICIAL (Para teste imediato na interface)
+    let occurrences = [
+      {
+        id: "OC-2025-0891",
+        dataCriacao: "01/12/2026 09:15:00",
+        usuario: "Carlos Silva (Operação)",
+        tipoAtivo: "MUB Digital",
+        problema: "Tela Apagada/Sem Sinal",
+        endereco: "Av. Paulista, 1578 - Bela Vista, SP",
+        latitude: -23.561414,
+        longitude: -46.655881,
+        fotoProblemaUrl: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop&q=60",
+        status: "Aberto",
+        tecnicoResponsavel: "",
+        fotoResolucaoUrl: "",
+        dataConclusao: "",
+        observacoesTecnicas: ""
+      },
+      {
+        id: "OC-2025-0888",
+        dataCriacao: "01/12/2026 08:30:00",
+        usuario: "Fernanda Costa",
+        tipoAtivo: "TV Minuto",
+        problema: "Player Travado/Erro",
+        endereco: "Estação Sé Metrô - Centro, SP",
+        latitude: -23.550520,
+        longitude: -46.633309,
+        fotoProblemaUrl: "https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=500&auto=format&fit=crop&q=60",
+        status: "Em Atendimento",
+        tecnicoResponsavel: "Roberto Lima",
+        fotoResolucaoUrl: "",
+        dataConclusao: "",
+        observacoesTecnicas: ""
+      },
+      {
+        id: "OC-2025-0870",
+        dataCriacao: "30/11/2026 17:40:00",
+        usuario: "Lucas Mendes",
+        tipoAtivo: "Totem Aeroporto/Shopping",
+        problema: "Falha Elétrica/Fiação",
+        endereco: "Aeroporto de Congonhas - SP",
+        latitude: -23.627321,
+        longitude: -46.656581,
+        fotoProblemaUrl: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=500&auto=format&fit=crop&q=60",
+        status: "Resolvido",
+        tecnicoResponsavel: "Roberto Lima",
+        fotoResolucaoUrl: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=500&auto=format&fit=crop&q=60",
+        dataConclusao: "01/12/2026 07:10:00",
+        observacoesTecnicas: "Reiniciado o disjuntor principal do totem e reconfigurado o IP estático do player."
+      }
+    ];
+
+    // INICIALIZAÇÃO
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      loadUserCredentials();
+      loadLocalOccurrences();
+      fetchGPSLocation();
+      renderOccurrences();
+      fetchBackendOccurrences();
+
+      // Register Service Worker
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration error:', err));
+      }
+    });
+
+    // TROCA DE ABAS
+    function switchTab(tab) {
+      const reportMod = document.getElementById("moduleReport");
+      const techMod = document.getElementById("moduleTech");
+      const navReport = document.getElementById("navReportBtn");
+      const navTech = document.getElementById("navTechBtn");
+
+      if (tab === 'report') {
+        reportMod.classList.remove("hidden");
+        techMod.classList.add("hidden");
+        navReport.className = "flex flex-col items-center gap-1 text-cyan-400 font-semibold transition-all";
+        navTech.className = "flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-all";
+      } else {
+        reportMod.classList.add("hidden");
+        techMod.classList.remove("hidden");
+        navTech.className = "flex flex-col items-center gap-1 text-cyan-400 font-semibold transition-all";
+        navReport.className = "flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-all";
+        renderOccurrences();
+      }
+    }
+
+    // PERSISTÊNCIA DE USUÁRIO
+    function loadUserCredentials() {
+      const savedName = localStorage.getItem("eletro_user_name");
+      const savedEmail = localStorage.getItem("eletro_user_email");
+      if (savedName) document.getElementById("userName").value = savedName;
+      if (savedEmail) document.getElementById("userEmail").value = savedEmail;
+    }
+
+    function saveUserCredentials(name, email) {
+      localStorage.setItem("eletro_user_name", name);
+      localStorage.setItem("eletro_user_email", email);
+    }
+
+    // GEOLOCALIZAÇÃO & REVERSE GEOCODING (Nominatim OSM)
+    function fetchGPSLocation() {
+      const addressElem = document.getElementById("gpsAddress");
+      const coordsElem = document.getElementById("gpsCoords");
+      addressElem.innerText = "Obtendo coordenadas GPS...";
+
+      if (!navigator.geolocation) {
+        addressElem.innerText = "Geolocalização não suportada no navegador.";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          currentGeo.lat = pos.coords.latitude;
+          currentGeo.lng = pos.coords.longitude;
+          coordsElem.innerText = `Lat: ${currentGeo.lat.toFixed(6)}, Lng: ${currentGeo.lng.toFixed(6)}`;
+
+          try {
+            const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${currentGeo.lat}&lon=${currentGeo.lng}`);
+            const data = await resp.json();
+            if (data && data.display_name) {
+              currentGeo.address = data.display_name;
+              addressElem.innerText = currentGeo.address;
+            } else {
+              addressElem.innerText = `GPS: (${currentGeo.lat.toFixed(4)}, ${currentGeo.lng.toFixed(4)})`;
+            }
+          } catch (e) {
+            addressElem.innerText = `GPS: (${currentGeo.lat.toFixed(4)}, ${currentGeo.lng.toFixed(4)})`;
+          }
+        },
+        (err) => {
+          addressElem.innerText = "Usando coordenadas aproximadas (Paulista, SP)";
+          coordsElem.innerText = `Lat: ${currentGeo.lat.toFixed(6)}, Lng: ${currentGeo.lng.toFixed(6)}`;
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    // CAPTURA E COMPRESSÃO DE IMAGEM
+    function handlePhotoCapture(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        compressImage(event.target.result, 800, 0.75, (compressedBase64) => {
+          currentPhotoBase64 = compressedBase64;
+          document.getElementById("photoPreview").src = compressedBase64;
+          document.getElementById("photoPlaceholder").classList.add("hidden");
+          document.getElementById("photoPreviewContainer").classList.remove("hidden");
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPhoto() {
+      currentPhotoBase64 = "";
+      document.getElementById("cameraInput").value = "";
+      document.getElementById("photoPlaceholder").classList.remove("hidden");
+      document.getElementById("photoPreviewContainer").classList.add("hidden");
+    }
+
+    function compressImage(base64Str, maxWidth = 800, quality = 0.7, callback) {
+      const img = new Image();
+      img.src = base64Str;
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let width = img.width;
+        let height = img.height;
+
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        callback(canvas.toDataURL("image/jpeg", quality));
+      };
+    }
+
+    // SELEÇÃO DE CHIPS
+    function selectAsset(assetName, btn) {
+      selectedAsset = assetName;
+      document.querySelectorAll(".asset-chip").forEach(b => {
+        b.classList.remove("border-cyan-500", "bg-cyan-500/10", "text-cyan-400");
+        b.classList.add("border-slate-700", "bg-slate-950", "text-slate-300");
+      });
+      btn.classList.remove("border-slate-700", "bg-slate-950", "text-slate-300");
+      btn.classList.add("border-cyan-500", "bg-cyan-500/10", "text-cyan-400");
+    }
+
+    function selectFault(faultName, btn) {
+      selectedFault = faultName;
+      document.querySelectorAll(".fault-chip").forEach(b => {
+        b.classList.remove("border-cyan-500", "bg-cyan-500/10", "text-cyan-400");
+        b.classList.add("border-slate-700", "bg-slate-950", "text-slate-300");
+      });
+      btn.classList.remove("border-slate-700", "bg-slate-950", "text-slate-300");
+      btn.classList.add("border-cyan-500", "bg-cyan-500/10", "text-cyan-400");
+    }
+
+    // SUBMIT DE OCORRÊNCIA
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const userName = document.getElementById("userName").value.trim();
+      const userEmail = document.getElementById("userEmail").value.trim();
+      const obs = document.getElementById("observations").value.trim();
+
+      if (!userName || !userEmail) {
+        alert("Por favor, preencha nome e e-mail.");
+        return;
+      }
+      if (!selectedAsset) {
+        alert("Por favor, selecione o Tipo de Ativo.");
+        return;
+      }
+      if (!selectedFault) {
+        alert("Por favor, selecione o Problema Identificado.");
+        return;
+      }
+      if (!currentPhotoBase64) {
+        alert("Por favor, tire uma foto do problema.");
+        return;
+      }
+
+      saveUserCredentials(userName, userEmail);
+
+      const btnSubmit = document.getElementById("btnSubmit");
+      btnSubmit.disabled = true;
+      btnSubmit.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Enviando Chamado...`;
+      lucide.createIcons();
+
+      const newId = "OC-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
+      const nowStr = new Date().toLocaleString("pt-BR");
+
+      const newOccurrence = {
+        id: newId,
+        dataCriacao: nowStr,
+        usuario: `${userName} (${userEmail})`,
+        tipoAtivo: selectedAsset,
+        problema: selectedFault,
+        endereco: currentGeo.address,
+        latitude: currentGeo.lat,
+        longitude: currentGeo.lng,
+        fotoProblemaUrl: currentPhotoBase64,
+        status: "Aberto",
+        tecnicoResponsavel: "",
+        fotoResolucaoUrl: "",
+        dataConclusao: "",
+        observacoesTecnicas: obs
+      };
+
+      // Tenta enviar para o backend Apps Script se configurado
+      if (BACKEND_API_URL && BACKEND_API_URL !== "SUA_URL_GOOGLE_APPS_SCRIPT") {
+        try {
+          await fetch(BACKEND_API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "CRIAR",
+              usuario: `${userName} (${userEmail})`,
+              tipoAtivo: selectedAsset,
+              problema: selectedFault,
+              endereco: currentGeo.address,
+              latitude: currentGeo.lat,
+              longitude: currentGeo.lng,
+              fotoBase64: currentPhotoBase64,
+              observacao: obs
+            })
+          });
+        } catch (err) {
+          console.error("Erro no fetch backend:", err);
+        }
+      }
+
+      // Adiciona localmente e salva
+      occurrences.unshift(newOccurrence);
+      saveLocalOccurrences();
+
+      alert(`✅ Ocorrência registrada com sucesso!\n\nID do Chamado: ${newId}\nAtivo: ${selectedAsset}`);
+
+      // Reset Form
+      clearPhoto();
+      document.getElementById("observations").value = "";
+      btnSubmit.disabled = false;
+      btnSubmit.innerHTML = `<i data-lucide="send" class="w-5 h-5"></i> Enviar Ocorrência`;
+      lucide.createIcons();
+
+      // Muda para a fila de atendimento
+      switchTab('tech');
+    }
+
+    // MÓDULO TÉCNICO: RENDERIZAÇÃO E FILTROS
+    function setFilterStatus(status) {
+      activeFilterStatus = status;
+      document.querySelectorAll(".filter-tab-btn").forEach(btn => {
+        if (btn.innerText.trim().toUpperCase() === status.toUpperCase() || (status === 'TODOS' && btn.innerText.trim() === 'Todos')) {
+          btn.className = "filter-tab-btn active bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap";
+        } else {
+          btn.className = "filter-tab-btn bg-slate-950 text-slate-400 border border-slate-800 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white";
+        }
+      });
+      renderOccurrences();
+    }
+
+    function renderOccurrences() {
+      const container = document.getElementById("techQueueContainer");
+      const searchQuery = document.getElementById("techSearchInput")?.value.toLowerCase() || "";
+
+      // Filtra por status e busca
+      let filtered = occurrences.filter(occ => {
+        const matchesStatus = activeFilterStatus === "TODOS" || occ.status.toLowerCase() === activeFilterStatus.toLowerCase();
+        const matchesSearch = !searchQuery || 
+          occ.id.toLowerCase().includes(searchQuery) ||
+          occ.tipoAtivo.toLowerCase().includes(searchQuery) ||
+          occ.problema.toLowerCase().includes(searchQuery) ||
+          occ.endereco.toLowerCase().includes(searchQuery);
+        return matchesStatus && matchesSearch;
+      });
+
+      // Atualiza Estatísticas
+      const openCount = occurrences.filter(o => o.status === "Aberto").length;
+      const inProgCount = occurrences.filter(o => o.status === "Em Atendimento").length;
+      const resCount = occurrences.filter(o => o.status === "Resolvido").length;
+
+      document.getElementById("statOpen").innerText = openCount;
+      document.getElementById("statInProg").innerText = inProgCount;
+      document.getElementById("statResolved").innerText = resCount;
+
+      const openBadge = document.getElementById("openBadgeCount");
+      if (openCount > 0) {
+        openBadge.innerText = openCount;
+        openBadge.classList.remove("hidden");
+      } else {
+        openBadge.classList.add("hidden");
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-slate-900 border border-slate-800/80 rounded-2xl p-8 text-center space-y-2">
+            <i data-lucide="check-circle" class="w-10 h-10 text-slate-600 mx-auto"></i>
+            <p class="text-sm font-semibold text-slate-300">Nenhuma ocorrência encontrada</p>
+            <p class="text-xs text-slate-500">Altere os filtros de busca ou verifique novamente mais tarde.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map(occ => {
+        let badgeClass = "bg-rose-500/10 text-rose-400 border-rose-500/30";
+        let statusDot = "bg-rose-500";
+        if (occ.status === "Em Atendimento") {
+          badgeClass = "bg-amber-500/10 text-amber-400 border-amber-500/30";
+          statusDot = "bg-amber-500";
+        } else if (occ.status === "Resolvido") {
+          badgeClass = "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
+          statusDot = "bg-emerald-500";
+        }
+
+        const mapsUrl = `https://www.google.com/maps?q=${occ.latitude},${occ.longitude}`;
+        const distKm = calculateDistance(currentGeo.lat, currentGeo.lng, occ.latitude, occ.longitude);
+
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-md hover:border-slate-700 transition-all">
+            
+            <!-- Card Header -->
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-cyan-400">${occ.id}</span>
+                  <span class="text-[10px] text-slate-500">• ${occ.dataCriacao}</span>
+                </div>
+                <h4 class="text-sm font-bold text-white mt-1">${occ.tipoAtivo}</h4>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${badgeClass} flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full ${statusDot}"></span>
+                ${occ.status}
+              </span>
+            </div>
+
+            <!-- Problem & Photo Row -->
+            <div class="flex gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800">
+              ${occ.fotoProblemaUrl ? `
+                <img src="${occ.fotoProblemaUrl}" onclick="openImageViewer('${occ.fotoProblemaUrl}')"
+                  class="w-16 h-16 rounded-lg object-cover cursor-pointer hover:opacity-80 border border-slate-700 flex-shrink-0">
+              ` : ''}
+              <div class="flex-1 text-xs space-y-1">
+                <p class="font-semibold text-rose-400 flex items-center gap-1">
+                  <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> ${occ.problema}
+                </p>
+                <p class="text-slate-400 text-[11px] line-clamp-2">${occ.endereco}</p>
+                <div class="flex items-center gap-3 pt-1 text-[10px] text-slate-500">
+                  <span class="flex items-center gap-1"><i data-lucide="navigation" class="w-3 h-3 text-cyan-400"></i> ${distKm.toFixed(1)} km daqui</span>
+                  ${occ.tecnicoResponsavel ? `<span class="flex items-center gap-1 text-amber-400"><i data-lucide="user-check" class="w-3 h-3"></i> ${occ.tecnicoResponsavel}</span>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <!-- Technical Notes if Resolved -->
+            ${occ.status === 'Resolvido' && occ.observacoesTecnicas ? `
+              <div class="bg-emerald-950/30 border border-emerald-500/20 p-2.5 rounded-xl text-xs space-y-1">
+                <p class="text-emerald-400 font-medium flex items-center gap-1"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Solução Técnica:</p>
+                <p class="text-slate-300 text-[11px]">${occ.observacoesTecnicas}</p>
+              </div>
+            ` : ''}
+
+            <!-- Card Actions -->
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+              <a href="${mapsUrl}" target="_blank" class="bg-slate-950 hover:bg-slate-800 text-slate-300 text-xs px-3 py-2 rounded-xl border border-slate-800 flex items-center gap-1.5 font-medium transition-all">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-cyan-400"></i> Como Chegar
+              </a>
+
+              <div class="flex items-center gap-2">
+                ${occ.status === 'Aberto' ? `
+                  <button onclick="takeTicket('${occ.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-md">
+                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Assumir
+                  </button>
+                ` : ''}
+
+                ${occ.status !== 'Resolvido' ? `
+                  <button onclick="openModalResolve('${occ.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-md">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i> Resolver
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    // AÇÕES DO TÉCNICO: ASSUMIR CHAMADO
+    async function takeTicket(ticketId) {
+      const techName = prompt("Digite seu nome (Técnico Responsável):") || "Técnico de Campo";
+      if (!techName.trim()) return;
+
+      const index = occurrences.findIndex(o => o.id === ticketId);
+      if (index !== -1) {
+        occurrences[index].status = "Em Atendimento";
+        occurrences[index].tecnicoResponsavel = techName;
+        saveLocalOccurrences();
+        renderOccurrences();
+
+        if (BACKEND_API_URL && BACKEND_API_URL !== "SUA_URL_GOOGLE_APPS_SCRIPT") {
+          try {
+            await fetch(BACKEND_API_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "ATUALIZAR_STATUS", id: ticketId, status: "Em Atendimento", tecnico: techName })
+            });
+          } catch(e) {}
+        }
+      }
+    }
+
+    // AÇÕES DO TÉCNICO: RESOLVER CHAMADO (MODAL)
+    function openModalResolve(ticketId) {
+      document.getElementById("resolveTicketId").value = ticketId;
+      document.getElementById("modalResolveId").innerText = `[${ticketId}]`;
+      const savedName = localStorage.getItem("eletro_tech_name") || localStorage.getItem("eletro_user_name") || "";
+      document.getElementById("techNameInput").value = savedName;
+      document.getElementById("modalResolve").classList.remove("hidden");
+    }
+
+    function closeModalResolve() {
+      document.getElementById("modalResolve").classList.add("hidden");
+      resolvePhotoBase64 = "";
+    }
+
+    function handleResolvePhotoCapture(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        compressImage(event.target.result, 800, 0.75, (compressedBase64) => {
+          resolvePhotoBase64 = compressedBase64;
+          document.getElementById("resolvePhotoPreview").src = compressedBase64;
+          document.getElementById("resolvePhotoPlaceholder").classList.add("hidden");
+          document.getElementById("resolvePhotoPreviewContainer").classList.remove("hidden");
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleResolveSubmit(e) {
+      e.preventDefault();
+      const ticketId = document.getElementById("resolveTicketId").value;
+      const techName = document.getElementById("techNameInput").value.trim();
+      const notes = document.getElementById("resolveNotes").value.trim();
+
+      if (!techName) {
+        alert("Por favor, digite seu nome.");
+        return;
+      }
+      if (!resolvePhotoBase64) {
+        alert("Por favor, adicione uma foto de comprovação.");
+        return;
+      }
+
+      localStorage.setItem("eletro_tech_name", techName);
+
+      const index = occurrences.findIndex(o => o.id === ticketId);
+      if (index !== -1) {
+        occurrences[index].status = "Resolvido";
+        occurrences[index].tecnicoResponsavel = techName;
+        occurrences[index].fotoResolucaoUrl = resolvePhotoBase64;
+        occurrences[index].dataConclusao = new Date().toLocaleString("pt-BR");
+        occurrences[index].observacoesTecnicas = notes || "Atendimento finalizado com sucesso.";
+
+        saveLocalOccurrences();
+        renderOccurrences();
+
+        if (BACKEND_API_URL && BACKEND_API_URL !== "SUA_URL_GOOGLE_APPS_SCRIPT") {
+          try {
+            await fetch(BACKEND_API_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "ATUALIZAR_STATUS",
+                id: ticketId,
+                status: "Resolvido",
+                tecnico: techName,
+                fotoResolucaoBase64: resolvePhotoBase64,
+                observacoesTecnicas: notes
+              })
+            });
+          } catch (e) {}
+        }
+      }
+
+      closeModalResolve();
+      alert(`✅ Chamado ${ticketId} finalizado como RESOLVIDO!`);
+    }
+
+    // MOSTRAR IMAGEM EM ALTA
+    function openImageViewer(url) {
+      document.getElementById("imageViewerImg").src = url;
+      document.getElementById("modalImageViewer").classList.remove("hidden");
+    }
+
+    function closeImageViewer() {
+      document.getElementById("modalImageViewer").classList.add("hidden");
+    }
+
+    // ORDENAÇÃO POR PROXIMIDADE (HAVERSINE)
+    function sortByProximity() {
+      occurrences.sort((a, b) => {
+        const distA = calculateDistance(currentGeo.lat, currentGeo.lng, a.latitude, a.longitude);
+        const distB = calculateDistance(currentGeo.lat, currentGeo.lng, b.latitude, b.longitude);
+        return distA - distB;
+      });
+      renderOccurrences();
+      alert("📍 Fila ordenada por proximidade em relação à sua localização atual.");
+    }
+
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371; // Raio da Terra em km
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c;
+    }
+
+    // ARMAZENAMENTO LOCAL & SINCRONIZAÇÃO
+    function saveLocalOccurrences() {
+      localStorage.setItem("eletro_occurrences_db", JSON.stringify(occurrences));
+    }
+
+    function loadLocalOccurrences() {
+      const data = localStorage.getItem("eletro_occurrences_db");
+      if (data) {
+        try { occurrences = JSON.parse(data); } catch(e) {}
+      }
+    }
+
+    async function fetchBackendOccurrences() {
+      if (!BACKEND_API_URL || BACKEND_API_URL === "SUA_URL_GOOGLE_APPS_SCRIPT") return;
+      try {
+        const resp = await fetch(BACKEND_API_URL + "?action=listarOcorrencias");
+        const json = await resp.json();
+        if (json.status === "success" && json.data && json.data.length > 0) {
+          occurrences = json.data;
+          saveLocalOccurrences();
+          renderOccurrences();
+        }
+      } catch (e) {
+        console.log("Modo offline ou backend inacessível, utilizando dados salvos.");
+      }
+    }
+  </script>
+</body>
+</html>
