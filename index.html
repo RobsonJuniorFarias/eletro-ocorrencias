@@ -331,7 +331,7 @@
         </div>
 
         <!-- Submit Button -->
-        <div class="pt-2 pb-6">
+        <div class="pt-2 pb-28 sm:pb-24">
           <button type="submit" id="btnSubmit" class="w-full py-4 px-6 bg-[#FF4F00] hover:bg-[#E64500] text-white font-bold text-base rounded-2xl shadow-xl shadow-[#FF4F00]/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
             <i data-lucide="send" class="w-5 h-5"></i>
             <span>Enviar Ocorrência para o Google Chat</span>
@@ -405,8 +405,8 @@
 
     </section>
 
-    <!-- MÓDULO 3: DASHBOARD & RELATÓRIOS (EXPORTÁVEL CSV) -->
-    <section id="moduleDashboard" class="space-y-5 hidden">
+    <!-- MÓDULO 3: DASHBOARD & RELATÓRIOS (TELA EM DESENVOLVIMENTO) -->
+    <section id="moduleDashboard" class="space-y-5 hidden relative">
       
       <!-- Dashboard Title Header -->
       <div class="bg-gradient-to-r from-[#282e38] via-[#232933] to-[#282e38] p-4 rounded-2xl border border-[#353d49] shadow-md flex items-center justify-between">
@@ -417,70 +417,51 @@
           </h2>
           <p class="text-xs text-slate-400 mt-0.5">Indicadores operacionais e análise de problemas em campo</p>
         </div>
-
-        <button onclick="exportToCSV()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-lg transition-all">
-          <i data-lucide="download" class="w-4 h-4"></i> Exportar CSV
-        </button>
       </div>
 
-      <!-- AVISO DE TELA EM DESENVOLVIMENTO -->
-      <div class="bg-amber-500/10 border border-amber-500/30 p-3.5 rounded-2xl flex items-start gap-2.5 text-xs text-amber-200">
-        <i data-lucide="construction" class="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5"></i>
-        <div>
-          <p class="font-bold text-amber-300">Tela em Desenvolvimento</p>
-          <p class="text-[11px] text-amber-200/80 mt-0.5">Este módulo de relatórios e indicadores gráficos é uma prévia de protótipo e estará 100% integrado à base de dados na próxima versão.</p>
+      <!-- OVERLAY DE BLOQUEIO DA TELA EM DESENVOLVIMENTO -->
+      <div class="relative rounded-3xl overflow-hidden border border-amber-500/30 shadow-2xl my-4">
+        
+        <!-- CARD DE TRAVA EM DESTAQUE -->
+        <div class="absolute inset-0 z-20 bg-[#1b2028]/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center space-y-3">
+          <div class="w-16 h-16 rounded-3xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center shadow-xl shadow-amber-500/10">
+            <i data-lucide="lock" class="w-8 h-8"></i>
+          </div>
+          <div class="space-y-1 max-w-xs">
+            <h3 class="text-base font-black text-amber-300">Tela em Desenvolvimento</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Esta tela de relatórios e indicadores operacionais está em fase de desenvolvimento e estará ativada na próxima versão do sistema.
+            </p>
+          </div>
+          <span class="px-3.5 py-1.5 bg-amber-500/20 text-amber-300 text-[10px] font-bold rounded-full border border-amber-500/30 uppercase tracking-wider flex items-center gap-1.5">
+            <i data-lucide="construction" class="w-3.5 h-3.5"></i> Módulo Bloqueado
+          </span>
         </div>
-      </div>
 
-      <!-- Filtro de Data do Relatório -->
-      <div class="bg-[#282e38] p-3.5 rounded-2xl border border-[#353d49] flex items-center justify-between text-xs">
-        <span class="font-bold text-slate-300 flex items-center gap-1.5">
-          <i data-lucide="calendar" class="w-4 h-4 text-[#FF4F00]"></i> Data de Análise:
-        </span>
-        <input type="date" id="dashDateFilter" onchange="renderDashboard()" class="bg-[#1b2028] border border-[#353d49] rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#FF4F00]">
-      </div>
+        <!-- CONTEÚDO BORRADO NO FUNDO (BLURRED BACKGROUND MOCK) -->
+        <div class="p-5 space-y-4 filter blur-sm pointer-events-none opacity-30 select-none bg-[#282e38]">
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-[#1b2028] p-4 rounded-2xl border border-[#353d49] text-center">
+              <p class="text-[10px] font-bold uppercase text-slate-400">Aberturas Hoje</p>
+              <p class="text-2xl font-black text-[#FF4F00]">12</p>
+            </div>
+            <div class="bg-[#1b2028] p-4 rounded-2xl border border-[#353d49] text-center">
+              <p class="text-[10px] font-bold uppercase text-slate-400">Resolvidas Hoje</p>
+              <p class="text-2xl font-black text-emerald-400">8</p>
+            </div>
+            <div class="bg-[#1b2028] p-4 rounded-2xl border border-[#353d49] text-center">
+              <p class="text-[10px] font-bold uppercase text-slate-400">Taxa Solução</p>
+              <p class="text-2xl font-black text-cyan-400">67%</p>
+            </div>
+          </div>
 
-      <!-- KPIs Diários -->
-      <div class="grid grid-cols-3 gap-3">
-        <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] text-center space-y-1 shadow-sm">
-          <p class="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Aberturas Hoje</p>
-          <p id="dashOpenedToday" class="text-2xl font-black text-[#FF4F00]">0</p>
+          <div class="bg-[#1b2028] p-4 rounded-2xl border border-[#353d49] space-y-2">
+            <p class="text-xs font-bold text-slate-300 uppercase">Principais Ocorrências</p>
+            <div class="w-full bg-slate-700 h-2.5 rounded-full"></div>
+            <div class="w-3/4 bg-[#FF4F00] h-2.5 rounded-full"></div>
+          </div>
         </div>
-        <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] text-center space-y-1 shadow-sm">
-          <p class="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Resolvidas Hoje</p>
-          <p id="dashResolvedToday" class="text-2xl font-black text-emerald-400">0</p>
-        </div>
-        <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] text-center space-y-1 shadow-sm">
-          <p class="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Taxa Solução</p>
-          <p id="dashRateToday" class="text-2xl font-black text-cyan-400">0%</p>
-        </div>
-      </div>
 
-      <!-- Principais Problemas (Ranking) -->
-      <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
-        <h3 class="text-xs font-bold uppercase text-slate-300 tracking-wider flex items-center gap-1.5">
-          <i data-lucide="alert-circle" class="w-4 h-4 text-rose-400"></i>
-          Principais Problemas Identificados
-        </h3>
-        <div id="dashTopFaults" class="space-y-2"></div>
-      </div>
-
-      <!-- Principais Locais Afetados -->
-      <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
-        <h3 class="text-xs font-bold uppercase text-slate-300 tracking-wider flex items-center gap-1.5">
-          <i data-lucide="map-pin" class="w-4 h-4 text-[#FF4F00]"></i>
-          Locais com Mais Ocorrências
-        </h3>
-        <div id="dashTopLocations" class="space-y-2"></div>
-      </div>
-
-      <!-- Ativos Mais Afetados -->
-      <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
-        <h3 class="text-xs font-bold uppercase text-slate-300 tracking-wider flex items-center gap-1.5">
-          <i data-lucide="monitor" class="w-4 h-4 text-purple-400"></i>
-          Ativos com Mais Ocorrências
-        </h3>
-        <div id="dashTopAssets" class="space-y-2"></div>
       </div>
 
     </section>
