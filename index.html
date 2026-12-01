@@ -342,19 +342,16 @@
       </form>
     </section>
 
-    <!-- MÓDULO 2: PAINEL DO TÉCNICO -->
+    <!-- MÓDULO 2: HISTÓRICO / FILA TÉCNICA -->
     <section id="moduleTech" class="space-y-5 hidden">
       
-      <!-- Role Switcher Badge -->
-      <div class="flex items-center justify-between bg-[#282e38] p-3 rounded-2xl border border-[#353d49]">
-        <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-medium">Modo de Acesso:</span>
-          <span id="roleDisplayBadge" class="text-xs px-2.5 py-1 rounded-full font-bold bg-[#FF4F00]/20 text-[#FF4F00] border border-[#FF4F00]/30">
-            Técnico / Operação
-          </span>
-        </div>
-        <button onclick="requestNotificationPermission()" title="Ativar Notificações" class="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1">
-          <i data-lucide="bell" class="w-3.5 h-3.5"></i> Notificações
+      <!-- User Scope Selector (MINHAS x TODAS) -->
+      <div class="bg-[#282e38] p-1.5 rounded-2xl border border-[#353d49] grid grid-cols-2 gap-1.5 shadow-sm">
+        <button onclick="setViewScope('MINHAS')" id="scopeMinhasBtn" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-[#FF4F00] text-white shadow-md">
+          <i data-lucide="user" class="w-4 h-4"></i> Minhas Ocorrências
+        </button>
+        <button onclick="setViewScope('TODAS')" id="scopeTodasBtn" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200">
+          <i data-lucide="globe" class="w-4 h-4"></i> Fila Geral (Técnicos)
         </button>
       </div>
 
@@ -420,10 +417,10 @@
     </button>
     <button onclick="switchTab('tech')" id="navTechBtn" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-all">
       <div class="relative">
-        <i data-lucide="wrench" class="w-6 h-6"></i>
+        <i data-lucide="history" class="w-6 h-6"></i>
         <span id="openBadgeCount" class="absolute -top-1 -right-2 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full hidden">0</span>
       </div>
-      <span class="text-[11px]">Fila Técnica</span>
+      <span class="text-[11px]">Histórico / Fila</span>
     </button>
   </nav>
 
@@ -580,6 +577,7 @@
     let selectedAsset = "";
     let selectedFault = "";
     let activeFilterStatus = "TODOS";
+    let activeViewScope = "MINHAS"; // DEFAULT: 'MINHAS' OCORRÊNCIAS DO USUÁRIO LOGADO
     let activeChatTicketId = null;
 
     let occurrences = [];
@@ -611,6 +609,21 @@
         navigator.serviceWorker.register('sw.js').catch(err => console.log('SW error:', err));
       }
     });
+
+    function setViewScope(scope) {
+      activeViewScope = scope;
+      const minhasBtn = document.getElementById("scopeMinhasBtn");
+      const todasBtn = document.getElementById("scopeTodasBtn");
+
+      if (scope === "MINHAS") {
+        minhasBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-[#FF4F00] text-white shadow-md";
+        todasBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200";
+      } else {
+        todasBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-[#FF4F00] text-white shadow-md";
+        minhasBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200";
+      }
+      renderOccurrences();
+    }
 
     // INTEGRAÇÃO COM GOOGLE CHAT WEBHOOK
     async function sendGoogleChatNotification(occ, type = "NOVA_OCORRENCIA") {
@@ -1029,7 +1042,7 @@
       occurrences.unshift(newOccurrence);
       saveLocalOccurrences(true);
 
-      showToast(`Ocorrência ${newId} enviada ao Google Chat com sucesso!`, "success");
+      showToast(`Ocorrência ${newId} enviada com sucesso!`, "success");
 
       clearPhoto();
       document.getElementById("observations").value = "";
@@ -1040,7 +1053,7 @@
       switchTab('tech');
     }
 
-    // MÓDULO TÉCNICO & FILA
+    // MÓDULO HISTÓRICO & FILA TÉCNICA
     function setFilterStatus(status) {
       activeFilterStatus = status;
       document.querySelectorAll(".filter-tab-btn").forEach(btn => {
@@ -1056,8 +1069,15 @@
     function renderOccurrences() {
       const container = document.getElementById("techQueueContainer");
       const searchQuery = document.getElementById("techSearchInput")?.value.toLowerCase() || "";
+      const myEmail = currentUser ? currentUser.email : "";
 
-      let filtered = occurrences.filter(occ => {
+      // FILTRAGEM POR ESCOPO: 'MINHAS' (DO USUÁRIO LOGADO) OU 'TODAS' (FILA GERAL TÉCNICA)
+      let scopeOccurrences = occurrences;
+      if (activeViewScope === "MINHAS") {
+        scopeOccurrences = occurrences.filter(occ => occ.usuario && occ.usuario.includes(myEmail));
+      }
+
+      let filtered = scopeOccurrences.filter(occ => {
         const matchesStatus = activeFilterStatus === "TODOS" || occ.status.toLowerCase() === activeFilterStatus.toLowerCase();
         const matchesSearch = !searchQuery || 
           occ.id.toLowerCase().includes(searchQuery) ||
@@ -1067,18 +1087,27 @@
         return matchesStatus && matchesSearch;
       });
 
-      document.getElementById("statOpen").innerText = occurrences.filter(o => o.status === "Aberto").length;
-      document.getElementById("statInProg").innerText = occurrences.filter(o => o.status === "Em Atendimento").length;
-      document.getElementById("statResolved").innerText = occurrences.filter(o => o.status === "Resolvido").length;
+      document.getElementById("statOpen").innerText = scopeOccurrences.filter(o => o.status === "Aberto").length;
+      document.getElementById("statInProg").innerText = scopeOccurrences.filter(o => o.status === "Em Atendimento").length;
+      document.getElementById("statResolved").innerText = scopeOccurrences.filter(o => o.status === "Resolvido").length;
 
       if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="bg-[#282e38] border border-[#353d49] rounded-2xl p-8 text-center space-y-2">
-            <i data-lucide="check-circle" class="w-10 h-10 text-slate-600 mx-auto"></i>
-            <p class="text-sm font-semibold text-slate-300">Nenhuma ocorrência registrada ainda.</p>
-            <p class="text-xs text-slate-500">Submeta uma nova ocorrência na aba "Reportar".</p>
-          </div>
-        `;
+        if (activeViewScope === "MINHAS") {
+          container.innerHTML = `
+            <div class="bg-[#282e38] border border-[#353d49] rounded-2xl p-8 text-center space-y-2">
+              <i data-lucide="user-x" class="w-10 h-10 text-slate-600 mx-auto"></i>
+              <p class="text-sm font-semibold text-slate-300">Você ainda não submeteu nenhuma ocorrência.</p>
+              <p class="text-xs text-slate-500">Submeta um chamado na aba "Reportar" e ele aparecerá no seu histórico.</p>
+            </div>
+          `;
+        } else {
+          container.innerHTML = `
+            <div class="bg-[#282e38] border border-[#353d49] rounded-2xl p-8 text-center space-y-2">
+              <i data-lucide="check-circle" class="w-10 h-10 text-slate-600 mx-auto"></i>
+              <p class="text-sm font-semibold text-slate-300">Nenhuma ocorrência encontrada na fila geral.</p>
+            </div>
+          `;
+        }
         lucide.createIcons();
         return;
       }
@@ -1098,8 +1127,7 @@
         const distKm = calculateDistance(currentGeo.lat, currentGeo.lng, occ.latitude, occ.longitude);
         const msgCount = occ.mensagens ? occ.mensagens.length : 0;
 
-        const userEmail = currentUser ? currentUser.email : "";
-        const isAssignedTech = occ.tecnicoResponsavel && occ.tecnicoResponsavel.includes(userEmail);
+        const isAssignedTech = occ.tecnicoResponsavel && occ.tecnicoResponsavel.includes(myEmail);
 
         return `
           <div class="bg-[#282e38] border border-[#353d49] rounded-2xl p-4 space-y-3.5 shadow-md hover:border-slate-600 transition-all">
