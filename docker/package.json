@@ -1,0 +1,14 @@
+{
+  "name": "eletro-ocorrencias-backend",
+  "version": "1.0.0",
+  "description": "Backend API REST em Node.js com SQLite/PostgreSQL para o Sistema de Ocorrências Eletromidia",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "better-sqlite3": "^9.6.0"
+  }
+}
