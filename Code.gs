@@ -1,6 +1,7 @@
 /**
  * Backend Google Apps Script para Gestão de Ocorrências Eletromidia
- * Integração: Google Sheets, Google Drive, e Google Chat Cards V2
+ * Arquitetura no estilo Google Forms: Salva a foto no Google Drive, gera a URL própria do arquivo,
+ * registra na planilha Google Sheets e notifica o Google Chat com a imagem inline.
  */
 
 const CONFIG = {
@@ -83,7 +84,7 @@ function doPost(e) {
   }
 }
 
-// SALVA FOTO NO GOOGLE DRIVE E OBTÉM CDN PARA GOOGLE CHAT
+// SALVA A FOTO NO GOOGLE DRIVE (IGUAL GOOGLE FORMS) E OBTÉM AS URLS (VIEW + INLINE)
 function salvarImagemNoDriveECDN(base64Data, prefixo, idOcorrencia) {
   let fileUrl = "";
   let directImgUrl = "";
@@ -93,7 +94,7 @@ function salvarImagemNoDriveECDN(base64Data, prefixo, idOcorrencia) {
     return { fileUrl: base64Data, directImgUrl: base64Data };
   }
 
-  // 1. Salva a foto na pasta 'eletro-ocorrencia' do Google Drive
+  // 1. Salva a foto na pasta 'eletro-ocorrencia' do Google Drive e obtém a URL oficial do arquivo
   try {
     let folder = DriveApp.getFolderById(CONFIG.DRIVE_FOLDER_ID);
     const cleanBase64 = base64Data.includes(",") ? base64Data.split(",")[1] : base64Data;
@@ -101,10 +102,12 @@ function salvarImagemNoDriveECDN(base64Data, prefixo, idOcorrencia) {
     const fileName = `${prefixo}_${idOcorrencia}_${new Date().getTime()}.jpg`;
     const file = folder.createFile(Utilities.newBlob(decoded, "image/jpeg", fileName));
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    
     fileUrl = `https://drive.google.com/file/d/${file.getId()}/view`;
+    directImgUrl = `https://lh3.googleusercontent.com/d/${file.getId()}`;
   } catch(e) {}
 
-  // 2. Faz upload para CDN público (ImgBB) para renderização inline nativa no Google Chat
+  // 2. Faz upload redundante para CDN público (ImgBB) garantindo renderização inline no Google Chat
   try {
     const cleanBase64 = base64Data.includes(",") ? base64Data.split(",")[1] : base64Data;
     const options = {
@@ -233,6 +236,7 @@ function dispararNotificacoes(id, data, photoResult, tipoEvento) {
   const mapsUrl = `https://www.google.com/maps?q=${data.latitude},${data.longitude}`;
   const driveFolderUrl = "https://drive.google.com/drive/folders/1hbhx8Xq_HnZ3CVPf873qR6eqIhN84Ztf";
 
+  const fileUrl = typeof photoResult === "object" ? photoResult.fileUrl : photoResult;
   const directImgUrl = typeof photoResult === "object" ? (photoResult.directImgUrl || photoResult.fileUrl) : photoResult;
 
   if (tipoEvento === "ABERTURA") {
@@ -254,14 +258,17 @@ function dispararNotificacoes(id, data, photoResult, tipoEvento) {
           });
         }
 
-        widgets.push({
-          buttonList: {
-            buttons: [
-              { text: "📍 Abrir no Google Maps", onClick: { openLink: { url: mapsUrl } } },
-              { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } }
-            ]
-          }
-        });
+        const buttons = [
+          { text: "📍 Abrir no Google Maps", onClick: { openLink: { url: mapsUrl } } }
+        ];
+
+        if (fileUrl && fileUrl.startsWith("http")) {
+          buttons.push({ text: "📷 Ver Foto no Google Drive", onClick: { openLink: { url: fileUrl } } });
+        } else {
+          buttons.push({ text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } });
+        }
+
+        widgets.push({ buttonList: { buttons: buttons } });
 
         const gChatPayload = {
           cardsV2: [{
@@ -302,13 +309,14 @@ function dispararNotificacoes(id, data, photoResult, tipoEvento) {
           });
         }
 
-        widgets.push({
-          buttonList: {
-            buttons: [
-              { text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } }
-            ]
-          }
-        });
+        const buttons = [];
+        if (fileUrl && fileUrl.startsWith("http")) {
+          buttons.push({ text: "📷 Ver Foto da Solução no Drive", onClick: { openLink: { url: fileUrl } } });
+        } else {
+          buttons.push({ text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } });
+        }
+
+        widgets.push({ buttonList: { buttons: buttons } });
 
         const gChatResolved = {
           cardsV2: [{
