@@ -184,12 +184,53 @@
       <!-- Form Card -->
       <form id="occurrenceForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
 
+        <!-- ORIGEM DA SOLICITAÇÃO (SELETOR DE MODO) -->
+        <div class="bg-[#282e38] p-3.5 rounded-2xl border border-[#353d49] space-y-2.5 shadow-sm">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center justify-between">
+            <span class="flex items-center gap-1.5"><i data-lucide="layers" class="w-4 h-4 text-[#FF4F00]"></i> Origem do Registro</span>
+            <span id="originModeBadge" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">📍 Observador Local</span>
+          </label>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="setOriginMode('LOCAL')" id="modeLocalBtn"
+              class="border-2 border-[#FF4F00] bg-[#FF4F00]/10 text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all">
+              <i data-lucide="map-pin" class="w-4 h-4 text-[#FF4F00]"></i> Estou no Local
+            </button>
+            <button type="button" onclick="setOriginMode('TERCEIROS')" id="modeTerceirosBtn"
+              class="border border-[#353d49] bg-[#1b2028] text-slate-400 hover:text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all">
+              <i data-lucide="message-square" class="w-4 h-4 text-cyan-400"></i> Relato Terceiros
+            </button>
+          </div>
+        </div>
+
+        <!-- IA PASTE ASSISTANT (EXIBIDO QUANDO 'RELATO TERCEIROS' ESTÁ ATIVO) -->
+        <div id="aiPasteContainer" class="hidden bg-gradient-to-br from-[#282e38] via-[#232933] to-[#282e38] p-4 rounded-2xl border border-cyan-500/40 space-y-3 shadow-lg">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+              Colar Relato / WhatsApp / E-mail
+            </label>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30">IA Parser</span>
+          </div>
+
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Cole a mensagem bruta recebida por WhatsApp, e-mail ou telefone. O assistente IA extrairá o endereço, ativo e tipo de problema automaticamente.
+          </p>
+
+          <textarea id="rawWhatsAppText" rows="3" placeholder="Ex: Bom dia pessoal, recebi um contato do Armando do Condomínio Prime Residencias na Av Miguel Frias de Vasconcelos, 756 informou que as telas dos elevadores estão apagadas a 3 dias..."
+            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 resize-none font-mono"></textarea>
+
+          <button type="button" onclick="parseRawWhatsAppMessage()" class="w-full py-2.5 px-4 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Extrair Dados e Preencher Automático
+          </button>
+        </div>
+
         <!-- 1. Captura/Anexo de MÚLTIPLAS Fotos -->
         <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
           <div class="flex items-center justify-between">
             <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
               <i data-lucide="camera" class="w-4 h-4 text-[#FF4F00]"></i>
-              Fotos do Defeito / Evidências <span class="text-rose-400">*</span>
+              Fotos do Defeito / Evidências
             </label>
             <span id="photoCountBadge" class="text-[10px] px-2 py-0.5 rounded bg-[#FF4F00]/20 text-[#FF4F00] font-bold border border-[#FF4F00]/30">0 Foto(s)</span>
           </div>
@@ -244,26 +285,28 @@
           </div>
         </div>
 
-        <!-- 2. Localização & GPS -->
+        <!-- 2. Localização & Endereço Editável -->
         <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
           <div class="flex items-center justify-between">
             <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
               <i data-lucide="map-pin" class="w-4 h-4 text-[#FF4F00]"></i>
-              Localização GPS
+              Endereço / Localidade da Ocorrência <span class="text-rose-400">*</span>
             </label>
             <button type="button" onclick="fetchGPSLocation()" class="text-xs text-[#FF4F00] hover:underline flex items-center gap-1">
-              <i data-lucide="locate" class="w-3.5 h-3.5"></i> Atualizar
+              <i data-lucide="locate" class="w-3.5 h-3.5"></i> Usar Meu GPS
             </button>
           </div>
 
-          <div class="bg-[#1b2028] p-3 rounded-xl border border-[#353d49] flex items-start gap-3">
-            <div class="p-2 rounded-lg bg-[#FF4F00]/10 text-[#FF4F00] mt-0.5">
-              <i data-lucide="navigation" class="w-4 h-4"></i>
+          <!-- Campo Editável de Endereço -->
+          <div class="space-y-1.5">
+            <div class="relative">
+              <input type="text" id="customAddressInput" onchange="geocodeAddress(this.value)" placeholder="Digite o endereço (Rua, Número, Bairro, Cidade)..."
+                class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl pl-3.5 pr-24 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00]">
+              <button type="button" onclick="geocodeAddress(document.getElementById('customAddressInput').value)" class="absolute right-1 top-1 bg-[#282e38] hover:bg-slate-700 text-cyan-400 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-[#353d49]">
+                🔍 Buscar GPS
+              </button>
             </div>
-            <div class="flex-1 text-xs space-y-1">
-              <p id="gpsAddress" class="text-slate-200 font-medium leading-relaxed">Obtendo coordenadas GPS...</p>
-              <p id="gpsCoords" class="text-slate-400 font-mono text-[11px]">-</p>
-            </div>
+            <p id="gpsCoords" class="text-slate-400 font-mono text-[10px]">Coordenadas: -</p>
           </div>
         </div>
 
@@ -644,6 +687,7 @@
     let currentUser = null;
     let currentGeo = { lat: -23.561414, lng: -46.655881, address: "Av. Paulista, 1000 - Bela Vista, São Paulo - SP" };
     
+    let currentOriginMode = "LOCAL";
     let currentPhotosBase64 = [];
     let resolvePhotoBase64 = "";
     let selectedAsset = "";
@@ -653,6 +697,129 @@
     let activeChatTicketId = null;
 
     let occurrences = [];
+
+    // MODO DE ORIGEM E IA PASTE PARSER (WHATSAPP)
+    function setOriginMode(mode) {
+      currentOriginMode = mode;
+      const localBtn = document.getElementById("modeLocalBtn");
+      const terceirosBtn = document.getElementById("modeTerceirosBtn");
+      const aiContainer = document.getElementById("aiPasteContainer");
+      const badge = document.getElementById("originModeBadge");
+      const photoBadge = document.getElementById("photoCountBadge");
+
+      if (mode === "LOCAL") {
+        localBtn.className = "border-2 border-[#FF4F00] bg-[#FF4F00]/10 text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all";
+        terceirosBtn.className = "border border-[#353d49] bg-[#1b2028] text-slate-400 hover:text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all";
+        aiContainer.classList.add("hidden");
+        badge.innerText = "📍 Observador Local";
+        badge.className = "text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold";
+        photoBadge.innerText = `${currentPhotosBase64.length} Foto(s) (Obrigatório)`;
+        fetchGPSLocation();
+      } else {
+        terceirosBtn.className = "border-2 border-cyan-400 bg-cyan-500/10 text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all";
+        localBtn.className = "border border-[#353d49] bg-[#1b2028] text-slate-400 hover:text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all";
+        aiContainer.classList.remove("hidden");
+        badge.innerText = "📩 Relato de Terceiros";
+        badge.className = "text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold";
+        photoBadge.innerText = `${currentPhotosBase64.length} Foto(s) (Opcional)`;
+      }
+    }
+
+    function parseRawWhatsAppMessage() {
+      const rawText = document.getElementById("rawWhatsAppText").value.trim();
+      if (!rawText) {
+        alert("Por favor, cole a mensagem recebida no campo de texto.");
+        return;
+      }
+
+      showToast("IA analisando texto da mensagem...", "info");
+
+      // 1. Extração Inteligente de Endereço (Buscando Av, Rua, Alameda, Praça, Número, etc.)
+      const addressMatch = rawText.match(/((?:Av|Avenida|Rua|Alameda|Praça|Estrada|Rodovia|Travessa)[A-Za-z0-9\sÁ-ÿ\.,\-\–]+?\d{1,5})/i);
+      if (addressMatch && addressMatch[0]) {
+        const extractedAddr = addressMatch[0].trim();
+        document.getElementById("customAddressInput").value = extractedAddr;
+        geocodeAddress(extractedAddr);
+      }
+
+      // 2. Extração de Ativo por Palavras-Chave
+      const lower = rawText.toLowerCase();
+      if (lower.includes("elevador") || lower.includes("minuto") || lower.includes("tv")) {
+        selectAssetByName("TV Minuto");
+      } else if (lower.includes("metrô") || lower.includes("cptm") || lower.includes("estação")) {
+        selectAssetByName("Painel Metrô/CPTM");
+      } else if (lower.includes("estático") || lower.includes("papel") || lower.includes("lona")) {
+        selectAssetByName("MUB Estático");
+      } else if (lower.includes("totem") || lower.includes("aeroporto") || lower.includes("shopping")) {
+        selectAssetByName("Totem Aeroporto/Shopping");
+      } else if (lower.includes("desligamento") || lower.includes("g&g")) {
+        selectAssetByName("Solicitação de Desligamento / G&G");
+      } else {
+        selectAssetByName("MUB Digital");
+      }
+
+      // 3. Extração de Problema por Palavras-Chave
+      if (lower.includes("apagad") || lower.includes("sem sinal") || lower.includes("sem imagem") || lower.includes("preta")) {
+        selectFaultByName("Tela Apagada/Sem Sinal");
+      } else if (lower.includes("travad") || lower.includes("congelad") || lower.includes("erro") || lower.includes("player")) {
+        selectFaultByName("Player Travado/Erro");
+      } else if (lower.includes("quebrad") || lower.includes("vandalismo") || lower.includes("pichad") || lower.includes("dano")) {
+        selectFaultByName("Vandalismo/Vidro Quebrado");
+      } else if (lower.includes("fio") || lower.includes("fiação") || lower.includes("energia") || lower.includes("elétric") || lower.includes("disjuntor")) {
+        selectFaultByName("Falha Elétrica/Fiação");
+      } else if (lower.includes("deslig")) {
+        selectFaultByName("Desligamento Voluntário");
+      } else {
+        selectFaultByName("Tela Apagada/Sem Sinal");
+      }
+
+      // 4. Preenche a área de observações com o relato original
+      document.getElementById("observations").value = `[RELATO DE TERCEIROS / WHATSAPP]\n${rawText}`;
+      showToast("Dados extraídos com sucesso pela IA!", "success");
+    }
+
+    function selectAssetByName(name) {
+      const btns = document.querySelectorAll(".asset-chip");
+      btns.forEach(b => {
+        if (b.innerText.toLowerCase().includes(name.toLowerCase())) {
+          selectAsset(name, b);
+        }
+      });
+    }
+
+    function selectFaultByName(name) {
+      const btns = document.querySelectorAll(".fault-chip");
+      btns.forEach(b => {
+        if (b.innerText.toLowerCase().includes(name.toLowerCase())) {
+          selectFault(name, b);
+        }
+      });
+    }
+
+    async function geocodeAddress(addressText) {
+      if (!addressText || addressText.length < 5) return;
+      const coordsElem = document.getElementById("gpsCoords");
+      coordsElem.innerText = "Buscando coordenadas GPS...";
+
+      try {
+        const query = encodeURIComponent(addressText.toLowerCase().includes("são paulo") ? addressText : `${addressText}, São Paulo, Brasil`);
+        const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${query}`);
+        const data = await resp.json();
+
+        if (data && data.length > 0) {
+          currentGeo.lat = parseFloat(data[0].lat);
+          currentGeo.lng = parseFloat(data[0].lon);
+          currentGeo.address = addressText;
+          coordsElem.innerText = `GPS Encontrado: Lat: ${currentGeo.lat.toFixed(6)}, Lng: ${currentGeo.lng.toFixed(6)}`;
+          showToast("Coordenadas GPS encontradas para o endereço informado!", "success");
+        } else {
+          currentGeo.address = addressText;
+          coordsElem.innerText = `GPS Aproximado: Lat: ${currentGeo.lat.toFixed(6)}, Lng: ${currentGeo.lng.toFixed(6)}`;
+        }
+      } catch (e) {
+        currentGeo.address = addressText;
+      }
+    }
 
     // BROADCAST CHANNEL PARA SINCRONIZAÇÃO LOCAL
     const syncChannel = new BroadcastChannel("eletro_occurrences_channel");
