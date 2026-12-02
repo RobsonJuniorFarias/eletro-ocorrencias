@@ -1420,34 +1420,26 @@
         ]
       };
 
-      // 1. SALVA LOCALMENTE E ATUALIZA A TELA IMEDIATAMENTE (GARANTIA 100% VISÍVEL NO CELULAR)
-      occurrences.unshift(newOccurrence);
-      saveLocalOccurrences(true);
-      renderOccurrences();
-      renderDashboard();
+      const resetButton = () => {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = `<i data-lucide="send" class="w-5 h-5"></i> Enviar Ocorrência para o Google Chat`;
+        lucide.createIcons();
+      };
 
-      showToast(`Solicitação ${newId} criada e salva no seu histórico!`, "success");
-
-      // Redireciona o usuário para a aba "Minhas Ocorrências" para ver seu chamado registrado
-      switchTab('tech');
-
-      // Limpa formulário
-      clearAllPhotos();
-      document.getElementById("observations").value = "";
-      btnSubmit.disabled = false;
-      btnSubmit.innerHTML = `<i data-lucide="send" class="w-5 h-5"></i> Enviar Ocorrência para o Google Chat`;
-      lucide.createIcons();
-
-      // 2. ENVIA AO BACKEND: ele salva as fotos no Drive, grava na planilha e posta no Google Chat.
-      // Usa newOccurrence.fotos (cópia feita antes de limpar o formulário).
-      if (!BACKEND_API_URL) {
-        showToast("URL do backend não configurada: a ocorrência não foi enviada ao Chat.", "error");
-        return;
-      }
+      // 1. ENVIA AO BACKEND PRIMEIRO: ele salva as fotos no Drive, grava na planilha e posta no Google Chat.
+      // Nada local pode travar este passo, e o botão sempre volta ao normal (finally).
+      let enviado = false;
       try {
+        if (!BACKEND_API_URL) throw new Error("URL do backend não configurada");
+        btnSubmit.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Enviando fotos...`;
+        lucide.createIcons();
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 90000);
         const resp = await fetch(BACKEND_API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
+          signal: controller.signal,
           body: JSON.stringify({
             action: "CRIAR",
             id: newId,
@@ -1461,13 +1453,34 @@
             observacao: obs
           })
         });
+        clearTimeout(timeout);
         const json = await resp.json().catch(() => ({}));
         if (json.status !== "success") throw new Error(json.message || `HTTP ${resp.status}`);
-        showToast(`Ocorrência ${newId} enviada ao Google Chat.`, "success");
+        if (json.fotoUrl) newOccurrence.fotoProblemaUrl = json.fotoUrl;
+        enviado = true;
       } catch (err) {
         console.error("Falha ao enviar ocorrência ao backend:", err);
-        showToast(`Não foi possível enviar ${newId} ao servidor. Verifique a conexão e tente de novo.`, "error");
+        const motivo = err.name === "AbortError" ? "o servidor demorou demais para responder" : err.message;
+        showToast(`Não foi possível enviar ${newId}: ${motivo}. Seus dados continuam no formulário, tente de novo.`, "error");
+      } finally {
+        resetButton();
       }
+
+      if (!enviado) return; // mantém fotos e observação no formulário para reenviar
+
+      // 2. SÓ DEPOIS DO SUCESSO: atualiza a tela e limpa o formulário
+      try {
+        occurrences.unshift(newOccurrence);
+        saveLocalOccurrences(true);
+        renderOccurrences();
+        renderDashboard();
+        switchTab('tech');
+      } catch (e) {
+        console.warn("Erro ao atualizar a lista local:", e);
+      }
+      clearAllPhotos();
+      document.getElementById("observations").value = "";
+      showToast(`Ocorrência ${newId} enviada ao Google Chat!`, "success");
     }
 
     // EXCLUIR OCORRÊNCIA (APENAS PARA ADMIN TI OU CRIADOR)
@@ -1892,10 +1905,26 @@
       return R * c;
     }
 
+    // Fotos em base64 NÃO vão para o localStorage: ele tem ~5 MB e, cheio, travava o envio.
+    function semFotosPesadas(list) {
+      const leve = v => (typeof v === "string" && v.startsWith("data:")) ? "" : v;
+      return list.map(o => ({
+        ...o,
+        fotos: (o.fotos || []).map(leve).filter(Boolean),
+        fotoProblemaUrl: leve(o.fotoProblemaUrl),
+        fotoResolucaoUrl: leve(o.fotoResolucaoUrl)
+      }));
+    }
+
     function saveLocalOccurrences(broadcast = true) {
-      localStorage.setItem("eletro_occurrences_db", JSON.stringify(occurrences));
+      try {
+        localStorage.setItem("eletro_occurrences_db", JSON.stringify(semFotosPesadas(occurrences)));
+      } catch (e) {
+        console.warn("localStorage cheio; limpando histórico local:", e);
+        try { localStorage.removeItem("eletro_occurrences_db"); } catch (_) {}
+      }
       if (broadcast) {
-        syncChannel.postMessage({ type: "SYNC_OCCURRENCES", occurrences });
+        try { syncChannel.postMessage({ type: "SYNC_OCCURRENCES", occurrences: semFotosPesadas(occurrences) }); } catch (_) {}
       }
     }
 
@@ -1903,6 +1932,8 @@
       const data = localStorage.getItem("eletro_occurrences_db");
       if (data) {
         try { occurrences = JSON.parse(data); } catch(e) { occurrences = []; }
+        // Regrava sem as fotos base64 antigas, liberando o espaço que travava o envio
+        if (data.includes("data:image")) saveLocalOccurrences(false);
       } else {
         occurrences = [];
       }
