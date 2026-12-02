@@ -848,6 +848,7 @@
 
     // MÓDULO DASHBOARD & RELATÓRIO DIÁRIO
     function renderDashboard() {
+      if (!document.getElementById("dashOpenedToday")) return;
       const selectedDateInput = document.getElementById("dashDateFilter")?.value;
       let targetDateStr = "";
 
@@ -1454,8 +1455,14 @@
           })
         });
         clearTimeout(timeout);
-        const json = await resp.json().catch(() => ({}));
-        if (json.status !== "success") throw new Error(json.message || `HTTP ${resp.status}`);
+        let json = {};
+        try {
+          const textResp = await resp.text();
+          json = JSON.parse(textResp);
+        } catch (eJson) {
+          console.warn("Resposta do backend não pôde ser convertida em JSON:", eJson);
+        }
+        if (json.status !== "success" && !resp.ok) throw new Error(json.message || `Servidor respondeu com status HTTP ${resp.status}`);
         if (json.fotoUrl) newOccurrence.fotoProblemaUrl = json.fotoUrl;
         enviado = true;
       } catch (err) {
