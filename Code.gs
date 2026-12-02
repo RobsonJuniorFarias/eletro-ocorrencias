@@ -1,23 +1,37 @@
 /**
  * Backend Google Apps Script para Gestão de Ocorrências Eletromidia
- * Arquitetura Google Forms + Google Chat: Salva a foto no Google Drive com URL própria,
- * registra na planilha Google Sheets e notifica o Google Chat com a imagem inline.
+ *
+ * Fluxo (estilo Google Forms):
+ *   1. O site envia a ocorrência com as fotos em base64.
+ *   2. Cada foto é salva na pasta do Drive e compartilhada como "qualquer pessoa com o link pode ver".
+ *   3. A linha é gravada na planilha com o link da foto.
+ *   4. O PRÓPRIO BACKEND envia o card ao Google Chat, com a foto em pré-visualização
+ *      e um botão que abre a foto direto no Drive.
+ *
+ * O webhook do Google Chat NÃO fica mais no código nem no site.
+ * Configure em: Apps Script > Configurações do projeto > Propriedades do script
+ *   GOOGLE_CHAT_WEBHOOK_URL = https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...
  */
 
 const CONFIG = {
   SHEET_NAME: "Ocorrencias",
-  DRIVE_FOLDER_ID: "1hbhx8Xq_HnZ3CVPf873qR6eqIhN84Ztf", // Pasta 'eletro-ocorrencia'
-  GOOGLE_CHAT_WEBHOOK_URL: "https://chat.googleapis.com/v1/spaces/AAQApitvSo8/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=f6oEJBvsl2kUcFiBMIFOeF9JGuRDMFv4z1dBxTRFMbw"
+  DRIVE_FOLDER_ID: "1hbhx8Xq_HnZ3CVPf873qR6eqIhN84Ztf" // Pasta 'eletro-ocorrencia'
 };
+
+function getChatWebhookUrl() {
+  return PropertiesService.getScriptProperties().getProperty("GOOGLE_CHAT_WEBHOOK_URL") || "";
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
 
 // Obtém a aba da planilha de forma segura sem crash
 function getTargetSheet() {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     if (ss) return ss.getSheetByName(CONFIG.SHEET_NAME) || ss.getSheets()[0];
-  } catch(e) {
-    Logger.log("Erro ao obter planilha: " + e);
-  }
+  } catch (e) {}
   return null;
 }
 
@@ -25,14 +39,9 @@ function getTargetSheet() {
 function doGet(e) {
   try {
     const sheet = getTargetSheet();
-    if (!sheet) {
-      return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Planilha não encontrada" }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
+    if (!sheet) return jsonOut({ status: "error", message: "Planilha não encontrada" });
 
-    const data = sheet.getDataRange().getValues();
-    const rows = data.slice(1);
-
+    const rows = sheet.getDataRange().getValues().slice(1);
     const ocorrencias = rows.map(r => ({
       id: r[0],
       dataCriacao: r[1],
@@ -50,11 +59,9 @@ function doGet(e) {
       observacoesTecnicas: r[13]
     }));
 
-    return ContentService.createTextOutput(JSON.stringify({ status: "success", data: ocorrencias }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return jsonOut({ status: "success", data: ocorrencias });
   } catch (error) {
-    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: error.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return jsonOut({ status: "error", message: error.toString() });
   }
 }
 
@@ -65,7 +72,7 @@ function doPost(e) {
     if (e && e.postData && e.postData.contents) {
       try {
         payload = JSON.parse(e.postData.contents);
-      } catch(err) {
+      } catch (err) {
         payload = e.parameter || {};
       }
     } else if (e && e.parameter) {
@@ -73,319 +80,260 @@ function doPost(e) {
     }
 
     const acao = payload.action || "CRIAR";
+    if (acao === "CRIAR") return criarNovaOcorrencia(payload);
+    if (acao === "ATUALIZAR_STATUS") return atualizarOcorrencia(payload);
+    if (acao === "EXCLUIR") return excluirOcorrencia(payload);
 
-    if (acao === "CRIAR") {
-      return criarNovaOcorrencia(payload);
-    } else if (acao === "ATUALIZAR_STATUS") {
-      return atualizarOcorrencia(payload);
-    } else if (acao === "EXCLUIR") {
-      return excluirOcorrencia(payload);
-    }
-
-    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Ação desconhecida" }))
-      .setMimeType(ContentService.MimeType.JSON);
-
+    return jsonOut({ status: "error", message: "Ação desconhecida" });
   } catch (error) {
-    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: error.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return jsonOut({ status: "error", message: error.toString() });
   }
 }
 
-// SALVA A FOTO NO GOOGLE DRIVE (IGUAL GOOGLE FORMS) E OBTÉM AS URLS (VIEW + INLINE)
-function salvarImagemNoDriveECDN(base64Data, prefixo, idOcorrencia) {
-  let fileUrl = "";
-  let directImgUrl = "";
+/* =========================================================================
+ * FOTOS NO DRIVE
+ * ========================================================================= */
 
-  if (!base64Data) return { fileUrl: "", directImgUrl: "" };
-  if (base64Data.startsWith("http://") || base64Data.startsWith("https://")) {
-    return { fileUrl: base64Data, directImgUrl: base64Data };
-  }
+/**
+ * Salva uma foto base64 no Drive e devolve:
+ *   viewUrl    -> abre a foto no Drive (link do botão)
+ *   previewUrl -> imagem direta, usada na pré-visualização do card do Chat
+ */
+function salvarFotoNoDrive(base64Data, prefixo, idOcorrencia, indice) {
+  if (!base64Data) return null;
+  if (/^https?:\/\//.test(base64Data)) return { fileId: "", viewUrl: base64Data, previewUrl: base64Data };
 
-  // 1. Salva a foto na pasta do Google Drive
+  const match = base64Data.match(/^data:(image\/[\w.+-]+);base64,/);
+  const mimeType = match ? match[1] : "image/jpeg";
+  const ext = mimeType.split("/")[1].replace("jpeg", "jpg");
+  const cleanBase64 = base64Data.includes(",") ? base64Data.split(",")[1] : base64Data;
+
+  const folder = DriveApp.getFolderById(CONFIG.DRIVE_FOLDER_ID);
+  const fileName = `${prefixo}_${idOcorrencia}_${indice + 1}_${new Date().getTime()}.${ext}`;
+  const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(cleanBase64), mimeType, fileName));
+
+  // Link público: necessário para o Chat baixar a imagem e mostrar a pré-visualização no card.
+  // Se o Workspace bloquear, cai para "qualquer pessoa da organização com o link".
+  let publico = false;
   try {
-    let folder;
-    try {
-      folder = DriveApp.getFolderById(CONFIG.DRIVE_FOLDER_ID);
-    } catch(errDrive) {
-      folder = DriveApp.getRootFolder();
-    }
-
-    const cleanBase64 = base64Data.includes(",") ? base64Data.split(",")[1] : base64Data;
-    const decoded = Utilities.base64Decode(cleanBase64);
-    const fileName = `${prefixo}_${idOcorrencia}_${new Date().getTime()}.jpg`;
-    const file = folder.createFile(Utilities.newBlob(decoded, "image/jpeg", fileName));
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    
-    fileUrl = `https://drive.google.com/file/d/${file.getId()}/view`;
-    directImgUrl = `https://drive.google.com/thumbnail?sz=w1000&id=${file.getId()}`;
-  } catch(e) {
-    Logger.log("Erro ao salvar foto no Google Drive: " + e);
-  }
-
-  // 2. Tenta upload para ImgBB para URL direta de imagem (i.ibb.co)
-  try {
-    const cleanBase64 = base64Data.includes(",") ? base64Data.split(",")[1] : base64Data;
-    const options = {
-      method: "post",
-      payload: {
-        key: "d3248ff2f7166dd6622839b83b38c227",
-        image: cleanBase64
-      },
-      muteHttpExceptions: true
-    };
-    const resp = UrlFetchApp.fetch("https://api.imgbb.com/1/upload", options);
-    if (resp.getResponseCode() === 200) {
-      const json = JSON.parse(resp.getContentText());
-      if (json && json.data && json.data.url) {
-        directImgUrl = json.data.url;
-      }
+    publico = true;
+  } catch (e) {
+    try {
+      file.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (e2) {
+      console.warn("Não foi possível compartilhar a foto (vale o compartilhamento da pasta): " + e2);
     }
-  } catch(e) {
-    Logger.log("ImgBB fallback ignorado: " + e);
   }
 
-  // Garantir que nunca retorne base64 bruto
-  if (fileUrl.startsWith("data:")) fileUrl = "";
-  if (directImgUrl.startsWith("data:")) directImgUrl = "";
-
-  if (!directImgUrl) directImgUrl = fileUrl;
-
-  return { fileUrl: fileUrl, directImgUrl: directImgUrl };
+  const id = file.getId();
+  return {
+    fileId: id,
+    publico: publico,
+    viewUrl: `https://drive.google.com/file/d/${id}/view`,
+    previewUrl: `https://lh3.googleusercontent.com/d/${id}=w1000`
+  };
 }
+
+function salvarFotosNoDrive(lista, prefixo, idOcorrencia) {
+  const resultado = [];
+  (lista || []).forEach((foto, i) => {
+    try {
+      const r = salvarFotoNoDrive(foto, prefixo, idOcorrencia, i);
+      if (r) resultado.push(r);
+    } catch (e) {
+      console.error(`Erro ao salvar foto ${i + 1} da ${idOcorrencia}: ${e}`);
+    }
+  });
+  return resultado;
+}
+
+/* =========================================================================
+ * GOOGLE CHAT
+ * ========================================================================= */
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function enviarCardChat(tipo, oc, fotos) {
+  const webhook = getChatWebhookUrl();
+  if (!webhook) {
+    console.warn("GOOGLE_CHAT_WEBHOOK_URL não configurado nas Propriedades do script.");
+    return;
+  }
+
+  const mapsUrl = (oc.latitude && oc.longitude) ? `https://www.google.com/maps?q=${oc.latitude},${oc.longitude}` : "";
+
+  let titulo, widgets;
+
+  if (tipo === "NOVA") {
+    titulo = `🚨 Ocorrência Registrada [${oc.id}]`;
+    widgets = [
+      { decoratedText: { topLabel: "Ativo", text: `<b>${escapeHtml(oc.tipoAtivo)}</b>` } },
+      { decoratedText: { topLabel: "Problema", text: escapeHtml(oc.problema), wrapText: true } },
+      { decoratedText: { topLabel: "Solicitante", text: escapeHtml(oc.usuario), wrapText: true } },
+      { decoratedText: { topLabel: "Local", text: escapeHtml(oc.endereco), wrapText: true } }
+    ];
+    if (oc.observacao) {
+      widgets.push({ decoratedText: { topLabel: "Observação", text: escapeHtml(oc.observacao), wrapText: true } });
+    }
+  } else if (tipo === "ASSUMIDA") {
+    titulo = `⚡ Ocorrência Assumida [${oc.id}]`;
+    widgets = [
+      { decoratedText: { topLabel: "Técnico", text: `<b>${escapeHtml(oc.tecnico)}</b>`, wrapText: true } }
+    ];
+  } else {
+    titulo = `✅ Ocorrência Resolvida [${oc.id}]`;
+    widgets = [
+      { decoratedText: { topLabel: "Técnico", text: `<b>${escapeHtml(oc.tecnico)}</b>`, wrapText: true } },
+      { decoratedText: { topLabel: "Observação técnica", text: escapeHtml(oc.observacoesTecnicas || "Atendimento finalizado"), wrapText: true } }
+    ];
+  }
+
+  // Pré-visualização das fotos: clicar na imagem abre a foto no Drive
+  const botoes = [];
+  (fotos || []).forEach((f, i) => {
+    botoes.push({ text: fotos.length > 1 ? `🖼️ Foto ${i + 1}` : "🖼️ Abrir foto", onClick: { openLink: { url: f.viewUrl } } });
+  });
+  if (mapsUrl) botoes.push({ text: "📍 Google Maps", onClick: { openLink: { url: mapsUrl } } });
+  widgets.push({ buttonList: { buttons: botoes } });
+
+  const payload = {
+    // O link de cada foto no texto faz o Chat gerar a pré-visualização do arquivo do Drive
+    // (respeita o compartilhamento do Drive: só aparece para quem tem acesso à foto).
+    text: `*${titulo}*` + (fotos || []).map((f, i) => `\n🖼️ Foto${fotos.length > 1 ? " " + (i + 1) : ""}: ${f.viewUrl}`).join(""),
+    cardsV2: [{
+      cardId: `${oc.id}_${tipo}`,
+      card: {
+        // Sem cabeçalho: o título já vai no texto da mensagem, logo acima da foto.
+        sections: [{ widgets: widgets }]
+      }
+    }]
+  };
+
+  const resp = UrlFetchApp.fetch(webhook, {
+    method: "post",
+    contentType: "application/json; charset=UTF-8",
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  });
+
+  if (resp.getResponseCode() >= 300) {
+    console.error(`Google Chat respondeu ${resp.getResponseCode()}: ${resp.getContentText()}`);
+    // Se o card com imagem for rejeitado, manda pelo menos o texto com o link da foto.
+    UrlFetchApp.fetch(webhook, {
+      method: "post",
+      contentType: "application/json; charset=UTF-8",
+      payload: JSON.stringify({ text: payload.text }),
+      muteHttpExceptions: true
+    });
+  }
+}
+
+/* =========================================================================
+ * AÇÕES
+ * ========================================================================= */
 
 function criarNovaOcorrencia(data) {
   const sheet = getTargetSheet();
-  const idOcorrencia = data.id || ("OC-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000));
+  const idOcorrencia = data.id || ("OC-" + new Date().getFullYear() + "-" + Utilities.getUuid().slice(0, 8).toUpperCase());
   const dataCriacao = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
-  const rawPhoto = (data.fotos && data.fotos.length > 0) ? data.fotos[0] : (data.fotoBase64 || "");
-  const photoResult = salvarImagemNoDriveECDN(rawPhoto, "PROBLEMA", idOcorrencia);
-  const fotoUrl = photoResult.fileUrl || "";
+  const listaFotos = (data.fotos && data.fotos.length) ? data.fotos : (data.fotoBase64 ? [data.fotoBase64] : []);
+  const fotos = salvarFotosNoDrive(listaFotos, "PROBLEMA", idOcorrencia);
+  const fotoUrls = fotos.map(f => f.viewUrl).join("\n");
 
   if (sheet) {
-    try {
-      sheet.appendRow([
-        idOcorrencia,
-        dataCriacao,
-        data.usuario || "",
-        data.tipoAtivo || "",
-        data.problema || "",
-        data.endereco || "Endereço não disponível",
-        data.latitude || 0,
-        data.longitude || 0,
-        fotoUrl,
-        "Aberto",
-        "", // Técnico
-        "", // Foto Resolução
-        "", // Data Conclusao
-        data.observacao || ""
-      ]);
-    } catch(eSheet) {
-      Logger.log("Erro ao inserir linha na planilha: " + eSheet);
-    }
+    sheet.appendRow([
+      idOcorrencia,
+      dataCriacao,
+      data.usuario,
+      data.tipoAtivo,
+      data.problema,
+      data.endereco || "Endereço não disponível",
+      data.latitude,
+      data.longitude,
+      fotoUrls,
+      "Aberto",
+      "", // Técnico
+      "", // Foto Resolução
+      "", // Data Conclusao
+      data.observacao || ""
+    ]);
   }
 
-  // Notificar Google Chat em background sem travar o retorno
   try {
-    dispararNotificacoes(idOcorrencia, data, photoResult, "ABERTURA");
-  } catch(eNotify) {
-    Logger.log("Erro ao disparar notificação Google Chat: " + eNotify);
+    enviarCardChat("NOVA", Object.assign({}, data, { id: idOcorrencia }), fotos);
+  } catch (e) {
+    console.error("Falha ao notificar o Google Chat: " + e);
   }
 
-  return ContentService.createTextOutput(JSON.stringify({
-    status: "success",
-    id: idOcorrencia,
-    fotoUrl: fotoUrl,
-    directImgUrl: photoResult.directImgUrl
-  })).setMimeType(ContentService.MimeType.JSON);
+  return jsonOut({ status: "success", id: idOcorrencia, fotoUrl: fotos.length ? fotos[0].viewUrl : "" });
 }
 
 function atualizarOcorrencia(data) {
   const sheet = getTargetSheet();
-  if (!sheet) {
-    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Planilha não encontrada" }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
+  if (!sheet) return jsonOut({ status: "error", message: "Planilha não encontrada" });
 
   const values = sheet.getDataRange().getValues();
   let rowIndex = -1;
-
   for (let i = 1; i < values.length; i++) {
-    if (values[i][0] === data.id) {
-      rowIndex = i + 1;
-      break;
-    }
+    if (values[i][0] === data.id) { rowIndex = i + 1; break; }
   }
-
-  if (rowIndex === -1) {
-    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "ID não encontrado" }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-
-  let photoResult = { fileUrl: "", directImgUrl: "" };
+  if (rowIndex === -1) return jsonOut({ status: "error", message: "ID não encontrado" });
 
   if (data.status === "Em Atendimento") {
-    sheet.getRange(rowIndex, 10).setValue("Em Atendimento");
-    sheet.getRange(rowIndex, 11).setValue(data.tecnico);
+    sheet.getRange(rowIndex, 10, 1, 2).setValues([["Em Atendimento", data.tecnico]]);
+    try { enviarCardChat("ASSUMIDA", data, []); } catch (e) { console.error(e); }
   } else if (data.status === "Resolvido") {
-    photoResult = salvarImagemNoDriveECDN(data.fotoResolucaoBase64, "RESOLVIDO", data.id);
-    const fotoResUrl = photoResult.fileUrl;
+    const fotos = salvarFotosNoDrive([data.fotoResolucaoBase64], "RESOLVIDO", data.id);
     const dataConclusao = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
-    sheet.getRange(rowIndex, 10).setValue("Resolvido");
-    sheet.getRange(rowIndex, 11).setValue(data.tecnico);
-    sheet.getRange(rowIndex, 12).setValue(fotoResUrl);
-    sheet.getRange(rowIndex, 13).setValue(dataConclusao);
-    sheet.getRange(rowIndex, 14).setValue(data.observacoesTecnicas || "Atendimento finalizado");
-
-    try {
-      dispararNotificacoes(data.id, data, photoResult, "RESOLUCAO");
-    } catch(eNotify) {
-      Logger.log("Erro ao notificar resolução: " + eNotify);
-    }
+    sheet.getRange(rowIndex, 10, 1, 5).setValues([[
+      "Resolvido",
+      data.tecnico,
+      fotos.length ? fotos[0].viewUrl : "",
+      dataConclusao,
+      data.observacoesTecnicas || "Atendimento finalizado"
+    ]]);
+    try { enviarCardChat("RESOLVIDA", data, fotos); } catch (e) { console.error(e); }
   }
 
-  return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
-    .setMimeType(ContentService.MimeType.JSON);
+  return jsonOut({ status: "success" });
 }
 
 function excluirOcorrencia(data) {
   const sheet = getTargetSheet();
-  if (!sheet) {
-    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Planilha não encontrada" }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
+  if (!sheet) return jsonOut({ status: "error", message: "Planilha não encontrada" });
 
   const values = sheet.getDataRange().getValues();
-
   for (let i = 1; i < values.length; i++) {
     if (values[i][0] === data.id) {
       sheet.deleteRow(i + 1);
-      return ContentService.createTextOutput(JSON.stringify({ status: "success", message: "Removido com sucesso" }))
-        .setMimeType(ContentService.MimeType.JSON);
+      return jsonOut({ status: "success", message: "Removido com sucesso" });
     }
   }
-
-  return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "ID não encontrado" }))
-    .setMimeType(ContentService.MimeType.JSON);
+  return jsonOut({ status: "error", message: "ID não encontrado" });
 }
 
-function dispararNotificacoes(id, data, photoResult, tipoEvento) {
-  if (!CONFIG.GOOGLE_CHAT_WEBHOOK_URL || !CONFIG.GOOGLE_CHAT_WEBHOOK_URL.startsWith("http")) return;
-
-  const mapsUrl = `https://www.google.com/maps?q=${data.latitude},${data.longitude}`;
-  const driveFolderUrl = `https://drive.google.com/drive/folders/${CONFIG.DRIVE_FOLDER_ID}`;
-
-  const fileUrl = typeof photoResult === "object" ? photoResult.fileUrl : photoResult;
-  const directImgUrl = typeof photoResult === "object" ? (photoResult.directImgUrl || photoResult.fileUrl) : photoResult;
-
-  if (tipoEvento === "ABERTURA") {
-    try {
-      const widgets = [
-        { decoratedText: { topLabel: "Ativo / Defeito", text: `<b>${data.tipoAtivo || 'N/A'}</b> — ${data.problema || 'N/A'}` } },
-        { decoratedText: { topLabel: "Endereço / Local", text: data.endereco || "Ver localização no mapa" } },
-        { decoratedText: { topLabel: "Solicitante", text: data.usuario || "Colaborador" } }
-      ];
-
-      if (data.observacao) {
-        widgets.push({ decoratedText: { topLabel: "Observações", text: data.observacao } });
-      }
-
-      // RENDERIZA A FOTO DIRETA INLINE DENTRO DO CARD DO GOOGLE CHAT
-      if (directImgUrl && directImgUrl.startsWith("http") && !directImgUrl.startsWith("data:")) {
-        widgets.push({
-          image: {
-            imageUrl: directImgUrl,
-            altText: "Evidência da Ocorrência"
-          }
-        });
-      }
-
-      const buttons = [
-        { text: "📍 Abrir no Google Maps", onClick: { openLink: { url: mapsUrl } } }
-      ];
-
-      if (fileUrl && fileUrl.startsWith("http") && !fileUrl.startsWith("data:")) {
-        buttons.push({ text: "📷 Ver Foto no Drive", onClick: { openLink: { url: fileUrl } } });
-      } else {
-        buttons.push({ text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } });
-      }
-
-      widgets.push({ buttonList: { buttons: buttons } });
-
-      const gChatPayload = {
-        text: `🚨 *Ocorrência Registrada [${id}]*\n🏢 *Ativo:* ${data.tipoAtivo}\n📋 *Problema:* ${data.problema}\n👤 *Solicitante:* ${data.usuario}\n📍 *Local:* ${data.endereco || 'Ver no mapa'}\n📍 *Google Maps:* ${mapsUrl}\n📁 *Pasta Drive:* ${driveFolderUrl}` + (fileUrl ? `\n📷 *Foto:* ${fileUrl}` : ''),
-        cardsV2: [{
-          cardId: id,
-          card: {
-            header: {
-              title: `🚨 ELETROMIDIA OCORRÊNCIAS [${id}]`,
-              subtitle: `${data.tipoAtivo} • ${data.usuario}`,
-              imageUrl: "https://www.eletromidia.com.br/icons/favicon.png",
-              imageType: "CIRCLE"
-            },
-            sections: [{ widgets: widgets }]
-          }
-        }]
-      };
-
-      UrlFetchApp.fetch(CONFIG.GOOGLE_CHAT_WEBHOOK_URL, {
-        method: "post",
-        contentType: "application/json; charset=utf-8",
-        payload: JSON.stringify(gChatPayload),
-        muteHttpExceptions: true
-      });
-    } catch (err) {
-      Logger.log("Erro ao enviar webhook abertura no Google Chat: " + err);
-    }
-  } else if (tipoEvento === "RESOLUCAO") {
-    try {
-      const widgets = [
-        { decoratedText: { topLabel: "Técnico Responsável", text: `<b>${data.tecnico}</b>` } },
-        { decoratedText: { topLabel: "Observações da Manutenção", text: data.observacoesTecnicas || "Atendimento finalizado com sucesso." } }
-      ];
-
-      if (directImgUrl && directImgUrl.startsWith("http") && !directImgUrl.startsWith("data:")) {
-        widgets.push({
-          image: {
-            imageUrl: directImgUrl,
-            altText: "Foto da Solução"
-          }
-        });
-      }
-
-      const buttons = [];
-      if (fileUrl && fileUrl.startsWith("http") && !fileUrl.startsWith("data:")) {
-        buttons.push({ text: "📷 Ver Foto da Solução", onClick: { openLink: { url: fileUrl } } });
-      }
-      buttons.push({ text: "📁 Pasta Google Drive", onClick: { openLink: { url: driveFolderUrl } } });
-
-      widgets.push({ buttonList: { buttons: buttons } });
-
-      const gChatResolved = {
-        text: `✅ *Ocorrência Concluída [${id}]*\n👔 *Técnico:* ${data.tecnico}\n📋 *Notas:* ${data.observacoesTecnicas || "Finalizado"}` + (fileUrl ? `\n📷 *Foto Solução:* ${fileUrl}` : ''),
-        cardsV2: [{
-          cardId: id + "_resolved",
-          card: {
-            header: {
-              title: `✅ OCORRÊNCIA CONCLUÍDA [${id}]`,
-              subtitle: `Resolvido por ${data.tecnico}`,
-              imageUrl: "https://www.eletromidia.com.br/icons/favicon.png",
-              imageType: "CIRCLE"
-            },
-            sections: [{ widgets: widgets }]
-          }
-        }]
-      };
-
-      UrlFetchApp.fetch(CONFIG.GOOGLE_CHAT_WEBHOOK_URL, {
-        method: "post",
-        contentType: "application/json; charset=utf-8",
-        payload: JSON.stringify(gChatResolved),
-        muteHttpExceptions: true
-      });
-    } catch (err) {
-      Logger.log("Erro ao enviar webhook resolução no Google Chat: " + err);
-    }
-  }
+/* =========================================================================
+ * TESTE MANUAL: selecione esta função no editor do Apps Script e clique em "Executar".
+ * Envia uma ocorrência de teste com uma imagem pequena para o Chat.
+ * ========================================================================= */
+function testarEnvioChat() {
+  // PNG 1x1 laranja
+  const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==";
+  const out = criarNovaOcorrencia({
+    id: "OC-TESTE-" + new Date().getTime(),
+    usuario: "Teste Automático",
+    tipoAtivo: "MUB Digital",
+    problema: "Teste de envio de foto",
+    endereco: "Av. Paulista, 1000 - São Paulo",
+    latitude: -23.561414,
+    longitude: -46.655881,
+    fotos: [png],
+    observacao: "Pode apagar esta linha."
+  });
+  console.log(out.getContent());
 }
