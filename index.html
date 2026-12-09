@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="h-full bg-[#1b2028] text-slate-100">
+<html lang="pt-BR" class="h-full bg-[#F9F5F0] text-[#231F1C]">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Eletromidia Ocorrências — App Operacional & Minhas Ocorrências</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#282e38">
+  <meta name="theme-color" content="#E8463A">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="shortcut icon" href="https://www.eletromidia.com.br/icons/favicon.png" type="image/png">
 
   <!-- Google Fonts: Rethink Sans -->
@@ -30,13 +30,13 @@
           },
           colors: {
             brand: {
-              orange: '#FF4F00',
-              orangeHover: '#E64500',
+              orange: '#E8463A',
+              orangeHover: '#D13A2F',
               orangeLight: 'rgba(255, 79, 0, 0.15)',
-              dark: '#282e38',
-              darkBg: '#1b2028',
-              cardBg: '#232933',
-              border: '#353d49'
+              dark: '#FFFFFF',
+              darkBg: '#F9F5F0',
+              cardBg: '#FFFFFF',
+              border: '#EADFD5'
             }
           }
         }
@@ -51,7 +51,7 @@
     body {
       font-family: 'Rethink Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
-      background-color: #1b2028;
+      background-color: #F9F5F0;
     }
     .hide-scrollbar::-webkit-scrollbar {
       display: none;
@@ -65,17 +65,17 @@
     }
   </style>
 </head>
-<body class="h-full flex flex-col antialiased selection:bg-[#FF4F00] selection:text-white pb-36">
+<body class="h-full flex flex-col antialiased selection:bg-[#E8463A] selection:text-white pb-36">
 
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="toastContainer" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 space-y-2 pointer-events-none"></div>
 
   <!-- SSO LOGIN MODAL (GOOGLE IDENTITY GATEKEEPER) -->
-  <div id="ssoLoginModal" class="fixed inset-0 z-50 bg-[#1b2028]/95 backdrop-blur-xl flex items-center justify-center p-4">
-    <div class="bg-[#282e38] border border-[#353d49] rounded-3xl max-w-md w-full p-6 space-y-6 shadow-2xl relative overflow-hidden">
+  <div id="ssoLoginModal" class="fixed inset-0 z-50 bg-[#F9F5F0]/95 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] border border-[#EADFD5] rounded-3xl max-w-md w-full p-6 space-y-6 shadow-xl shadow-[#E8463A]/10 relative overflow-hidden">
       
       <!-- Top Decorative Glow -->
-      <div class="absolute -top-12 -left-12 w-32 h-32 bg-[#FF4F00]/20 rounded-full blur-3xl"></div>
+      <div class="absolute -top-12 -left-12 w-32 h-32 bg-[#E8463A]/20 rounded-full blur-3xl"></div>
       <div class="absolute -top-12 -right-12 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl"></div>
 
       <!-- Header -->
@@ -83,15 +83,15 @@
         <div class="flex items-center justify-center py-2">
           <img src="https://www.eletromidia.com.br/logos/logo-eletromidia.svg" alt="Eletromidia" class="h-9 w-auto logo-orange">
         </div>
-        <p class="text-xs text-slate-300 font-semibold tracking-wide uppercase">Gestão & Ocorrências de Campo</p>
-        <p class="text-xs text-slate-400">Acesso restrito para colaboradores e técnicos autorizados.</p>
+        <p class="text-xs text-slate-600 font-semibold tracking-wide uppercase">Gestão & Ocorrências de Campo</p>
+        <p class="text-xs text-slate-500">Acesso restrito para colaboradores e técnicos autorizados.</p>
       </div>
 
       <!-- Google Sign-In Container -->
       <div class="space-y-4 relative z-10 text-center">
         
-        <div class="p-4 bg-[#1b2028] border border-[#353d49] rounded-2xl space-y-3">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300">Autenticação Corporativa SSO</label>
+        <div class="p-4 bg-[#F9F5F0] border border-[#EADFD5] rounded-2xl space-y-3">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Autenticação Corporativa SSO</label>
           
           <!-- Official Google Button Render Target -->
           <div id="googleBtnWrapper" class="flex justify-center my-2"></div>
@@ -110,18 +110,18 @@
         </div>
 
         <!-- Allowed Domains List -->
-        <div class="text-[11px] text-slate-400 space-y-1.5 text-left">
-          <p class="font-medium text-slate-300">Apenas e-mails dos domínios corporativos:</p>
+        <div class="text-[11px] text-slate-500 space-y-1.5 text-left">
+          <p class="font-medium text-slate-600">Apenas e-mails dos domínios corporativos:</p>
           <div class="flex flex-wrap gap-1">
-            <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@aqui.globo</span>
-            <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@eletromidia.com.br</span>
-            <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@4yousee.com.br</span>
-            <span class="px-2 py-0.5 rounded-md bg-[#1b2028] border border-[#353d49] text-[#FF4F00] font-mono">@redeeletromidia.com.br</span>
+            <span class="px-2 py-0.5 rounded-md bg-[#F9F5F0] border border-[#EADFD5] text-[#D13A2F] font-mono">@aqui.globo</span>
+            <span class="px-2 py-0.5 rounded-md bg-[#F9F5F0] border border-[#EADFD5] text-[#D13A2F] font-mono">@eletromidia.com.br</span>
+            <span class="px-2 py-0.5 rounded-md bg-[#F9F5F0] border border-[#EADFD5] text-[#D13A2F] font-mono">@4yousee.com.br</span>
+            <span class="px-2 py-0.5 rounded-md bg-[#F9F5F0] border border-[#EADFD5] text-[#D13A2F] font-mono">@redeeletromidia.com.br</span>
           </div>
-          <p class="text-[10px] text-amber-400 pt-1">💡 Dica Admin: Use <strong class="underline font-mono">ti@eletromidia.com.br</strong> para gerenciar e apagar chamados.</p>
+          <p class="text-[10px] text-amber-600 pt-1">💡 Dica Admin: Use <strong class="underline font-mono">ti@eletromidia.com.br</strong> para gerenciar e apagar chamados.</p>
         </div>
 
-        <div id="ssoErrorMsg" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 p-3 rounded-xl font-medium flex items-center gap-1.5 text-left">
+        <div id="ssoErrorMsg" class="hidden text-xs text-rose-600 bg-rose-500/10 border border-rose-500/20 p-3 rounded-xl font-medium flex items-center gap-1.5 text-left">
           <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
           <span id="ssoErrorText">E-mail não autorizado.</span>
         </div>
@@ -132,36 +132,37 @@
   </div>
 
   <!-- TOP HEADER -->
-  <header class="sticky top-0 z-30 bg-[#282e38]/95 backdrop-blur-md border-b border-[#353d49] px-4 py-3 flex items-center justify-between shadow-xl">
+  <header class="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#EADFD5] px-4 py-3 flex items-center justify-between shadow-sm relative">
+    <div class="absolute left-0 right-0 bottom-0 h-1 bg-gradient-to-r from-[#E8463A] via-[#EF6131] to-[#F49831]"></div>
     <div class="flex items-center space-x-3">
       <a href="/" class="flex items-center">
         <img src="https://www.eletromidia.com.br/logos/logo-eletromidia.svg" alt="Eletromidia" class="h-6 w-auto logo-orange">
       </a>
-      <div class="h-4 w-[1px] bg-[#353d49]"></div>
+      <div class="h-4 w-[1px] bg-[#EADFD5]"></div>
       <div>
-        <h1 class="text-xs font-black tracking-tight text-white flex items-center gap-1.5 uppercase">
-          OPS <span class="text-[10px] px-1.5 py-0.2 rounded bg-[#FF4F00]/20 text-[#FF4F00] font-bold border border-[#FF4F00]/30">PWA</span>
-          <span id="adminBadge" class="hidden text-[10px] px-2 py-0.2 rounded bg-purple-500/20 text-purple-300 font-bold border border-purple-500/40">ADMIN</span>
+        <h1 class="text-xs font-black tracking-tight text-[#231F1C] flex items-center gap-1.5 uppercase">
+          OPS <span class="text-[10px] px-1.5 py-0.2 rounded bg-[#E8463A]/20 text-[#D13A2F] font-bold border border-[#E8463A]/30">PWA</span>
+          <span id="adminBadge" class="hidden text-[10px] px-2 py-0.2 rounded bg-purple-500/20 text-purple-700 font-bold border border-purple-500/40">ADMIN</span>
         </h1>
-        <p id="headerUserBadge" class="text-[11px] text-slate-400">Ocorrências de Campo</p>
+        <p id="headerUserBadge" class="text-[11px] text-slate-500">Ocorrências de Campo</p>
       </div>
     </div>
 
     <!-- User Profile, Cloud Config & Logout -->
     <div class="flex items-center space-x-2">
       <!-- Cloud Sync Button -->
-      <button onclick="openCloudConfigModal()" title="Configurar Conexão Cloud DB / Docker" class="bg-[#1b2028] hover:bg-slate-800 border border-[#353d49] text-cyan-400 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+      <button onclick="openCloudConfigModal()" title="Configurar Conexão Cloud DB / Docker" class="bg-[#F9F5F0] hover:bg-[#F3ECE5] border border-[#EADFD5] text-cyan-600 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1">
         <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
         <span class="hidden sm:inline">Nuvem DB</span>
       </button>
 
-      <div id="userAvatarWrapper" class="hidden flex items-center gap-2 bg-[#1b2028] border border-[#353d49] px-2 py-1 rounded-xl">
+      <div id="userAvatarWrapper" class="hidden flex items-center gap-2 bg-[#F9F5F0] border border-[#EADFD5] px-2 py-1 rounded-xl">
         <img id="userAvatarImg" src="" class="w-6 h-6 rounded-full object-cover">
-        <span id="userNameHeader" class="text-xs font-semibold text-slate-200 hidden sm:inline"></span>
+        <span id="userNameHeader" class="text-xs font-semibold text-slate-800 hidden sm:inline"></span>
       </div>
       
-      <button onclick="handleLogout()" title="Sair do SSO" class="bg-[#1b2028] hover:bg-slate-800 border border-[#353d49] text-slate-300 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1">
-        <i data-lucide="log-out" class="w-3.5 h-3.5 text-rose-400"></i>
+      <button onclick="handleLogout()" title="Sair do SSO" class="bg-[#F9F5F0] hover:bg-[#F3ECE5] border border-[#EADFD5] text-slate-600 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+        <i data-lucide="log-out" class="w-3.5 h-3.5 text-rose-600"></i>
         <span class="hidden sm:inline">Sair</span>
       </button>
     </div>
@@ -173,52 +174,52 @@
     <!-- MÓDULO 1: REPORTAR PAINEL -->
     <section id="moduleReport" class="space-y-5">
       <!-- Title Header -->
-      <div class="bg-gradient-to-r from-[#282e38] via-[#232933] to-[#282e38] p-4 rounded-2xl border border-[#353d49] shadow-md">
-        <h2 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="alert-triangle" class="w-5 h-5 text-[#FF4F00]"></i>
+      <div class="bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] p-4 rounded-2xl border border-[#EADFD5] shadow-md">
+        <h2 class="text-base font-bold text-[#231F1C] flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-[#D13A2F]"></i>
           Nova Ocorrência / Formulário
         </h2>
-        <p class="text-xs text-slate-400 mt-1">Tire ou anexe <strong>múltiplas fotos</strong> diretamente pelo seu celular.</p>
+        <p class="text-xs text-slate-500 mt-1">Tire ou anexe <strong>múltiplas fotos</strong> diretamente pelo seu celular.</p>
       </div>
 
       <!-- Form Card -->
       <form id="occurrenceForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
 
         <!-- ORIGEM DA SOLICITAÇÃO (SELETOR DE MODO) -->
-        <div class="bg-[#282e38] p-3.5 rounded-2xl border border-[#353d49] space-y-2.5 shadow-sm">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center justify-between">
-            <span class="flex items-center gap-1.5"><i data-lucide="layers" class="w-4 h-4 text-[#FF4F00]"></i> Origem do Registro</span>
-            <span id="originModeBadge" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">📍 Observador Local</span>
+        <div class="bg-[#FFFFFF] p-3.5 rounded-2xl border border-[#EADFD5] space-y-2.5 shadow-sm">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 flex items-center justify-between">
+            <span class="flex items-center gap-1.5"><i data-lucide="layers" class="w-4 h-4 text-[#D13A2F]"></i> Origem do Registro</span>
+            <span id="originModeBadge" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-700 border border-emerald-500/30 font-bold">📍 Observador Local</span>
           </label>
 
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="setOriginMode('LOCAL')" id="modeLocalBtn"
-              class="border-2 border-[#FF4F00] bg-[#FF4F00]/10 text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all">
-              <i data-lucide="map-pin" class="w-4 h-4 text-[#FF4F00]"></i> Estou no Local
+              class="border-2 border-[#E8463A] bg-[#E8463A]/10 text-[#231F1C] font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all">
+              <i data-lucide="map-pin" class="w-4 h-4 text-[#D13A2F]"></i> Estou no Local
             </button>
             <button type="button" onclick="setOriginMode('TERCEIROS')" id="modeTerceirosBtn"
-              class="border border-[#353d49] bg-[#1b2028] text-slate-400 hover:text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all">
-              <i data-lucide="message-square" class="w-4 h-4 text-cyan-400"></i> Relato Terceiros
+              class="border border-[#EADFD5] bg-[#F9F5F0] text-slate-500 hover:text-[#231F1C] font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all">
+              <i data-lucide="message-square" class="w-4 h-4 text-cyan-600"></i> Relato Terceiros
             </button>
           </div>
         </div>
 
         <!-- IA PASTE ASSISTANT (EXIBIDO QUANDO 'RELATO TERCEIROS' ESTÁ ATIVO) -->
-        <div id="aiPasteContainer" class="hidden bg-gradient-to-br from-[#282e38] via-[#232933] to-[#282e38] p-4 rounded-2xl border border-cyan-500/40 space-y-3 shadow-lg">
+        <div id="aiPasteContainer" class="hidden bg-gradient-to-br from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] p-4 rounded-2xl border border-cyan-500/40 space-y-3 shadow-lg">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
-              <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+            <label class="text-xs font-bold uppercase tracking-wider text-cyan-700 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4 text-cyan-600"></i>
               Colar Relato / WhatsApp / E-mail
             </label>
-            <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/30">IA Parser</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-700 font-bold border border-cyan-500/30">IA Parser</span>
           </div>
 
-          <p class="text-[11px] text-slate-400 leading-relaxed">
+          <p class="text-[11px] text-slate-500 leading-relaxed">
             Cole a mensagem bruta recebida por WhatsApp, e-mail ou telefone. O assistente IA extrairá o endereço, ativo e tipo de problema automaticamente.
           </p>
 
           <textarea id="rawWhatsAppText" rows="3" placeholder="Ex: Bom dia pessoal, recebi um contato do Armando do Condomínio Prime Residencias na Av Miguel Frias de Vasconcelos, 756 informou que as telas dos elevadores estão apagadas a 3 dias..."
-            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 resize-none font-mono"></textarea>
+            class="w-full bg-[#F9F5F0] border border-[#EADFD5] rounded-xl p-3 text-xs text-[#231F1C] placeholder-slate-400 focus:outline-none focus:border-cyan-400 resize-none font-mono"></textarea>
 
           <button type="button" onclick="parseRawWhatsAppMessage()" class="w-full py-2.5 px-4 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all">
             <i data-lucide="sparkles" class="w-4 h-4"></i> Extrair Dados e Preencher Automático
@@ -226,13 +227,13 @@
         </div>
 
         <!-- 1. Captura/Anexo de MÚLTIPLAS Fotos -->
-        <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
+        <div class="bg-[#FFFFFF] p-4 rounded-2xl border border-[#EADFD5] space-y-3 shadow-sm">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <i data-lucide="camera" class="w-4 h-4 text-[#FF4F00]"></i>
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <i data-lucide="camera" class="w-4 h-4 text-[#D13A2F]"></i>
               Fotos do Defeito / Evidências
             </label>
-            <span id="photoCountBadge" class="text-[10px] px-2 py-0.5 rounded bg-[#FF4F00]/20 text-[#FF4F00] font-bold border border-[#FF4F00]/30">0 Foto(s)</span>
+            <span id="photoCountBadge" class="text-[10px] px-2 py-0.5 rounded bg-[#E8463A]/20 text-[#D13A2F] font-bold border border-[#E8463A]/30">0 Foto(s)</span>
           </div>
 
           <!-- Input 1: Câmera nativa -->
@@ -243,24 +244,24 @@
           <!-- Dual Buttons Container -->
           <div id="photoPlaceholder" class="grid grid-cols-2 gap-3">
             <button type="button" onclick="document.getElementById('cameraInput').click()"
-              class="border border-[#353d49] hover:border-[#FF4F00]/60 bg-[#1b2028] p-4 rounded-2xl text-center transition-all group flex flex-col items-center justify-center gap-2">
-              <div class="w-10 h-10 rounded-full bg-[#FF4F00]/10 border border-[#FF4F00]/30 text-[#FF4F00] flex items-center justify-center group-hover:scale-110 transition-transform">
+              class="border border-[#EADFD5] hover:border-[#E8463A]/60 bg-[#F9F5F0] p-4 rounded-2xl text-center transition-all group flex flex-col items-center justify-center gap-2">
+              <div class="w-10 h-10 rounded-full bg-[#E8463A]/10 border border-[#E8463A]/30 text-[#D13A2F] flex items-center justify-center group-hover:scale-110 transition-transform">
                 <i data-lucide="camera" class="w-5 h-5"></i>
               </div>
               <div>
-                <p class="text-xs font-bold text-slate-200">Tirar Foto Agora</p>
-                <p class="text-[10px] text-slate-400 mt-0.5">Abrir Câmera</p>
+                <p class="text-xs font-bold text-slate-800">Tirar Foto Agora</p>
+                <p class="text-[10px] text-slate-500 mt-0.5">Abrir Câmera</p>
               </div>
             </button>
 
             <button type="button" onclick="document.getElementById('galleryInput').click()"
-              class="border border-[#353d49] hover:border-amber-500/60 bg-[#1b2028] p-4 rounded-2xl text-center transition-all group flex flex-col items-center justify-center gap-2">
-              <div class="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+              class="border border-[#EADFD5] hover:border-amber-500/60 bg-[#F9F5F0] p-4 rounded-2xl text-center transition-all group flex flex-col items-center justify-center gap-2">
+              <div class="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                 <i data-lucide="images" class="w-5 h-5"></i>
               </div>
               <div>
-                <p class="text-xs font-bold text-slate-200">Anexar Galeria</p>
-                <p class="text-[10px] text-slate-400 mt-0.5">Várias Fotos</p>
+                <p class="text-xs font-bold text-slate-800">Anexar Galeria</p>
+                <p class="text-[10px] text-slate-500 mt-0.5">Várias Fotos</p>
               </div>
             </button>
           </div>
@@ -269,16 +270,16 @@
           <div id="photoPreviewContainer" class="hidden space-y-3">
             <div id="photoGrid" class="grid grid-cols-3 gap-2"></div>
 
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#353d49]">
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#EADFD5]">
               <div class="flex items-center gap-2">
-                <button type="button" onclick="document.getElementById('cameraInput').click()" class="bg-[#1b2028] text-slate-200 border border-[#353d49] text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-md hover:bg-slate-800">
-                  <i data-lucide="camera" class="w-3.5 h-3.5 text-[#FF4F00]"></i> +Foto Câmera
+                <button type="button" onclick="document.getElementById('cameraInput').click()" class="bg-[#F9F5F0] text-slate-800 border border-[#EADFD5] text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-md hover:bg-[#F3ECE5]">
+                  <i data-lucide="camera" class="w-3.5 h-3.5 text-[#D13A2F]"></i> +Foto Câmera
                 </button>
-                <button type="button" onclick="document.getElementById('galleryInput').click()" class="bg-[#1b2028] text-slate-200 border border-[#353d49] text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-md hover:bg-slate-800">
-                  <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-amber-400"></i> +Fotos Galeria
+                <button type="button" onclick="document.getElementById('galleryInput').click()" class="bg-[#F9F5F0] text-slate-800 border border-[#EADFD5] text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-md hover:bg-[#F3ECE5]">
+                  <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-amber-600"></i> +Fotos Galeria
                 </button>
               </div>
-              <button type="button" onclick="clearAllPhotos()" class="bg-rose-500/20 text-rose-300 text-xs px-2.5 py-1.5 rounded-lg border border-rose-500/30 hover:bg-rose-500/30">
+              <button type="button" onclick="clearAllPhotos()" class="bg-rose-500/20 text-rose-700 text-xs px-2.5 py-1.5 rounded-lg border border-rose-500/30 hover:bg-rose-500/30">
                 Limpar Todas
               </button>
             </div>
@@ -286,13 +287,13 @@
         </div>
 
         <!-- 2. Localização & Endereço Editável -->
-        <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
+        <div class="bg-[#FFFFFF] p-4 rounded-2xl border border-[#EADFD5] space-y-3 shadow-sm">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <i data-lucide="map-pin" class="w-4 h-4 text-[#FF4F00]"></i>
-              Endereço / Localidade da Ocorrência <span class="text-rose-400">*</span>
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+              <i data-lucide="map-pin" class="w-4 h-4 text-[#D13A2F]"></i>
+              Endereço / Localidade da Ocorrência <span class="text-rose-600">*</span>
             </label>
-            <button type="button" onclick="fetchGPSLocation()" class="text-xs text-[#FF4F00] hover:underline flex items-center gap-1">
+            <button type="button" onclick="fetchGPSLocation()" class="text-xs text-[#D13A2F] hover:underline flex items-center gap-1">
               <i data-lucide="locate" class="w-3.5 h-3.5"></i> Usar Meu GPS
             </button>
           </div>
@@ -301,81 +302,81 @@
           <div class="space-y-1.5">
             <div class="relative">
               <input type="text" id="customAddressInput" onchange="geocodeAddress(this.value)" placeholder="Digite o endereço (Rua, Número, Bairro, Cidade)..."
-                class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl pl-3.5 pr-24 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00]">
-              <button type="button" onclick="geocodeAddress(document.getElementById('customAddressInput').value)" class="absolute right-1 top-1 bg-[#282e38] hover:bg-slate-700 text-cyan-400 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-[#353d49]">
+                class="w-full bg-[#F9F5F0] border border-[#EADFD5] rounded-xl pl-3.5 pr-24 py-2.5 text-xs text-[#231F1C] placeholder-slate-400 focus:outline-none focus:border-[#E8463A]">
+              <button type="button" onclick="geocodeAddress(document.getElementById('customAddressInput').value)" class="absolute right-1 top-1 bg-[#FFFFFF] hover:bg-[#F3ECE5] text-cyan-600 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-[#EADFD5]">
                 🔍 Buscar GPS
               </button>
             </div>
-            <p id="gpsCoords" class="text-slate-400 font-mono text-[10px]">Coordenadas: -</p>
+            <p id="gpsCoords" class="text-slate-500 font-mono text-[10px]">Coordenadas: -</p>
           </div>
         </div>
 
         <!-- 3. Tipo de Ativo / Categoria (Chips) -->
-        <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-            <i data-lucide="monitor" class="w-4 h-4 text-[#FF4F00]"></i>
-            Tipo de Ativo / Categoria <span class="text-rose-400">*</span>
+        <div class="bg-[#FFFFFF] p-4 rounded-2xl border border-[#EADFD5] space-y-3 shadow-sm">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+            <i data-lucide="monitor" class="w-4 h-4 text-[#D13A2F]"></i>
+            Tipo de Ativo / Categoria <span class="text-rose-600">*</span>
           </label>
           <div class="grid grid-cols-2 gap-2" id="assetChips">
-            <button type="button" onclick="selectAsset('MUB Digital', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-[#FF4F00]"></span> MUB Digital
+            <button type="button" onclick="selectAsset('MUB Digital', this)" class="asset-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-[#E8463A]/50 text-slate-600 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#E8463A]"></span> MUB Digital
             </button>
-            <button type="button" onclick="selectAsset('MUB Estático', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+            <button type="button" onclick="selectAsset('MUB Estático', this)" class="asset-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-[#E8463A]/50 text-slate-600 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-slate-500"></span> MUB Estático
             </button>
-            <button type="button" onclick="selectAsset('TV Minuto', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+            <button type="button" onclick="selectAsset('TV Minuto', this)" class="asset-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-[#E8463A]/50 text-slate-600 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-purple-400"></span> TV Minuto
             </button>
-            <button type="button" onclick="selectAsset('Painel Metrô/CPTM', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+            <button type="button" onclick="selectAsset('Painel Metrô/CPTM', this)" class="asset-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-[#E8463A]/50 text-slate-600 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-amber-400"></span> Painel Metrô/CPTM
             </button>
-            <button type="button" onclick="selectAsset('Totem Aeroporto/Shopping', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+            <button type="button" onclick="selectAsset('Totem Aeroporto/Shopping', this)" class="asset-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-[#E8463A]/50 text-slate-600 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-blue-400"></span> Totem Aeroporto
             </button>
-            <button type="button" onclick="selectAsset('Solicitação de Desligamento / G&G', this)" class="asset-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
+            <button type="button" onclick="selectAsset('Solicitação de Desligamento / G&G', this)" class="asset-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-[#E8463A]/50 text-slate-600 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-rose-400"></span> Desligamento G&G
             </button>
           </div>
         </div>
 
         <!-- 4. Tipo de Falha (Chips) -->
-        <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-3 shadow-sm">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-            <i data-lucide="wrench" class="w-4 h-4 text-[#FF4F00]"></i>
-            Problema Identificado / Motivo <span class="text-rose-400">*</span>
+        <div class="bg-[#FFFFFF] p-4 rounded-2xl border border-[#EADFD5] space-y-3 shadow-sm">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+            <i data-lucide="wrench" class="w-4 h-4 text-[#D13A2F]"></i>
+            Problema Identificado / Motivo <span class="text-rose-600">*</span>
           </label>
           <div class="flex flex-wrap gap-2" id="faultChips">
-            <button type="button" onclick="selectFault('Tela Apagada/Sem Sinal', this)" class="fault-chip border border-[#353d49] bg-[#1b2028] hover:border-rose-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+            <button type="button" onclick="selectFault('Tela Apagada/Sem Sinal', this)" class="fault-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-rose-500/50 text-slate-600 text-xs py-2 px-3 rounded-xl font-medium transition-all">
               🔴 Tela Apagada/Sem Sinal
             </button>
-            <button type="button" onclick="selectFault('Player Travado/Erro', this)" class="fault-chip border border-[#353d49] bg-[#1b2028] hover:border-amber-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+            <button type="button" onclick="selectFault('Player Travado/Erro', this)" class="fault-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-amber-500/50 text-slate-600 text-xs py-2 px-3 rounded-xl font-medium transition-all">
               🟡 Player Travado/Erro
             </button>
-            <button type="button" onclick="selectFault('Vandalismo/Vidro Quebrado', this)" class="fault-chip border border-[#353d49] bg-[#1b2028] hover:border-purple-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+            <button type="button" onclick="selectFault('Vandalismo/Vidro Quebrado', this)" class="fault-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-purple-500/50 text-slate-600 text-xs py-2 px-3 rounded-xl font-medium transition-all">
               🟣 Vandalismo/Dano Físico
             </button>
-            <button type="button" onclick="selectFault('Falha Elétrica/Fiação', this)" class="fault-chip border border-[#353d49] bg-[#1b2028] hover:border-[#FF4F00]/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+            <button type="button" onclick="selectFault('Falha Elétrica/Fiação', this)" class="fault-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-[#E8463A]/50 text-slate-600 text-xs py-2 px-3 rounded-xl font-medium transition-all">
               ⚡ Falha Elétrica
             </button>
-            <button type="button" onclick="selectFault('Desligamento Voluntário', this)" class="fault-chip border border-[#353d49] bg-[#1b2028] hover:border-blue-500/50 text-slate-300 text-xs py-2 px-3 rounded-xl font-medium transition-all">
+            <button type="button" onclick="selectFault('Desligamento Voluntário', this)" class="fault-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-blue-500/50 text-slate-600 text-xs py-2 px-3 rounded-xl font-medium transition-all">
               📋 Desligamento Voluntário
             </button>
           </div>
         </div>
 
         <!-- 5. Observações Opcionais / Formulário Detalhado -->
-        <div class="bg-[#282e38] p-4 rounded-2xl border border-[#353d49] space-y-2 shadow-sm">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-            <i data-lucide="file-text" class="w-4 h-4 text-[#FF4F00]"></i>
+        <div class="bg-[#FFFFFF] p-4 rounded-2xl border border-[#EADFD5] space-y-2 shadow-sm">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+            <i data-lucide="file-text" class="w-4 h-4 text-[#D13A2F]"></i>
             Observações e Dados do Formulário
           </label>
           <textarea id="observations" rows="4" placeholder="Insira aqui os dados adicionais, detalhes do local, telefones de contato ou observações..."
-            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl p-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00] transition-all resize-none"></textarea>
+            class="w-full bg-[#F9F5F0] border border-[#EADFD5] rounded-xl p-3 text-sm text-[#231F1C] placeholder-slate-400 focus:outline-none focus:border-[#E8463A] transition-all resize-none"></textarea>
         </div>
 
         <!-- Submit Button -->
         <div class="pt-2 pb-28 sm:pb-24">
-          <button type="submit" id="btnSubmit" class="w-full py-4 px-6 bg-[#FF4F00] hover:bg-[#E64500] text-white font-bold text-base rounded-2xl shadow-xl shadow-[#FF4F00]/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+          <button type="submit" id="btnSubmit" class="w-full py-4 px-6 bg-gradient-to-r from-[#E8463A] to-[#F49831] hover:brightness-95 text-white font-bold text-base rounded-2xl shadow-xl shadow-[#E8463A]/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
             <i data-lucide="send" class="w-5 h-5"></i>
             <span>Enviar Ocorrência para o Google Chat</span>
           </button>
@@ -388,56 +389,56 @@
     <section id="moduleTech" class="space-y-5 hidden">
       
       <!-- Section Header Banner -->
-      <div class="bg-gradient-to-r from-[#282e38] via-[#232933] to-[#282e38] p-4 rounded-2xl border border-[#353d49] shadow-md flex items-center justify-between">
-        <h2 class="text-sm font-bold text-white flex items-center gap-2">
-          <i data-lucide="user-check" class="w-5 h-5 text-[#FF4F00]"></i>
+      <div class="bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] p-4 rounded-2xl border border-[#EADFD5] shadow-md flex items-center justify-between">
+        <h2 class="text-sm font-bold text-[#231F1C] flex items-center gap-2">
+          <i data-lucide="user-check" class="w-5 h-5 text-[#D13A2F]"></i>
           Minhas Ocorrências
         </h2>
-        <span class="text-xs text-slate-400 font-medium">Histórico Registrado</span>
+        <span class="text-xs text-slate-500 font-medium">Histórico Registrado</span>
       </div>
 
       <!-- Stats Header -->
       <div class="grid grid-cols-3 gap-3">
-        <div class="bg-[#282e38] p-3.5 rounded-2xl border border-[#353d49] shadow-sm text-center">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Abertos</p>
-          <p id="statOpen" class="text-2xl font-black text-rose-400 mt-0.5">0</p>
+        <div class="bg-[#FFFFFF] p-3.5 rounded-2xl border border-[#EADFD5] shadow-sm text-center">
+          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Abertos</p>
+          <p id="statOpen" class="text-2xl font-black text-rose-600 mt-0.5">0</p>
         </div>
-        <div class="bg-[#282e38] p-3.5 rounded-2xl border border-[#353d49] shadow-sm text-center">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Em Atendimento</p>
-          <p id="statInProg" class="text-2xl font-black text-amber-400 mt-0.5">0</p>
+        <div class="bg-[#FFFFFF] p-3.5 rounded-2xl border border-[#EADFD5] shadow-sm text-center">
+          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Em Atendimento</p>
+          <p id="statInProg" class="text-2xl font-black text-amber-600 mt-0.5">0</p>
         </div>
-        <div class="bg-[#282e38] p-3.5 rounded-2xl border border-[#353d49] shadow-sm text-center">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Resolvidos</p>
-          <p id="statResolved" class="text-2xl font-black text-emerald-400 mt-0.5">0</p>
+        <div class="bg-[#FFFFFF] p-3.5 rounded-2xl border border-[#EADFD5] shadow-sm text-center">
+          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Resolvidos</p>
+          <p id="statResolved" class="text-2xl font-black text-emerald-600 mt-0.5">0</p>
         </div>
       </div>
 
       <!-- Search & Filters -->
-      <div class="bg-[#282e38] p-3.5 rounded-2xl border border-[#353d49] shadow-sm space-y-3">
+      <div class="bg-[#FFFFFF] p-3.5 rounded-2xl border border-[#EADFD5] shadow-sm space-y-3">
         <div class="relative">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+          <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3"></i>
           <input type="text" id="techSearchInput" oninput="renderOccurrences()" placeholder="Buscar por ID, ativo, nome ou local..."
-            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl pl-10 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00]">
+            class="w-full bg-[#F9F5F0] border border-[#EADFD5] rounded-xl pl-10 pr-3 py-2 text-xs text-[#231F1C] placeholder-slate-400 focus:outline-none focus:border-[#E8463A]">
         </div>
 
         <div class="flex items-center justify-between gap-2 overflow-x-auto hide-scrollbar pb-1">
           <div class="flex items-center gap-1.5">
-            <button onclick="setFilterStatus('TODOS')" class="filter-tab-btn active bg-[#FF4F00]/20 text-[#FF4F00] border border-[#FF4F00]/40 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap">
+            <button onclick="setFilterStatus('TODOS')" class="filter-tab-btn active bg-[#E8463A]/20 text-[#D13A2F] border border-[#E8463A]/40 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap">
               Todos
             </button>
-            <button onclick="setFilterStatus('Aberto')" class="filter-tab-btn bg-[#1b2028] text-slate-400 border border-[#353d49] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white">
+            <button onclick="setFilterStatus('Aberto')" class="filter-tab-btn bg-[#F9F5F0] text-slate-500 border border-[#EADFD5] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-[#231F1C]">
               Abertos
             </button>
-            <button onclick="setFilterStatus('Em Atendimento')" class="filter-tab-btn bg-[#1b2028] text-slate-400 border border-[#353d49] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white">
+            <button onclick="setFilterStatus('Em Atendimento')" class="filter-tab-btn bg-[#F9F5F0] text-slate-500 border border-[#EADFD5] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-[#231F1C]">
               Em Atendimento
             </button>
-            <button onclick="setFilterStatus('Resolvido')" class="filter-tab-btn bg-[#1b2028] text-slate-400 border border-[#353d49] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white">
+            <button onclick="setFilterStatus('Resolvido')" class="filter-tab-btn bg-[#F9F5F0] text-slate-500 border border-[#EADFD5] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-[#231F1C]">
               Resolvidos
             </button>
           </div>
 
-          <button onclick="sortByProximity()" class="bg-[#1b2028] hover:bg-slate-800 text-slate-200 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 whitespace-nowrap border border-[#353d49]">
-            <i data-lucide="navigation-2" class="w-3.5 h-3.5 text-[#FF4F00]"></i>
+          <button onclick="sortByProximity()" class="bg-[#F9F5F0] hover:bg-[#F3ECE5] text-slate-800 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 whitespace-nowrap border border-[#EADFD5]">
+            <i data-lucide="navigation-2" class="w-3.5 h-3.5 text-[#D13A2F]"></i>
             Proximidade
           </button>
         </div>
@@ -452,56 +453,56 @@
     <section id="moduleDashboard" class="space-y-5 hidden relative">
       
       <!-- Dashboard Title Header -->
-      <div class="bg-gradient-to-r from-[#282e38] via-[#232933] to-[#282e38] p-4 rounded-2xl border border-[#353d49] shadow-md flex items-center justify-between">
+      <div class="bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] p-4 rounded-2xl border border-[#EADFD5] shadow-md flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-white flex items-center gap-2">
-            <i data-lucide="bar-chart-3" class="w-5 h-5 text-[#FF4F00]"></i>
+          <h2 class="text-base font-bold text-[#231F1C] flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-5 h-5 text-[#D13A2F]"></i>
             Relatório & Dashboard Diário
           </h2>
-          <p class="text-xs text-slate-400 mt-0.5">Indicadores operacionais e análise de problemas em campo</p>
+          <p class="text-xs text-slate-500 mt-0.5">Indicadores operacionais e análise de problemas em campo</p>
         </div>
       </div>
 
       <!-- OVERLAY DE BLOQUEIO DA TELA EM DESENVOLVIMENTO -->
-      <div class="relative rounded-3xl overflow-hidden border border-amber-500/30 shadow-2xl my-4">
+      <div class="relative rounded-3xl overflow-hidden border border-amber-500/30 shadow-xl shadow-[#E8463A]/10 my-4">
         
         <!-- CARD DE TRAVA EM DESTAQUE -->
-        <div class="absolute inset-0 z-20 bg-[#1b2028]/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center space-y-3">
-          <div class="w-16 h-16 rounded-3xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center shadow-xl shadow-amber-500/10">
+        <div class="absolute inset-0 z-20 bg-[#F9F5F0]/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center space-y-3">
+          <div class="w-16 h-16 rounded-3xl bg-amber-500/20 border border-amber-500/40 text-amber-600 flex items-center justify-center shadow-xl shadow-amber-500/10">
             <i data-lucide="lock" class="w-8 h-8"></i>
           </div>
           <div class="space-y-1 max-w-xs">
-            <h3 class="text-base font-black text-amber-300">Tela em Desenvolvimento</h3>
-            <p class="text-xs text-slate-300 leading-relaxed">
+            <h3 class="text-base font-black text-amber-700">Tela em Desenvolvimento</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
               Esta tela de relatórios e indicadores operacionais está em fase de desenvolvimento e estará ativada na próxima versão do sistema.
             </p>
           </div>
-          <span class="px-3.5 py-1.5 bg-amber-500/20 text-amber-300 text-[10px] font-bold rounded-full border border-amber-500/30 uppercase tracking-wider flex items-center gap-1.5">
+          <span class="px-3.5 py-1.5 bg-amber-500/20 text-amber-700 text-[10px] font-bold rounded-full border border-amber-500/30 uppercase tracking-wider flex items-center gap-1.5">
             <i data-lucide="construction" class="w-3.5 h-3.5"></i> Módulo Bloqueado
           </span>
         </div>
 
         <!-- CONTEÚDO BORRADO NO FUNDO (BLURRED BACKGROUND MOCK) -->
-        <div class="p-5 space-y-4 filter blur-sm pointer-events-none opacity-30 select-none bg-[#282e38]">
+        <div class="p-5 space-y-4 filter blur-sm pointer-events-none opacity-30 select-none bg-[#FFFFFF]">
           <div class="grid grid-cols-3 gap-3">
-            <div class="bg-[#1b2028] p-4 rounded-2xl border border-[#353d49] text-center">
-              <p class="text-[10px] font-bold uppercase text-slate-400">Aberturas Hoje</p>
-              <p class="text-2xl font-black text-[#FF4F00]">12</p>
+            <div class="bg-[#F9F5F0] p-4 rounded-2xl border border-[#EADFD5] text-center">
+              <p class="text-[10px] font-bold uppercase text-slate-500">Aberturas Hoje</p>
+              <p class="text-2xl font-black text-[#D13A2F]">12</p>
             </div>
-            <div class="bg-[#1b2028] p-4 rounded-2xl border border-[#353d49] text-center">
-              <p class="text-[10px] font-bold uppercase text-slate-400">Resolvidas Hoje</p>
-              <p class="text-2xl font-black text-emerald-400">8</p>
+            <div class="bg-[#F9F5F0] p-4 rounded-2xl border border-[#EADFD5] text-center">
+              <p class="text-[10px] font-bold uppercase text-slate-500">Resolvidas Hoje</p>
+              <p class="text-2xl font-black text-emerald-600">8</p>
             </div>
-            <div class="bg-[#1b2028] p-4 rounded-2xl border border-[#353d49] text-center">
-              <p class="text-[10px] font-bold uppercase text-slate-400">Taxa Solução</p>
-              <p class="text-2xl font-black text-cyan-400">67%</p>
+            <div class="bg-[#F9F5F0] p-4 rounded-2xl border border-[#EADFD5] text-center">
+              <p class="text-[10px] font-bold uppercase text-slate-500">Taxa Solução</p>
+              <p class="text-2xl font-black text-cyan-600">67%</p>
             </div>
           </div>
 
-          <div class="bg-[#1b2028] p-4 rounded-2xl border border-[#353d49] space-y-2">
-            <p class="text-xs font-bold text-slate-300 uppercase">Principais Ocorrências</p>
-            <div class="w-full bg-slate-700 h-2.5 rounded-full"></div>
-            <div class="w-3/4 bg-[#FF4F00] h-2.5 rounded-full"></div>
+          <div class="bg-[#F9F5F0] p-4 rounded-2xl border border-[#EADFD5] space-y-2">
+            <p class="text-xs font-bold text-slate-600 uppercase">Principais Ocorrências</p>
+            <div class="w-full bg-[#EADFD5] h-2.5 rounded-full"></div>
+            <div class="w-3/4 bg-[#E8463A] h-2.5 rounded-full"></div>
           </div>
         </div>
 
@@ -512,50 +513,50 @@
   </main>
 
   <!-- BOTTOM NAVIGATION BAR -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#282e38]/95 backdrop-blur-md border-t border-[#353d49] py-3 px-6 max-w-lg mx-auto flex items-center justify-around shadow-2xl">
-    <button onclick="switchTab('report')" id="navReportBtn" class="flex flex-col items-center gap-1 text-[#FF4F00] font-bold transition-all">
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#EADFD5] py-3 px-6 max-w-lg mx-auto flex items-center justify-around shadow-xl shadow-[#E8463A]/10">
+    <button onclick="switchTab('report')" id="navReportBtn" class="flex flex-col items-center gap-1 text-[#D13A2F] font-bold transition-all">
       <i data-lucide="camera" class="w-5 h-5"></i>
       <span class="text-[11px]">Reportar</span>
     </button>
-    <button onclick="switchTab('tech')" id="navTechBtn" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-all">
+    <button onclick="switchTab('tech')" id="navTechBtn" class="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800 transition-all">
       <div class="relative">
         <i data-lucide="user-check" class="w-5 h-5"></i>
         <span id="openBadgeCount" class="absolute -top-1 -right-2 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full hidden">0</span>
       </div>
       <span class="text-[11px]">Minhas Ocorrências</span>
     </button>
-    <button onclick="switchTab('dashboard')" id="navDashBtn" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-all">
+    <button onclick="switchTab('dashboard')" id="navDashBtn" class="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800 transition-all">
       <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
       <span class="text-[11px]">Dashboard</span>
     </button>
   </nav>
 
   <!-- MODAL: CONFIGURAÇÃO DE BANCO DE DADOS EM NUVEM / DOCKER -->
-  <div id="modalCloudConfig" class="fixed inset-0 z-50 bg-[#1b2028]/90 backdrop-blur-md flex items-center justify-center p-4 hidden">
-    <div class="bg-[#282e38] border border-[#353d49] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-[#353d49] pb-3">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="cloud" class="w-5 h-5 text-cyan-400"></i>
+  <div id="modalCloudConfig" class="fixed inset-0 z-50 bg-[#F9F5F0]/90 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="bg-[#FFFFFF] border border-[#EADFD5] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-xl shadow-[#E8463A]/10">
+      <div class="flex items-center justify-between border-b border-[#EADFD5] pb-3">
+        <h3 class="text-base font-bold text-[#231F1C] flex items-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5 text-cyan-600"></i>
           Conexão Cloud DB / Docker
         </h3>
-        <button onclick="closeCloudConfigModal()" class="text-slate-400 hover:text-white p-1">
+        <button onclick="closeCloudConfigModal()" class="text-slate-500 hover:text-[#231F1C] p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
-        <div class="p-3 bg-[#1b2028] border border-[#353d49] rounded-xl space-y-1">
-          <p class="font-bold text-cyan-400 flex items-center gap-1"><i data-lucide="info" class="w-4 h-4"></i> Como conectar ao Docker ou Google Apps Script?</p>
-          <p class="text-[11px] text-slate-400">Se estiver rodando o Docker localmente, insira <strong class="text-white font-mono">http://localhost:3000/api/ocorrencias</strong>. Se usar Google Sheets, cole a URL do script web.</p>
+      <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+        <div class="p-3 bg-[#F9F5F0] border border-[#EADFD5] rounded-xl space-y-1">
+          <p class="font-bold text-cyan-600 flex items-center gap-1"><i data-lucide="info" class="w-4 h-4"></i> Como conectar ao Docker ou Google Apps Script?</p>
+          <p class="text-[11px] text-slate-500">Se estiver rodando o Docker localmente, insira <strong class="text-[#231F1C] font-mono">http://localhost:3000/api/ocorrencias</strong>. Se usar Google Sheets, cole a URL do script web.</p>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">URL da API / Docker Backend / Google Apps Script</label>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">URL da API / Docker Backend / Google Apps Script</label>
           <input type="url" id="cloudApiUrlInput" placeholder="http://localhost:3000/api/ocorrencias"
-            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono">
+            class="w-full bg-[#F9F5F0] border border-[#EADFD5] rounded-xl px-3 py-2.5 text-xs text-[#231F1C] placeholder-slate-400 focus:outline-none focus:border-cyan-400 font-mono">
         </div>
 
-        <button onclick="saveCloudConfig()" class="w-full py-3 bg-[#FF4F00] hover:bg-[#E64500] text-white font-bold text-xs rounded-xl shadow-lg flex items-center justify-center gap-1.5">
+        <button onclick="saveCloudConfig()" class="w-full py-3 bg-gradient-to-r from-[#E8463A] to-[#F49831] hover:brightness-95 text-white font-bold text-xs rounded-xl shadow-lg flex items-center justify-center gap-1.5">
           <i data-lucide="save" class="w-4 h-4"></i> Salvar e Testar Conexão
         </button>
       </div>
@@ -563,35 +564,35 @@
   </div>
 
   <!-- MODAL: CHAT DE COMUNICAÇÃO DIRETA TÉCNICO <-> REPORTADOR -->
-  <div id="modalChat" class="fixed inset-0 z-50 bg-[#1b2028]/85 backdrop-blur-md flex items-center justify-center p-4 hidden">
-    <div class="bg-[#282e38] border border-[#353d49] rounded-3xl max-w-md w-full h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+  <div id="modalChat" class="fixed inset-0 z-50 bg-[#F9F5F0]/85 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="bg-[#FFFFFF] border border-[#EADFD5] rounded-3xl max-w-md w-full h-[85vh] flex flex-col shadow-xl shadow-[#E8463A]/10 overflow-hidden">
       
       <!-- Chat Header -->
-      <div class="p-4 border-b border-[#353d49] flex items-center justify-between bg-[#232933]">
+      <div class="p-4 border-b border-[#EADFD5] flex items-center justify-between bg-[#FFFFFF]">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-[#FF4F00]/20 text-[#FF4F00] flex items-center justify-center border border-[#FF4F00]/30">
+          <div class="w-10 h-10 rounded-xl bg-[#E8463A]/20 text-[#D13A2F] flex items-center justify-center border border-[#E8463A]/30">
             <i data-lucide="message-square" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
-              Chat do Chamado <span id="chatTicketId" class="text-[#FF4F00] font-mono"></span>
+            <h3 class="text-sm font-bold text-[#231F1C] flex items-center gap-1.5">
+              Chat do Chamado <span id="chatTicketId" class="text-[#D13A2F] font-mono"></span>
             </h3>
-            <p id="chatTicketTitle" class="text-[11px] text-slate-400 line-clamp-1">Ativo / Problema</p>
+            <p id="chatTicketTitle" class="text-[11px] text-slate-500 line-clamp-1">Ativo / Problema</p>
           </div>
         </div>
-        <button onclick="closeModalChat()" class="text-slate-400 hover:text-white p-1">
+        <button onclick="closeModalChat()" class="text-slate-500 hover:text-[#231F1C] p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <!-- Messages History Container -->
-      <div id="chatMessagesContainer" class="flex-1 p-4 overflow-y-auto space-y-3 bg-[#1b2028]"></div>
+      <div id="chatMessagesContainer" class="flex-1 p-4 overflow-y-auto space-y-3 bg-[#F9F5F0]"></div>
 
       <!-- Chat Input Footer -->
-      <form onsubmit="handleSendChatMessage(event)" class="p-3 border-t border-[#353d49] bg-[#232933] flex items-center gap-2">
+      <form onsubmit="handleSendChatMessage(event)" class="p-3 border-t border-[#EADFD5] bg-[#FFFFFF] flex items-center gap-2">
         <input type="text" id="chatInputText" placeholder="Escreva uma pergunta ou atualização..." required
-          class="flex-1 bg-[#1b2028] border border-[#353d49] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FF4F00]">
-        <button type="submit" class="bg-[#FF4F00] hover:bg-[#E64500] text-white p-2.5 rounded-xl shadow-md flex items-center justify-center">
+          class="flex-1 bg-[#F9F5F0] border border-[#EADFD5] rounded-xl px-3.5 py-2.5 text-xs text-[#231F1C] placeholder-slate-400 focus:outline-none focus:border-[#E8463A]">
+        <button type="submit" class="bg-gradient-to-r from-[#E8463A] to-[#F49831] hover:brightness-95 text-white p-2.5 rounded-xl shadow-md flex items-center justify-center">
           <i data-lucide="send" class="w-4 h-4"></i>
         </button>
       </form>
@@ -600,14 +601,14 @@
   </div>
 
   <!-- MODAL: RESOLVER OCORRÊNCIA -->
-  <div id="modalResolve" class="fixed inset-0 z-50 bg-[#1b2028]/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-    <div class="bg-[#282e38] border border-[#353d49] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-[#353d49] pb-3">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
-          Concluir Atendimento <span id="modalResolveId" class="text-[#FF4F00] font-mono"></span>
+  <div id="modalResolve" class="fixed inset-0 z-50 bg-[#F9F5F0]/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-[#FFFFFF] border border-[#EADFD5] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-xl shadow-[#E8463A]/10">
+      <div class="flex items-center justify-between border-b border-[#EADFD5] pb-3">
+        <h3 class="text-base font-bold text-[#231F1C] flex items-center gap-2">
+          <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
+          Concluir Atendimento <span id="modalResolveId" class="text-[#D13A2F] font-mono"></span>
         </h3>
-        <button onclick="closeModalResolve()" class="text-slate-400 hover:text-white p-1">
+        <button onclick="closeModalResolve()" class="text-slate-500 hover:text-[#231F1C] p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -616,34 +617,34 @@
         <input type="hidden" id="resolveTicketId">
 
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">Foto da Tela Consertada <span class="text-rose-400">*</span></label>
+          <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Foto da Tela Consertada <span class="text-rose-600">*</span></label>
           
           <input type="file" id="resolveCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleResolvePhotoCapture(event)">
           <input type="file" id="resolveGalleryInput" accept="image/*" class="hidden" onchange="handleResolvePhotoCapture(event)">
 
           <div id="resolvePhotoPlaceholder" class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="document.getElementById('resolveCameraInput').click()" class="border border-[#353d49] bg-[#1b2028] p-3 rounded-xl text-center hover:border-emerald-500/50 transition-all flex flex-col items-center gap-1">
-              <i data-lucide="camera" class="w-5 h-5 text-emerald-400"></i>
-              <span class="text-[11px] font-bold text-slate-200">Tirar Foto</span>
+            <button type="button" onclick="document.getElementById('resolveCameraInput').click()" class="border border-[#EADFD5] bg-[#F9F5F0] p-3 rounded-xl text-center hover:border-emerald-500/50 transition-all flex flex-col items-center gap-1">
+              <i data-lucide="camera" class="w-5 h-5 text-emerald-600"></i>
+              <span class="text-[11px] font-bold text-slate-800">Tirar Foto</span>
             </button>
-            <button type="button" onclick="document.getElementById('resolveGalleryInput').click()" class="border border-[#353d49] bg-[#1b2028] p-3 rounded-xl text-center hover:border-amber-500/50 transition-all flex flex-col items-center gap-1">
-              <i data-lucide="image" class="w-5 h-5 text-amber-400"></i>
-              <span class="text-[11px] font-bold text-slate-200">Galeria</span>
+            <button type="button" onclick="document.getElementById('resolveGalleryInput').click()" class="border border-[#EADFD5] bg-[#F9F5F0] p-3 rounded-xl text-center hover:border-amber-500/50 transition-all flex flex-col items-center gap-1">
+              <i data-lucide="image" class="w-5 h-5 text-amber-600"></i>
+              <span class="text-[11px] font-bold text-slate-800">Galeria</span>
             </button>
           </div>
 
           <div id="resolvePhotoPreviewContainer" class="hidden relative rounded-xl overflow-hidden border border-emerald-500/30 mt-2">
             <img id="resolvePhotoPreview" src="" class="w-full h-40 object-cover">
-            <button type="button" onclick="document.getElementById('resolveGalleryInput').click()" class="absolute bottom-2 right-2 bg-[#282e38]/90 text-xs text-white px-2.5 py-1 rounded-lg border border-[#353d49]">
+            <button type="button" onclick="document.getElementById('resolveGalleryInput').click()" class="absolute bottom-2 right-2 bg-[#FFFFFF]/90 text-xs text-[#231F1C] px-2.5 py-1 rounded-lg border border-[#EADFD5]">
               Trocar Foto
             </button>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">Notas da Manutenção</label>
+          <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Notas da Manutenção</label>
           <textarea id="resolveNotes" rows="2" placeholder="Ex: Reiniciado disjuntor do totem e substituído cabo de sinal."
-            class="w-full bg-[#1b2028] border border-[#353d49] rounded-xl p-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+            class="w-full bg-[#F9F5F0] border border-[#EADFD5] rounded-xl p-2.5 text-sm text-[#231F1C] focus:outline-none focus:border-emerald-500 resize-none"></textarea>
         </div>
 
         <button type="submit" id="btnConfirmResolve" class="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm rounded-xl shadow-lg flex items-center justify-center gap-2">
@@ -654,10 +655,10 @@
   </div>
 
   <!-- MODAL: IMAGE VIEWER -->
-  <div id="modalImageViewer" class="fixed inset-0 z-50 bg-[#1b2028]/90 backdrop-blur-md flex items-center justify-center p-4 hidden" onclick="closeImageViewer()">
+  <div id="modalImageViewer" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 hidden" onclick="closeImageViewer()">
     <div class="relative max-w-lg w-full">
-      <img id="imageViewerImg" src="" class="w-full h-auto max-h-[80vh] object-contain rounded-2xl border border-[#353d49] shadow-2xl">
-      <button onclick="closeImageViewer()" class="absolute -top-10 right-0 text-white bg-[#282e38]/80 p-2 rounded-full">
+      <img id="imageViewerImg" src="" class="w-full h-auto max-h-[80vh] object-contain rounded-2xl border border-[#EADFD5] shadow-xl shadow-[#E8463A]/10">
+      <button onclick="closeImageViewer()" class="absolute -top-10 right-0 text-white bg-black/60 p-2 rounded-full">
         <i data-lucide="x" class="w-6 h-6"></i>
       </button>
     </div>
@@ -699,19 +700,19 @@
       const photoBadge = document.getElementById("photoCountBadge");
 
       if (mode === "LOCAL") {
-        localBtn.className = "border-2 border-[#FF4F00] bg-[#FF4F00]/10 text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all";
-        terceirosBtn.className = "border border-[#353d49] bg-[#1b2028] text-slate-400 hover:text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all";
+        localBtn.className = "border-2 border-[#E8463A] bg-[#E8463A]/10 text-[#231F1C] font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all";
+        terceirosBtn.className = "border border-[#EADFD5] bg-[#F9F5F0] text-slate-500 hover:text-[#231F1C] font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all";
         aiContainer.classList.add("hidden");
         badge.innerText = "📍 Observador Local";
-        badge.className = "text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold";
+        badge.className = "text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-700 border border-emerald-500/30 font-bold";
         photoBadge.innerText = `${currentPhotosBase64.length} Foto(s) (Obrigatório)`;
         fetchGPSLocation();
       } else {
-        terceirosBtn.className = "border-2 border-cyan-400 bg-cyan-500/10 text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all";
-        localBtn.className = "border border-[#353d49] bg-[#1b2028] text-slate-400 hover:text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all";
+        terceirosBtn.className = "border-2 border-cyan-400 bg-cyan-500/10 text-[#231F1C] font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all";
+        localBtn.className = "border border-[#EADFD5] bg-[#F9F5F0] text-slate-500 hover:text-[#231F1C] font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all";
         aiContainer.classList.remove("hidden");
         badge.innerText = "📩 Relato de Terceiros";
-        badge.className = "text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold";
+        badge.className = "text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-700 border border-cyan-500/30 font-bold";
         photoBadge.innerText = `${currentPhotosBase64.length} Foto(s) (Opcional)`;
       }
     }
@@ -889,11 +890,11 @@
           return `
             <div class="space-y-1">
               <div class="flex items-center justify-between text-xs">
-                <span class="font-semibold text-slate-200">${fault}</span>
-                <span class="font-bold text-[#FF4F00]">${count} (${pct}%)</span>
+                <span class="font-semibold text-slate-800">${fault}</span>
+                <span class="font-bold text-[#D13A2F]">${count} (${pct}%)</span>
               </div>
-              <div class="w-full bg-[#1b2028] h-2 rounded-full overflow-hidden border border-[#353d49]">
-                <div class="bg-[#FF4F00] h-full rounded-full transition-all" style="width: ${pct}%"></div>
+              <div class="w-full bg-[#F9F5F0] h-2 rounded-full overflow-hidden border border-[#EADFD5]">
+                <div class="bg-[#E8463A] h-full rounded-full transition-all" style="width: ${pct}%"></div>
               </div>
             </div>
           `;
@@ -916,9 +917,9 @@
         topLocsContainer.innerHTML = `<p class="text-xs text-slate-500 italic py-2">Nenhum local registrado nesta data.</p>`;
       } else {
         topLocsContainer.innerHTML = sortedLocs.map(([loc, count]) => `
-          <div class="bg-[#1b2028] p-2.5 rounded-xl border border-[#353d49] flex items-center justify-between text-xs">
-            <span class="font-medium text-slate-300 flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#FF4F00]"></i> ${loc}</span>
-            <span class="font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">${count} chamada(s)</span>
+          <div class="bg-[#F9F5F0] p-2.5 rounded-xl border border-[#EADFD5] flex items-center justify-between text-xs">
+            <span class="font-medium text-slate-600 flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#D13A2F]"></i> ${loc}</span>
+            <span class="font-bold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">${count} chamada(s)</span>
           </div>
         `).join("");
       }
@@ -937,9 +938,9 @@
         topAssetsContainer.innerHTML = `<p class="text-xs text-slate-500 italic py-2">Nenhum ativo registrado nesta data.</p>`;
       } else {
         topAssetsContainer.innerHTML = sortedAssets.map(([asset, count]) => `
-          <div class="bg-[#1b2028] p-2.5 rounded-xl border border-[#353d49] flex items-center justify-between text-xs">
-            <span class="font-medium text-slate-300 flex items-center gap-1.5"><i data-lucide="monitor" class="w-3.5 h-3.5 text-purple-400"></i> ${asset}</span>
-            <span class="font-bold text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">${count} ocorrência(s)</span>
+          <div class="bg-[#F9F5F0] p-2.5 rounded-xl border border-[#EADFD5] flex items-center justify-between text-xs">
+            <span class="font-medium text-slate-600 flex items-center gap-1.5"><i data-lucide="monitor" class="w-3.5 h-3.5 text-purple-600"></i> ${asset}</span>
+            <span class="font-bold text-purple-700 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">${count} ocorrência(s)</span>
           </div>
         `).join("");
       }
@@ -1037,7 +1038,7 @@
       const email = prompt("Digite seu e-mail corporativo do Google:\nExemplo: seu.nome@eletromidia.com.br ou ti@eletromidia.com.br", "");
       if (!email) return;
       const name = email.split("@")[0].replace(".", " ").replace(/\b\w/g, l => l.toUpperCase());
-      processSSOLogin(name, email, `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=FF4F00&color=fff`);
+      processSSOLogin(name, email, `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=E8463A&color=fff`);
     }
 
     function processSSOLogin(name, email, picture) {
@@ -1052,7 +1053,7 @@
 
       errorMsg.classList.add("hidden");
       const isAdmin = ADMIN_EMAILS.includes(email.toLowerCase());
-      currentUser = { name, email, domain: domain.toLowerCase(), picture: picture || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=FF4F00&color=fff`, isAdmin };
+      currentUser = { name, email, domain: domain.toLowerCase(), picture: picture || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=E8463A&color=fff`, isAdmin };
       localStorage.setItem("eletro_sso_user", JSON.stringify(currentUser));
       
       document.getElementById("ssoLoginModal").classList.add("hidden");
@@ -1165,18 +1166,18 @@
       const container = document.getElementById("toastContainer");
       const toast = document.createElement("div");
       
-      let borderClass = "border-slate-700 bg-[#282e38] text-white";
-      if (type === "success") borderClass = "border-emerald-500/50 bg-emerald-950/90 text-emerald-200";
-      if (type === "warning") borderClass = "border-amber-500/50 bg-amber-950/90 text-amber-200";
-      if (type === "error") borderClass = "border-rose-500/50 bg-rose-950/90 text-rose-200";
+      let borderClass = "border-[#EADFD5] bg-[#FFFFFF] text-[#231F1C]";
+      if (type === "success") borderClass = "border-emerald-500/50 bg-emerald-50 text-emerald-800";
+      if (type === "warning") borderClass = "border-amber-500/50 bg-amber-50 text-amber-800";
+      if (type === "error") borderClass = "border-rose-500/50 bg-rose-50 text-rose-800";
 
-      toast.className = `p-3 rounded-2xl border text-xs font-semibold shadow-2xl flex items-center justify-between pointer-events-auto transition-all transform translate-y-2 opacity-0 ${borderClass}`;
+      toast.className = `p-3 rounded-2xl border text-xs font-semibold shadow-xl shadow-[#E8463A]/10 flex items-center justify-between pointer-events-auto transition-all transform translate-y-2 opacity-0 ${borderClass}`;
       toast.innerHTML = `
         <div class="flex items-center gap-2">
           <i data-lucide="bell" class="w-4 h-4 flex-shrink-0"></i>
           <span>${message}</span>
         </div>
-        <button onclick="this.parentElement.remove()" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        <button onclick="this.parentElement.remove()" class="p-1 text-slate-500 hover:text-[#231F1C]"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
       `;
 
       container.appendChild(toast);
@@ -1206,20 +1207,20 @@
       techMod.classList.add("hidden");
       dashMod.classList.add("hidden");
 
-      navReport.className = "flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-all";
-      navTech.className = "flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-all";
-      navDash.className = "flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-all";
+      navReport.className = "flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800 transition-all";
+      navTech.className = "flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800 transition-all";
+      navDash.className = "flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800 transition-all";
 
       if (tab === 'report') {
         reportMod.classList.remove("hidden");
-        navReport.className = "flex flex-col items-center gap-1 text-[#FF4F00] font-bold transition-all";
+        navReport.className = "flex flex-col items-center gap-1 text-[#D13A2F] font-bold transition-all";
       } else if (tab === 'tech') {
         techMod.classList.remove("hidden");
-        navTech.className = "flex flex-col items-center gap-1 text-[#FF4F00] font-bold transition-all";
+        navTech.className = "flex flex-col items-center gap-1 text-[#D13A2F] font-bold transition-all";
         renderOccurrences();
       } else if (tab === 'dashboard') {
         dashMod.classList.remove("hidden");
-        navDash.className = "flex flex-col items-center gap-1 text-[#FF4F00] font-bold transition-all";
+        navDash.className = "flex flex-col items-center gap-1 text-[#D13A2F] font-bold transition-all";
         renderDashboard();
       }
     }
@@ -1303,7 +1304,7 @@
       container.classList.remove("hidden");
 
       photoGrid.innerHTML = currentPhotosBase64.map((src, index) => `
-        <div class="relative group rounded-xl overflow-hidden border border-[#353d49] bg-[#1b2028]">
+        <div class="relative group rounded-xl overflow-hidden border border-[#EADFD5] bg-[#F9F5F0]">
           <img src="${src}" class="w-full h-24 object-cover">
           <button type="button" onclick="removePhoto(${index})" 
             class="absolute top-1 right-1 bg-rose-500/90 text-white p-1 rounded-full text-xs hover:bg-rose-600 shadow-md">
@@ -1352,21 +1353,21 @@
     function selectAsset(assetName, btn) {
       selectedAsset = assetName;
       document.querySelectorAll(".asset-chip").forEach(b => {
-        b.classList.remove("border-[#FF4F00]", "bg-[#FF4F00]/10", "text-[#FF4F00]");
-        b.classList.add("border-[#353d49]", "bg-[#1b2028]", "text-slate-300");
+        b.classList.remove("border-[#E8463A]", "bg-[#E8463A]/10", "text-[#D13A2F]");
+        b.classList.add("border-[#EADFD5]", "bg-[#F9F5F0]", "text-slate-600");
       });
-      btn.classList.remove("border-[#353d49]", "bg-[#1b2028]", "text-slate-300");
-      btn.classList.add("border-[#FF4F00]", "bg-[#FF4F00]/10", "text-[#FF4F00]");
+      btn.classList.remove("border-[#EADFD5]", "bg-[#F9F5F0]", "text-slate-600");
+      btn.classList.add("border-[#E8463A]", "bg-[#E8463A]/10", "text-[#D13A2F]");
     }
 
     function selectFault(faultName, btn) {
       selectedFault = faultName;
       document.querySelectorAll(".fault-chip").forEach(b => {
-        b.classList.remove("border-[#FF4F00]", "bg-[#FF4F00]/10", "text-[#FF4F00]");
-        b.classList.add("border-[#353d49]", "bg-[#1b2028]", "text-slate-300");
+        b.classList.remove("border-[#E8463A]", "bg-[#E8463A]/10", "text-[#D13A2F]");
+        b.classList.add("border-[#EADFD5]", "bg-[#F9F5F0]", "text-slate-600");
       });
-      btn.classList.remove("border-[#353d49]", "bg-[#1b2028]", "text-slate-300");
-      btn.classList.add("border-[#FF4F00]", "bg-[#FF4F00]/10", "text-[#FF4F00]");
+      btn.classList.remove("border-[#EADFD5]", "bg-[#F9F5F0]", "text-slate-600");
+      btn.classList.add("border-[#E8463A]", "bg-[#E8463A]/10", "text-[#D13A2F]");
     }
 
     // SUBMIT OCORRÊNCIA / FORMULÁRIO
@@ -1520,9 +1521,9 @@
       activeFilterStatus = status;
       document.querySelectorAll(".filter-tab-btn").forEach(btn => {
         if (btn.innerText.trim().toUpperCase() === status.toUpperCase() || (status === 'TODOS' && btn.innerText.trim() === 'Todos')) {
-          btn.className = "filter-tab-btn active bg-[#FF4F00]/20 text-[#FF4F00] border border-[#FF4F00]/40 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap";
+          btn.className = "filter-tab-btn active bg-[#E8463A]/20 text-[#D13A2F] border border-[#E8463A]/40 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap";
         } else {
-          btn.className = "filter-tab-btn bg-[#1b2028] text-slate-400 border border-[#353d49] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-white";
+          btn.className = "filter-tab-btn bg-[#F9F5F0] text-slate-500 border border-[#EADFD5] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-[#231F1C]";
         }
       });
       renderOccurrences();
@@ -1560,9 +1561,9 @@
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="bg-[#282e38] border border-[#353d49] rounded-2xl p-8 text-center space-y-2">
+          <div class="bg-[#FFFFFF] border border-[#EADFD5] rounded-2xl p-8 text-center space-y-2">
             <i data-lucide="user-x" class="w-10 h-10 text-slate-600 mx-auto"></i>
-            <p class="text-sm font-semibold text-slate-300">Nenhuma ocorrência encontrada em seu histórico.</p>
+            <p class="text-sm font-semibold text-slate-600">Nenhuma ocorrência encontrada em seu histórico.</p>
             <p class="text-xs text-slate-500">Envie uma nova solicitação na aba "Reportar" e ela aparecerá aqui instantaneamente.</p>
           </div>
         `;
@@ -1571,13 +1572,13 @@
       }
 
       container.innerHTML = filtered.map(occ => {
-        let badgeClass = "bg-rose-500/10 text-rose-400 border-rose-500/30";
+        let badgeClass = "bg-rose-500/10 text-rose-600 border-rose-500/30";
         let statusDot = "bg-rose-500";
         if (occ.status === "Em Atendimento") {
-          badgeClass = "bg-amber-500/10 text-amber-400 border-amber-500/30";
+          badgeClass = "bg-amber-500/10 text-amber-600 border-amber-500/30";
           statusDot = "bg-amber-500";
         } else if (occ.status === "Resolvido") {
-          badgeClass = "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
+          badgeClass = "bg-emerald-500/10 text-emerald-600 border-emerald-500/30";
           statusDot = "bg-emerald-500";
         }
 
@@ -1590,15 +1591,15 @@
         const isOwner = occ.usuario && occ.usuario.toLowerCase().includes(myEmail);
 
         return `
-          <div class="bg-[#282e38] border border-[#353d49] rounded-2xl p-4 space-y-3.5 shadow-md hover:border-slate-600 transition-all">
+          <div class="bg-[#FFFFFF] border border-[#EADFD5] rounded-2xl p-4 space-y-3.5 shadow-md hover:border-slate-300 transition-all">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-mono font-bold text-[#FF4F00]">${occ.id}</span>
-                  <span class="text-[10px] text-slate-400">• ${occ.dataCriacao}</span>
+                  <span class="text-xs font-mono font-bold text-[#D13A2F]">${occ.id}</span>
+                  <span class="text-[10px] text-slate-500">• ${occ.dataCriacao}</span>
                 </div>
-                <h4 class="text-sm font-bold text-white mt-1">${occ.tipoAtivo}</h4>
-                <p class="text-[11px] text-slate-400">Por: <strong class="text-slate-200">${occ.usuario ? occ.usuario.split('(')[0] : 'Colaborador'}</strong></p>
+                <h4 class="text-sm font-bold text-[#231F1C] mt-1">${occ.tipoAtivo}</h4>
+                <p class="text-[11px] text-slate-500">Por: <strong class="text-slate-800">${occ.usuario ? occ.usuario.split('(')[0] : 'Colaborador'}</strong></p>
               </div>
               <div class="flex flex-col items-end gap-1">
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${badgeClass} flex items-center gap-1.5">
@@ -1608,55 +1609,55 @@
 
                 <!-- Botão de Apagar para Admin TI ou Criador -->
                 ${(isAdmin || isOwner) ? `
-                  <button onclick="deleteTicket('${occ.id}')" title="Apagar Solicitação" class="text-[10px] text-rose-400 hover:text-rose-300 hover:underline flex items-center gap-1 pt-0.5">
+                  <button onclick="deleteTicket('${occ.id}')" title="Apagar Solicitação" class="text-[10px] text-rose-600 hover:text-rose-800 hover:underline flex items-center gap-1 pt-0.5">
                     <i data-lucide="trash-2" class="w-3 h-3"></i> Apagar
                   </button>
                 ` : ''}
               </div>
             </div>
 
-            <div class="bg-[#1b2028] p-3 rounded-xl border border-[#353d49] space-y-2">
+            <div class="bg-[#F9F5F0] p-3 rounded-xl border border-[#EADFD5] space-y-2">
               <!-- Photos Horizontal Scroll Gallery -->
               ${occPhotos.length > 0 ? `
                 <div class="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar">
                   ${occPhotos.map(pUrl => `
                     <img src="${pUrl}" onclick="openImageViewer('${pUrl}')"
-                      class="w-16 h-16 rounded-lg object-cover cursor-pointer hover:opacity-80 border border-[#353d49] flex-shrink-0">
+                      class="w-16 h-16 rounded-lg object-cover cursor-pointer hover:opacity-80 border border-[#EADFD5] flex-shrink-0">
                   `).join("")}
                 </div>
               ` : ''}
 
               <div class="text-xs space-y-1">
-                <p class="font-semibold text-rose-400 flex items-center gap-1">
+                <p class="font-semibold text-rose-600 flex items-center gap-1">
                   <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> ${occ.problema}
                 </p>
-                <p class="text-slate-400 text-[11px] line-clamp-2">${occ.endereco}</p>
-                <div class="flex items-center gap-3 pt-1 text-[10px] text-slate-400">
-                  <span class="flex items-center gap-1"><i data-lucide="navigation" class="w-3 h-3 text-[#FF4F00]"></i> ${distKm.toFixed(1)} km daqui</span>
-                  ${occ.tecnicoResponsavel ? `<span class="flex items-center gap-1 text-amber-400"><i data-lucide="user-check" class="w-3 h-3"></i> Técnico: ${occ.tecnicoResponsavel.split('(')[0]}</span>` : ''}
+                <p class="text-slate-500 text-[11px] line-clamp-2">${occ.endereco}</p>
+                <div class="flex items-center gap-3 pt-1 text-[10px] text-slate-500">
+                  <span class="flex items-center gap-1"><i data-lucide="navigation" class="w-3 h-3 text-[#D13A2F]"></i> ${distKm.toFixed(1)} km daqui</span>
+                  ${occ.tecnicoResponsavel ? `<span class="flex items-center gap-1 text-amber-600"><i data-lucide="user-check" class="w-3 h-3"></i> Técnico: ${occ.tecnicoResponsavel.split('(')[0]}</span>` : ''}
                 </div>
               </div>
             </div>
 
             ${occ.observacoesTecnicas ? `
-              <div class="bg-[#1b2028] border border-[#353d49] p-2.5 rounded-xl text-xs space-y-1">
-                <p class="text-slate-300 font-medium flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5 text-[#FF4F00]"></i> Detalhes / Observações:</p>
-                <p class="text-slate-300 text-[11px] whitespace-pre-wrap">${occ.observacoesTecnicas}</p>
+              <div class="bg-[#F9F5F0] border border-[#EADFD5] p-2.5 rounded-xl text-xs space-y-1">
+                <p class="text-slate-600 font-medium flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5 text-[#D13A2F]"></i> Detalhes / Observações:</p>
+                <p class="text-slate-600 text-[11px] whitespace-pre-wrap">${occ.observacoesTecnicas}</p>
               </div>
             ` : ''}
 
             <!-- Card Actions -->
-            <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#353d49]">
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#EADFD5]">
               
               <div class="flex items-center gap-2">
-                <a href="${mapsUrl}" target="_blank" class="bg-[#1b2028] hover:bg-slate-800 text-slate-300 text-xs px-2.5 py-2 rounded-xl border border-[#353d49] flex items-center gap-1 font-medium transition-all">
-                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#FF4F00]"></i> Mapa
+                <a href="${mapsUrl}" target="_blank" class="bg-[#F9F5F0] hover:bg-[#F3ECE5] text-slate-600 text-xs px-2.5 py-2 rounded-xl border border-[#EADFD5] flex items-center gap-1 font-medium transition-all">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#D13A2F]"></i> Mapa
                 </a>
 
                 <!-- Chat Button -->
-                <button onclick="openModalChat('${occ.id}')" class="bg-[#1b2028] hover:bg-slate-800 text-slate-200 text-xs px-2.5 py-2 rounded-xl border border-[#353d49] flex items-center gap-1 font-medium transition-all relative">
-                  <i data-lucide="message-square" class="w-3.5 h-3.5 text-[#FF4F00]"></i> Chat
-                  ${msgCount > 0 ? `<span class="bg-[#FF4F00] text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full">${msgCount}</span>` : ''}
+                <button onclick="openModalChat('${occ.id}')" class="bg-[#F9F5F0] hover:bg-[#F3ECE5] text-slate-800 text-xs px-2.5 py-2 rounded-xl border border-[#EADFD5] flex items-center gap-1 font-medium transition-all relative">
+                  <i data-lucide="message-square" class="w-3.5 h-3.5 text-[#D13A2F]"></i> Chat
+                  ${msgCount > 0 ? `<span class="bg-[#E8463A] text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full">${msgCount}</span>` : ''}
                 </button>
               </div>
 
@@ -1752,8 +1753,8 @@
         const isMe = currentUser && m.email === currentUser.email;
         const isTech = m.perfil === "tecnico";
         
-        const bubbleBg = isMe ? "bg-[#FF4F00] text-white ml-auto" : "bg-[#282e38] text-slate-100 mr-auto border border-[#353d49]";
-        const badge = isTech ? `<span class="bg-amber-500/20 text-amber-300 text-[9px] px-1.5 py-0.2 rounded font-semibold border border-amber-500/30">Técnico</span>` : `<span class="bg-blue-500/20 text-blue-300 text-[9px] px-1.5 py-0.2 rounded font-semibold border border-blue-500/30">Reportador</span>`;
+        const bubbleBg = isMe ? "bg-[#E8463A] text-white ml-auto" : "bg-[#FFFFFF] text-[#231F1C] mr-auto border border-[#EADFD5]";
+        const badge = isTech ? `<span class="bg-amber-500/20 text-amber-700 text-[9px] px-1.5 py-0.2 rounded font-semibold border border-amber-500/30">Técnico</span>` : `<span class="bg-blue-500/20 text-blue-700 text-[9px] px-1.5 py-0.2 rounded font-semibold border border-blue-500/30">Reportador</span>`;
 
         return `
           <div class="max-w-[85%] rounded-2xl p-3 space-y-1 ${bubbleBg} shadow-sm">
