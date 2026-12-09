@@ -41,7 +41,11 @@ function doGet(e) {
     const sheet = getTargetSheet();
     if (!sheet) return jsonOut({ status: "error", message: "Planilha não encontrada" });
 
-    const rows = sheet.getDataRange().getValues().slice(1);
+    // Com ?email=..., devolve só as ocorrências dessa pessoa (histórico em qualquer aparelho).
+    const email = String((e && e.parameter && e.parameter.email) || "").trim().toLowerCase();
+    let rows = sheet.getDataRange().getValues().slice(1);
+    if (email) rows = rows.filter(r => String(r[2]).toLowerCase().indexOf(email) !== -1);
+
     const ocorrencias = rows.map(r => ({
       id: r[0],
       dataCriacao: r[1],
@@ -52,6 +56,7 @@ function doGet(e) {
       latitude: r[6],
       longitude: r[7],
       fotoProblemaUrl: r[8],
+      fotos: String(r[8] || "").split(/\s+/).filter(u => /^https?:/.test(u)),
       status: r[9],
       tecnicoResponsavel: r[10],
       fotoResolucaoUrl: r[11],
