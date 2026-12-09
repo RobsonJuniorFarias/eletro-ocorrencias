@@ -70,64 +70,83 @@
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="toastContainer" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 space-y-2 pointer-events-none"></div>
 
-  <!-- SSO LOGIN MODAL (GOOGLE IDENTITY GATEKEEPER) -->
-  <div id="ssoLoginModal" class="fixed inset-0 z-50 bg-[#F9F5F0]/95 backdrop-blur-xl flex items-center justify-center p-4">
-    <div class="bg-[#FFFFFF] border border-[#EADFD5] rounded-3xl max-w-md w-full p-6 space-y-6 shadow-xl shadow-[#E8463A]/10 relative overflow-hidden">
-      
-      <!-- Top Decorative Glow -->
-      <div class="absolute -top-12 -left-12 w-32 h-32 bg-[#E8463A]/20 rounded-full blur-3xl"></div>
-      <div class="absolute -top-12 -right-12 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl"></div>
+  <!-- TELA DE LOGIN (PÁGINA INTEIRA) -->
+  <div id="ssoLoginModal" class="fixed inset-0 z-50 bg-[#F9F5F0] overflow-y-auto">
+    <div class="min-h-full flex flex-col lg:flex-row">
 
-      <!-- Header -->
-      <div class="text-center space-y-3 relative z-10">
-        <div class="flex items-center justify-center py-2">
-          <img src="https://www.eletromidia.com.br/logos/logo-eletromidia.svg" alt="Eletromidia" class="h-9 w-auto logo-orange">
+      <!-- Painel da marca -->
+      <div class="relative overflow-hidden bg-gradient-to-br from-[#E8463A] via-[#EF6131] to-[#F49831] text-white px-6 pt-10 pb-16 lg:pb-10 lg:w-1/2 lg:p-14 flex flex-col gap-10 lg:justify-between">
+        <div class="absolute -right-24 -top-24 w-80 h-80 rounded-[64px] border-2 border-white/20 rotate-12"></div>
+        <div class="absolute -right-10 top-40 w-72 h-72 rounded-[56px] border-2 border-white/15 rotate-12"></div>
+        <div class="absolute -left-20 -bottom-24 w-72 h-72 rounded-full bg-white/10"></div>
+
+        <img src="https://www.eletromidia.com.br/logos/logo-eletromidia.svg" alt="Eletromidia" class="relative h-8 w-auto self-start brightness-0 invert">
+
+        <div class="relative space-y-4 max-w-md">
+          <h1 class="text-4xl lg:text-5xl font-extrabold leading-[1.05] tracking-tight">Ocorrências de campo</h1>
+          <p class="text-base lg:text-lg text-white/90 leading-relaxed">Registre um problema em uma tela ou mobiliário em segundos, direto do celular, com foto e localização.</p>
+          <ul class="hidden sm:grid gap-3 pt-2 text-sm font-medium">
+            <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center"><i data-lucide="camera" class="w-4 h-4"></i></span> Fotos enviadas direto para o Google Chat</li>
+            <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center"><i data-lucide="map-pin" class="w-4 h-4"></i></span> Endereço preenchido pelo GPS</li>
+            <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center"><i data-lucide="history" class="w-4 h-4"></i></span> Seu histórico em qualquer aparelho</li>
+          </ul>
         </div>
-        <p class="text-xs text-slate-600 font-semibold tracking-wide uppercase">Gestão & Ocorrências de Campo</p>
-        <p class="text-xs text-slate-500">Acesso restrito para colaboradores e técnicos autorizados.</p>
+
+        <p class="relative hidden lg:block text-xs text-white/80">Eletromidia · Aqui ads</p>
       </div>
 
-      <!-- Google Sign-In Container -->
-      <div class="space-y-4 relative z-10 text-center">
-        
-        <div class="p-4 bg-[#F9F5F0] border border-[#EADFD5] rounded-2xl space-y-3">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Autenticação Corporativa SSO</label>
-          
-          <!-- Official Google Button Render Target -->
-          <div id="googleBtnWrapper" class="flex justify-center my-2"></div>
-
-          <!-- Fallback Quick Google SSO Button (Instant Demo) -->
-          <button type="button" onclick="simulateGoogleLogin()"
-            class="w-full py-3 px-4 bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2.5 transition-all">
-            <svg class="w-4 h-4" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-            </svg>
-            Entrar com Conta do Google
-          </button>
-        </div>
-
-        <!-- Allowed Domains List -->
-        <div class="text-[11px] text-slate-500 space-y-1.5 text-left">
-          <p class="font-medium text-slate-600">Apenas e-mails dos domínios corporativos:</p>
-          <div class="flex flex-wrap gap-1">
-            <span class="px-2 py-0.5 rounded-md bg-[#F9F5F0] border border-[#EADFD5] text-[#D13A2F] font-mono">@aqui.globo</span>
-            <span class="px-2 py-0.5 rounded-md bg-[#F9F5F0] border border-[#EADFD5] text-[#D13A2F] font-mono">@eletromidia.com.br</span>
-            <span class="px-2 py-0.5 rounded-md bg-[#F9F5F0] border border-[#EADFD5] text-[#D13A2F] font-mono">@4yousee.com.br</span>
-            <span class="px-2 py-0.5 rounded-md bg-[#F9F5F0] border border-[#EADFD5] text-[#D13A2F] font-mono">@redeeletromidia.com.br</span>
+      <!-- Formulário de acesso -->
+      <div class="relative flex-1 -mt-8 lg:mt-0 bg-[#FFFFFF] lg:bg-[#F9F5F0] rounded-t-[28px] lg:rounded-none flex items-start lg:items-center justify-center px-6 py-10">
+        <div class="w-full max-w-sm space-y-7">
+          <div class="space-y-2">
+            <h2 class="text-2xl font-extrabold text-[#231F1C]">Entrar</h2>
+            <p class="text-sm text-slate-600">Use sua conta Google corporativa para continuar.</p>
           </div>
-          <p class="text-[10px] text-amber-600 pt-1">💡 Dica Admin: Use <strong class="underline font-mono">ti@eletromidia.com.br</strong> para gerenciar e apagar chamados.</p>
-        </div>
 
-        <div id="ssoErrorMsg" class="hidden text-xs text-rose-600 bg-rose-500/10 border border-rose-500/20 p-3 rounded-xl font-medium flex items-center gap-1.5 text-left">
-          <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
-          <span id="ssoErrorText">E-mail não autorizado.</span>
-        </div>
+          <div id="googleBtnWrapper" class="hidden justify-center"></div>
 
+          <button type="button" onclick="openAccountChooser()"
+            class="w-full h-14 px-5 bg-[#FFFFFF] hover:bg-[#F9F5F0] border-2 border-[#EADFD5] hover:border-[#E8463A]/50 text-[#231F1C] font-bold text-sm rounded-2xl flex items-center justify-center gap-3 transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-[#E8463A]/25">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+            Continuar com o Google
+          </button>
+
+          <div id="ssoErrorMsg" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-500/30 p-3 rounded-xl font-medium flex items-start gap-2 text-left">
+            <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
+            <span id="ssoErrorText">E-mail não autorizado.</span>
+          </div>
+
+          <div class="flex items-start gap-3 text-xs text-slate-600 bg-[#F9F5F0] lg:bg-[#FFFFFF] border border-[#EADFD5] rounded-2xl p-4">
+            <i data-lucide="shield-check" class="w-5 h-5 text-[#D13A2F] flex-shrink-0"></i>
+            <p>Acesso exclusivo para e-mails <strong>@eletromidia.com.br</strong>, <strong>@aqui.globo</strong>, <strong>@4yousee.com.br</strong> e <strong>@redeeletromidia.com.br</strong>.</p>
+          </div>
+        </div>
       </div>
 
+    </div>
+  </div>
+
+  <!-- SELETOR DE CONTA (SIMULAÇÃO DO LOGIN GOOGLE) -->
+  <div id="accountChooser" class="fixed inset-0 z-[60] hidden bg-black/40 backdrop-blur-sm items-end sm:items-center justify-center sm:p-4" onclick="if(event.target===this)closeAccountChooser()">
+    <div role="dialog" aria-modal="true" aria-labelledby="accountChooserTitle" class="bg-[#FFFFFF] w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center gap-2 text-xs text-slate-600"><svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg> Fazer login com o Google</div>
+      <div class="space-y-1">
+        <h3 id="accountChooserTitle" class="text-xl font-extrabold text-[#231F1C]">Escolha uma conta</h3>
+        <p class="text-sm text-slate-600">para continuar no Eletromidia Ocorrências</p>
+      </div>
+
+      <div id="knownAccounts" class="hidden border border-[#EADFD5] rounded-2xl divide-y divide-[#EADFD5] overflow-hidden"></div>
+
+      <form id="accountForm" onsubmit="submitAccountEmail(event)" class="space-y-3" novalidate>
+        <label for="accountEmailInput" id="accountEmailLabel" class="block text-sm font-semibold text-slate-800">E-mail corporativo</label>
+        <input id="accountEmailInput" type="email" inputmode="email" autocomplete="email" placeholder="nome.sobrenome@eletromidia.com.br"
+          class="w-full h-12 bg-[#F9F5F0] border border-[#EADFD5] rounded-xl px-4 text-base text-[#231F1C] placeholder-slate-400 focus:outline-none focus:border-[#E8463A] focus:ring-4 focus:ring-[#E8463A]/15">
+        <p id="accountError" class="hidden text-xs font-medium text-rose-700"></p>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAccountChooser()" class="h-11 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:bg-[#F3ECE5]">Cancelar</button>
+          <button type="submit" class="h-11 px-6 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#E8463A] to-[#F49831] hover:brightness-95">Próximo</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -150,16 +169,10 @@
 
     <!-- User Profile, Cloud Config & Logout -->
     <div class="flex items-center space-x-2">
-      <!-- Cloud Sync Button -->
-      <button onclick="openCloudConfigModal()" title="Configurar Conexão Cloud DB / Docker" class="bg-[#F9F5F0] hover:bg-[#F3ECE5] border border-[#EADFD5] text-cyan-600 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1">
-        <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
-        <span class="hidden sm:inline">Nuvem DB</span>
-      </button>
-
-      <div id="userAvatarWrapper" class="hidden flex items-center gap-2 bg-[#F9F5F0] border border-[#EADFD5] px-2 py-1 rounded-xl">
+      <button type="button" id="userAvatarWrapper" onclick="switchTab('profile')" title="Meu perfil" class="hidden flex items-center gap-2 bg-[#F9F5F0] hover:bg-[#F3ECE5] border border-[#EADFD5] px-2 py-1 rounded-xl">
         <img id="userAvatarImg" src="" class="w-6 h-6 rounded-full object-cover">
         <span id="userNameHeader" class="text-xs font-semibold text-slate-800 hidden sm:inline"></span>
-      </div>
+      </button>
       
       <button onclick="handleLogout()" title="Sair do SSO" class="bg-[#F9F5F0] hover:bg-[#F3ECE5] border border-[#EADFD5] text-slate-600 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1">
         <i data-lucide="log-out" class="w-3.5 h-3.5 text-rose-600"></i>
@@ -333,9 +346,6 @@
             <button type="button" onclick="selectAsset('Totem Aeroporto/Shopping', this)" class="asset-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-[#E8463A]/50 text-slate-600 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-blue-400"></span> Totem Aeroporto
             </button>
-            <button type="button" onclick="selectAsset('Solicitação de Desligamento / G&G', this)" class="asset-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-[#E8463A]/50 text-slate-600 text-xs py-2.5 px-3 rounded-xl text-left font-medium transition-all flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-rose-400"></span> Desligamento G&G
-            </button>
           </div>
         </div>
 
@@ -357,9 +367,6 @@
             </button>
             <button type="button" onclick="selectFault('Falha Elétrica/Fiação', this)" class="fault-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-[#E8463A]/50 text-slate-600 text-xs py-2 px-3 rounded-xl font-medium transition-all">
               ⚡ Falha Elétrica
-            </button>
-            <button type="button" onclick="selectFault('Desligamento Voluntário', this)" class="fault-chip border border-[#EADFD5] bg-[#F9F5F0] hover:border-blue-500/50 text-slate-600 text-xs py-2 px-3 rounded-xl font-medium transition-all">
-              📋 Desligamento Voluntário
             </button>
           </div>
         </div>
@@ -391,57 +398,36 @@
       <!-- Section Header Banner -->
       <div class="bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#FFFFFF] p-4 rounded-2xl border border-[#EADFD5] shadow-md flex items-center justify-between">
         <h2 class="text-sm font-bold text-[#231F1C] flex items-center gap-2">
-          <i data-lucide="user-check" class="w-5 h-5 text-[#D13A2F]"></i>
+          <i data-lucide="history" class="w-5 h-5 text-[#D13A2F]"></i>
           Minhas Ocorrências
         </h2>
-        <span class="text-xs text-slate-500 font-medium">Histórico Registrado</span>
+        <span class="text-xs text-slate-500 font-medium">Tratadas pelo Google Chat</span>
       </div>
 
-      <!-- Stats Header -->
-      <div class="grid grid-cols-3 gap-3">
-        <div class="bg-[#FFFFFF] p-3.5 rounded-2xl border border-[#EADFD5] shadow-sm text-center">
-          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Abertos</p>
-          <p id="statOpen" class="text-2xl font-black text-rose-600 mt-0.5">0</p>
+      <!-- Resumo + sincronização -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-[#FFFFFF] p-3.5 rounded-2xl border border-[#EADFD5] shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500">Enviadas por você</p>
+          <p id="statTotal" class="text-2xl font-black text-[#D13A2F] mt-0.5">0</p>
         </div>
-        <div class="bg-[#FFFFFF] p-3.5 rounded-2xl border border-[#EADFD5] shadow-sm text-center">
-          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Em Atendimento</p>
-          <p id="statInProg" class="text-2xl font-black text-amber-600 mt-0.5">0</p>
-        </div>
-        <div class="bg-[#FFFFFF] p-3.5 rounded-2xl border border-[#EADFD5] shadow-sm text-center">
-          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Resolvidos</p>
-          <p id="statResolved" class="text-2xl font-black text-emerald-600 mt-0.5">0</p>
+        <div class="bg-[#FFFFFF] p-3.5 rounded-2xl border border-[#EADFD5] shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500">Neste mês</p>
+          <p id="statMonth" class="text-2xl font-black text-[#231F1C] mt-0.5">0</p>
         </div>
       </div>
+      <p class="text-[11px] text-slate-500 flex items-center gap-1.5 -mt-2"><i data-lucide="cloud" class="w-3.5 h-3.5 text-[#D13A2F]"></i> <span class="sync-status-text">Sincronizando com a planilha...</span></p>
 
-      <!-- Search & Filters -->
-      <div class="bg-[#FFFFFF] p-3.5 rounded-2xl border border-[#EADFD5] shadow-sm space-y-3">
-        <div class="relative">
+      <!-- Busca -->
+      <div class="bg-[#FFFFFF] p-3.5 rounded-2xl border border-[#EADFD5] shadow-sm flex items-center gap-2">
+        <div class="relative flex-1">
           <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3"></i>
-          <input type="text" id="techSearchInput" oninput="renderOccurrences()" placeholder="Buscar por ID, ativo, nome ou local..."
+          <input type="text" id="techSearchInput" oninput="renderOccurrences()" placeholder="Buscar por ID, ativo, problema ou local..."
             class="w-full bg-[#F9F5F0] border border-[#EADFD5] rounded-xl pl-10 pr-3 py-2 text-xs text-[#231F1C] placeholder-slate-400 focus:outline-none focus:border-[#E8463A]">
         </div>
-
-        <div class="flex items-center justify-between gap-2 overflow-x-auto hide-scrollbar pb-1">
-          <div class="flex items-center gap-1.5">
-            <button onclick="setFilterStatus('TODOS')" class="filter-tab-btn active bg-[#E8463A]/20 text-[#D13A2F] border border-[#E8463A]/40 text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap">
-              Todos
-            </button>
-            <button onclick="setFilterStatus('Aberto')" class="filter-tab-btn bg-[#F9F5F0] text-slate-500 border border-[#EADFD5] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-[#231F1C]">
-              Abertos
-            </button>
-            <button onclick="setFilterStatus('Em Atendimento')" class="filter-tab-btn bg-[#F9F5F0] text-slate-500 border border-[#EADFD5] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-[#231F1C]">
-              Em Atendimento
-            </button>
-            <button onclick="setFilterStatus('Resolvido')" class="filter-tab-btn bg-[#F9F5F0] text-slate-500 border border-[#EADFD5] text-xs px-3 py-1.5 rounded-lg font-medium whitespace-nowrap hover:text-[#231F1C]">
-              Resolvidos
-            </button>
-          </div>
-
-          <button onclick="sortByProximity()" class="bg-[#F9F5F0] hover:bg-[#F3ECE5] text-slate-800 text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 whitespace-nowrap border border-[#EADFD5]">
-            <i data-lucide="navigation-2" class="w-3.5 h-3.5 text-[#D13A2F]"></i>
-            Proximidade
-          </button>
-        </div>
+        <button onclick="sortByProximity()" class="bg-[#F9F5F0] hover:bg-[#F3ECE5] text-slate-800 text-xs px-2.5 py-2 rounded-xl flex items-center gap-1 whitespace-nowrap border border-[#EADFD5]">
+          <i data-lucide="navigation-2" class="w-3.5 h-3.5 text-[#D13A2F]"></i>
+          Perto
+        </button>
       </div>
 
       <!-- Occurrence Queue List -->
@@ -510,6 +496,84 @@
 
     </section>
 
+    <!-- MÓDULO 4: PERFIL -->
+    <section id="moduleProfile" class="space-y-5 hidden pb-28">
+      <div class="bg-[#FFFFFF] p-4 rounded-2xl border border-[#EADFD5] shadow-md">
+        <h2 class="text-base font-bold text-[#231F1C] flex items-center gap-2">
+          <i data-lucide="user-round" class="w-5 h-5 text-[#D13A2F]"></i>
+          Meu perfil
+        </h2>
+        <p class="text-xs text-slate-500 mt-1">Essas informações aparecem nas ocorrências que você envia.</p>
+      </div>
+
+      <div class="bg-[#FFFFFF] p-5 rounded-2xl border border-[#EADFD5] shadow-sm flex flex-col items-center text-center gap-3">
+        <div class="relative">
+          <img id="profilePhotoPreview" src="" alt="Sua foto" class="w-28 h-28 rounded-full object-cover border-4 border-[#FFFFFF] shadow-lg bg-[#F3ECE5]">
+          <label for="profilePhotoInput" title="Trocar foto" class="absolute bottom-0 right-0 w-10 h-10 rounded-full bg-gradient-to-r from-[#E8463A] to-[#F49831] text-white flex items-center justify-center shadow-md cursor-pointer hover:brightness-95">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span class="sr-only">Trocar foto</span>
+          </label>
+          <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" onchange="handleProfilePhoto(event)">
+        </div>
+        <div>
+          <p id="profileNameDisplay" class="text-lg font-extrabold text-[#231F1C]"></p>
+          <p id="profileEmailDisplay" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" id="profileRemovePhotoBtn" onclick="removeProfilePhoto()" class="hidden text-xs font-semibold text-rose-700 hover:underline">Remover foto</button>
+      </div>
+
+      <form onsubmit="saveProfile(event)" class="bg-[#FFFFFF] p-5 rounded-2xl border border-[#EADFD5] shadow-sm space-y-4">
+        <div class="space-y-1.5">
+          <label for="profileNameInput" class="block text-xs font-semibold text-slate-600">Nome de exibição</label>
+          <input id="profileNameInput" type="text" autocomplete="name" required class="w-full h-11 bg-[#F9F5F0] border border-[#EADFD5] rounded-xl px-3.5 text-base text-[#231F1C] focus:outline-none focus:border-[#E8463A]">
+        </div>
+        <div class="space-y-1.5">
+          <label for="profileRoleInput" class="block text-xs font-semibold text-slate-600">Área</label>
+          <select id="profileRoleInput" class="w-full h-11 bg-[#F9F5F0] border border-[#EADFD5] rounded-xl px-3 text-base text-[#231F1C] focus:outline-none focus:border-[#E8463A]">
+            <option value="">Selecione</option>
+            <option>Operações</option>
+            <option>Técnico de campo</option>
+            <option>Comercial</option>
+            <option>Marketing</option>
+            <option>Atendimento</option>
+            <option>TI</option>
+            <option>Outra</option>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label for="profilePhoneInput" class="block text-xs font-semibold text-slate-600">WhatsApp</label>
+          <input id="profilePhoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" class="w-full h-11 bg-[#F9F5F0] border border-[#EADFD5] rounded-xl px-3.5 text-base text-[#231F1C] placeholder-slate-400 focus:outline-none focus:border-[#E8463A]">
+        </div>
+        <div class="space-y-1.5">
+          <label for="profileRegionInput" class="block text-xs font-semibold text-slate-600">Região de atuação</label>
+          <input id="profileRegionInput" type="text" placeholder="Ex.: Zona Sul de São Paulo" class="w-full h-11 bg-[#F9F5F0] border border-[#EADFD5] rounded-xl px-3.5 text-base text-[#231F1C] placeholder-slate-400 focus:outline-none focus:border-[#E8463A]">
+        </div>
+        <button type="submit" class="w-full h-12 bg-gradient-to-r from-[#E8463A] to-[#F49831] hover:brightness-95 text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2">
+          <i data-lucide="save" class="w-4 h-4"></i> Salvar perfil
+        </button>
+      </form>
+
+      <div class="bg-[#FFFFFF] p-5 rounded-2xl border border-[#EADFD5] shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-[#231F1C] flex items-center gap-2"><i data-lucide="cloud" class="w-4 h-4 text-[#D13A2F]"></i> Histórico na nuvem</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Suas ocorrências ficam salvas na planilha da empresa e aparecem em qualquer aparelho em que você entrar com este e-mail.</p>
+        <div class="flex items-center justify-between gap-2">
+          <span class="sync-status-text text-xs text-slate-500">Sincronizando...</span>
+          <button type="button" onclick="fetchBackendOccurrences(true)" class="text-xs font-semibold text-[#D13A2F] bg-[#E8463A]/10 hover:bg-[#E8463A]/20 px-3 py-2 rounded-lg flex items-center gap-1.5"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sincronizar agora</button>
+        </div>
+        <details class="pt-1 text-xs">
+          <summary class="cursor-pointer text-slate-500 font-semibold">Avançado: endereço do servidor</summary>
+          <div class="pt-3 space-y-2">
+            <input type="url" id="cloudApiUrlInput" class="w-full bg-[#F9F5F0] border border-[#EADFD5] rounded-xl px-3 py-2.5 text-xs text-[#231F1C] font-mono focus:outline-none focus:border-[#E8463A]">
+            <button type="button" onclick="saveCloudConfig()" class="w-full py-2.5 bg-[#F9F5F0] hover:bg-[#F3ECE5] border border-[#EADFD5] text-slate-800 font-semibold text-xs rounded-xl">Salvar endereço</button>
+          </div>
+        </details>
+      </div>
+
+      <button type="button" onclick="handleLogout()" class="w-full h-12 bg-[#FFFFFF] hover:bg-rose-50 border border-[#EADFD5] text-rose-700 font-bold text-sm rounded-xl flex items-center justify-center gap-2">
+        <i data-lucide="log-out" class="w-4 h-4"></i> Sair da conta
+      </button>
+    </section>
+
   </main>
 
   <!-- BOTTOM NAVIGATION BAR -->
@@ -529,39 +593,11 @@
       <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
       <span class="text-[11px]">Dashboard</span>
     </button>
+    <button onclick="switchTab('profile')" id="navProfileBtn" class="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800 transition-all">
+      <i data-lucide="user-round" class="w-5 h-5"></i>
+      <span class="text-[11px]">Perfil</span>
+    </button>
   </nav>
-
-  <!-- MODAL: CONFIGURAÇÃO DE BANCO DE DADOS EM NUVEM / DOCKER -->
-  <div id="modalCloudConfig" class="fixed inset-0 z-50 bg-[#F9F5F0]/90 backdrop-blur-md flex items-center justify-center p-4 hidden">
-    <div class="bg-[#FFFFFF] border border-[#EADFD5] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-xl shadow-[#E8463A]/10">
-      <div class="flex items-center justify-between border-b border-[#EADFD5] pb-3">
-        <h3 class="text-base font-bold text-[#231F1C] flex items-center gap-2">
-          <i data-lucide="cloud" class="w-5 h-5 text-cyan-600"></i>
-          Conexão Cloud DB / Docker
-        </h3>
-        <button onclick="closeCloudConfigModal()" class="text-slate-500 hover:text-[#231F1C] p-1">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
-        <div class="p-3 bg-[#F9F5F0] border border-[#EADFD5] rounded-xl space-y-1">
-          <p class="font-bold text-cyan-600 flex items-center gap-1"><i data-lucide="info" class="w-4 h-4"></i> Como conectar ao Docker ou Google Apps Script?</p>
-          <p class="text-[11px] text-slate-500">Se estiver rodando o Docker localmente, insira <strong class="text-[#231F1C] font-mono">http://localhost:3000/api/ocorrencias</strong>. Se usar Google Sheets, cole a URL do script web.</p>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">URL da API / Docker Backend / Google Apps Script</label>
-          <input type="url" id="cloudApiUrlInput" placeholder="http://localhost:3000/api/ocorrencias"
-            class="w-full bg-[#F9F5F0] border border-[#EADFD5] rounded-xl px-3 py-2.5 text-xs text-[#231F1C] placeholder-slate-400 focus:outline-none focus:border-cyan-400 font-mono">
-        </div>
-
-        <button onclick="saveCloudConfig()" class="w-full py-3 bg-gradient-to-r from-[#E8463A] to-[#F49831] hover:brightness-95 text-white font-bold text-xs rounded-xl shadow-lg flex items-center justify-center gap-1.5">
-          <i data-lucide="save" class="w-4 h-4"></i> Salvar e Testar Conexão
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- MODAL: CHAT DE COMUNICAÇÃO DIRETA TÉCNICO <-> REPORTADOR -->
   <div id="modalChat" class="fixed inset-0 z-50 bg-[#F9F5F0]/85 backdrop-blur-md flex items-center justify-center p-4 hidden">
@@ -670,7 +706,8 @@
     const ALLOWED_DOMAINS = ["aqui.globo", "eletromidia.com.br", "4yousee.com.br", "redeeletromidia.com.br"];
 
     // LISTA DE E-MAILS COM ADMIN PRIVILEGES (COMO TI)
-    const ADMIN_EMAILS = ["ti@eletromidia.com.br", "admin@eletromidia.com.br", "suporte@eletromidia.com.br"];
+    // Perfis de administrador desativados: o tratamento das ocorrências é feito pelo Google Chat.
+    const ADMIN_EMAILS = [];
 
     // BACKEND API URL
     let BACKEND_API_URL = localStorage.getItem("eletro_cloud_api_url") || "https://script.google.com/macros/s/AKfycbydfpVbWkbLbn0sx16BFdGPAW6p65UPiuLNNWzky1dtaLOXj79uoZLO5mqDzgA-A4Hn/exec";
@@ -744,8 +781,6 @@
         selectAssetByName("MUB Estático");
       } else if (lower.includes("totem") || lower.includes("aeroporto") || lower.includes("shopping")) {
         selectAssetByName("Totem Aeroporto/Shopping");
-      } else if (lower.includes("desligamento") || lower.includes("g&g")) {
-        selectAssetByName("Solicitação de Desligamento / G&G");
       } else {
         selectAssetByName("MUB Digital");
       }
@@ -759,8 +794,6 @@
         selectFaultByName("Vandalismo/Vidro Quebrado");
       } else if (lower.includes("fio") || lower.includes("fiação") || lower.includes("energia") || lower.includes("elétric") || lower.includes("disjuntor")) {
         selectFaultByName("Falha Elétrica/Fiação");
-      } else if (lower.includes("deslig")) {
-        selectFaultByName("Desligamento Voluntário");
       } else {
         selectFaultByName("Tela Apagada/Sem Sinal");
       }
@@ -821,7 +854,12 @@
         saveLocalOccurrences(false);
         renderOccurrences();
         renderDashboard();
+      } else if (tab === 'profile') {
+        profileMod.classList.remove("hidden");
+        navProfile.className = "flex flex-col items-center gap-1 text-[#D13A2F] font-bold transition-all";
+        renderProfile();
       }
+      window.scrollTo(0, 0);
     };
 
     // INICIALIZAÇÃO
@@ -838,9 +876,10 @@
       const dateInput = document.getElementById("dashDateFilter");
       if (dateInput) dateInput.value = todayIso;
 
+      fetchBackendOccurrences();
       setInterval(() => {
-        fetchBackendOccurrences();
-      }, 3000);
+        if (!document.hidden) fetchBackendOccurrences();
+      }, 30000);
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(err => console.log('SW error:', err));
@@ -1003,10 +1042,12 @@
     function initGoogleIdentity() {
       if (window.google && google.accounts) {
         try {
+          if (GOOGLE_CLIENT_ID.startsWith("SEU_")) return; // sem ID OAuth: usa o seletor de conta simulado
           google.accounts.id.initialize({
-            client_id: "SEU_CLIENT_ID_GOOGLE.apps.googleusercontent.com",
+            client_id: GOOGLE_CLIENT_ID,
             callback: handleGoogleCredentialResponse
           });
+          document.getElementById("googleBtnWrapper").classList.replace("hidden", "flex");
           google.accounts.id.renderButton(
             document.getElementById("googleBtnWrapper"),
             { theme: "outline", size: "large", text: "continue_with", shape: "pill", width: 280 }
@@ -1034,11 +1075,201 @@
       }
     }
 
-    function simulateGoogleLogin() {
-      const email = prompt("Digite seu e-mail corporativo do Google:\nExemplo: seu.nome@eletromidia.com.br ou ti@eletromidia.com.br", "");
-      if (!email) return;
-      const name = email.split("@")[0].replace(".", " ").replace(/\b\w/g, l => l.toUpperCase());
-      processSSOLogin(name, email, `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=E8463A&color=fff`);
+    // ID do cliente OAuth do Google. Enquanto estiver com "SEU_", o login usa o seletor de conta simulado.
+    const GOOGLE_CLIENT_ID = "SEU_CLIENT_ID_GOOGLE.apps.googleusercontent.com";
+
+    function escapeAttr(v) {
+      return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function initialsAvatar(name) {
+      const ini = String(name || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "?";
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8463A"/><stop offset="1" stop-color="#F49831"/></linearGradient></defs><rect width="96" height="96" rx="48" fill="url(#g)"/><text x="48" y="60" font-family="Arial,sans-serif" font-size="36" font-weight="700" fill="#fff" text-anchor="middle">${ini}</text></svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function nameFromEmail(email) {
+      return email.split("@")[0].split(/[._-]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(" ");
+    }
+
+    function getKnownAccounts() {
+      try { return JSON.parse(localStorage.getItem("eletro_known_accounts") || "[]"); } catch (e) { return []; }
+    }
+
+    function rememberAccount(email) {
+      const list = getKnownAccounts().filter(a => a !== email);
+      list.unshift(email);
+      try { localStorage.setItem("eletro_known_accounts", JSON.stringify(list.slice(0, 4))); } catch (e) {}
+    }
+
+    function openAccountChooser() {
+      const box = document.getElementById("knownAccounts");
+      const known = getKnownAccounts();
+      box.innerHTML = known.map((email, i) => {
+        const prof = getProfile(email);
+        const nome = prof.displayName || nameFromEmail(email);
+        return `<button type="button" data-i="${i}" class="known-account w-full flex items-center gap-3 p-3 text-left hover:bg-[#F9F5F0]">
+          <img src="${escapeAttr(prof.photo || initialsAvatar(nome))}" alt="" class="w-10 h-10 rounded-full object-cover">
+          <span class="min-w-0"><span class="block text-sm font-semibold text-[#231F1C] truncate">${escapeAttr(nome)}</span><span class="block text-xs text-slate-500 truncate">${escapeAttr(email)}</span></span>
+        </button>`;
+      }).join("");
+      box.classList.toggle("hidden", known.length === 0);
+      box.querySelectorAll(".known-account").forEach(btn => btn.addEventListener("click", () => {
+        const email = known[Number(btn.dataset.i)];
+        closeAccountChooser();
+        processSSOLogin(nameFromEmail(email), email, "");
+      }));
+      document.getElementById("accountEmailLabel").innerText = known.length ? "Usar outra conta" : "E-mail corporativo";
+      document.getElementById("accountError").classList.add("hidden");
+      document.getElementById("accountEmailInput").value = "";
+      const modal = document.getElementById("accountChooser");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => document.getElementById("accountEmailInput").focus(), 50);
+    }
+
+    function closeAccountChooser() {
+      const modal = document.getElementById("accountChooser");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function submitAccountEmail(event) {
+      event.preventDefault();
+      const email = document.getElementById("accountEmailInput").value.trim().toLowerCase();
+      const err = document.getElementById("accountError");
+      const domain = email.split("@")[1] || "";
+      let msg = "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) msg = "Digite um e-mail válido.";
+      else if (!ALLOWED_DOMAINS.includes(domain)) msg = `@${domain} não tem acesso. Use seu e-mail da Eletromidia, Aqui ads, 4YouSee ou Rede Eletromidia.`;
+      if (msg) {
+        err.innerText = msg;
+        err.classList.remove("hidden");
+        return;
+      }
+      closeAccountChooser();
+      processSSOLogin(nameFromEmail(email), email, "");
+    }
+
+    // Mantido para compatibilidade com chamadas antigas
+    function simulateGoogleLogin() { openAccountChooser(); }
+
+    // PERFIL DO USUÁRIO (salvo neste aparelho, por e-mail)
+    function getProfile(email) {
+      try { return JSON.parse(localStorage.getItem("eletro_profile_" + String(email || "").toLowerCase()) || "{}"); } catch (e) { return {}; }
+    }
+
+    function setProfile(email, data) {
+      try {
+        localStorage.setItem("eletro_profile_" + email.toLowerCase(), JSON.stringify(data));
+        return true;
+      } catch (e) {
+        showToast("Não foi possível salvar: o armazenamento do navegador está cheio.", "error");
+        return false;
+      }
+    }
+
+    function applyProfileToUser() {
+      if (!currentUser) return;
+      const prof = getProfile(currentUser.email);
+      if (prof.displayName) currentUser.name = prof.displayName;
+      currentUser.picture = prof.photo || currentUser.googlePicture || initialsAvatar(currentUser.name);
+    }
+
+    function renderProfile() {
+      if (!currentUser) return;
+      const prof = getProfile(currentUser.email);
+      document.getElementById("profilePhotoPreview").src = currentUser.picture;
+      document.getElementById("profileNameDisplay").innerText = currentUser.name;
+      document.getElementById("profileEmailDisplay").innerText = currentUser.email;
+      document.getElementById("profileNameInput").value = prof.displayName || currentUser.name;
+      document.getElementById("profileRoleInput").value = prof.role || "";
+      document.getElementById("profilePhoneInput").value = prof.phone || "";
+      document.getElementById("profileRegionInput").value = prof.region || "";
+      document.getElementById("profileRemovePhotoBtn").classList.toggle("hidden", !prof.photo);
+      document.getElementById("cloudApiUrlInput").value = BACKEND_API_URL;
+      updateSyncStatus();
+    }
+
+    function saveProfile(event) {
+      event.preventDefault();
+      const prof = getProfile(currentUser.email);
+      prof.displayName = document.getElementById("profileNameInput").value.trim() || nameFromEmail(currentUser.email);
+      prof.role = document.getElementById("profileRoleInput").value;
+      prof.phone = document.getElementById("profilePhoneInput").value.trim();
+      prof.region = document.getElementById("profileRegionInput").value.trim();
+      if (!setProfile(currentUser.email, prof)) return;
+      applyProfileToUser();
+      localStorage.setItem("eletro_sso_user", JSON.stringify(currentUser));
+      updateUserHeader();
+      renderProfile();
+      showToast("Perfil salvo!", "success");
+    }
+
+    function handleProfilePhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          // recorta no centro e reduz para 256x256, para caber no armazenamento do navegador
+          const size = 256, side = Math.min(img.width, img.height);
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = size;
+          canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+          const prof = getProfile(currentUser.email);
+          prof.photo = canvas.toDataURL("image/jpeg", 0.85);
+          if (!setProfile(currentUser.email, prof)) return;
+          applyProfileToUser();
+          localStorage.setItem("eletro_sso_user", JSON.stringify(currentUser));
+          updateUserHeader();
+          renderProfile();
+          showToast("Foto atualizada!", "success");
+        };
+        img.onerror = () => showToast("Não foi possível abrir essa imagem.", "error");
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeProfilePhoto() {
+      const prof = getProfile(currentUser.email);
+      delete prof.photo;
+      setProfile(currentUser.email, prof);
+      applyProfileToUser();
+      localStorage.setItem("eletro_sso_user", JSON.stringify(currentUser));
+      updateUserHeader();
+      renderProfile();
+    }
+
+    // SINCRONIZAÇÃO COM A PLANILHA
+    let lastSyncAt = null;
+    let lastSyncOk = null;
+    function updateSyncStatus() {
+      let txt = "Sincronizando com a planilha...";
+      if (lastSyncOk === true) txt = `Histórico sincronizado às ${lastSyncAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+      if (lastSyncOk === false) txt = "Sem conexão com a planilha: mostrando o que está salvo neste aparelho";
+      document.querySelectorAll(".sync-status-text").forEach(el => el.innerText = txt);
+    }
+
+    // A planilha pode devolver a data como texto "dd/mm/aaaa, hh:mm" ou como data ISO
+    function parseOccDate(v) {
+      const m = String(v || "").match(/(\d{2})\/(\d{2})\/(\d{4})(?:\D+(\d{2}):(\d{2}))?/);
+      if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0));
+      const d = new Date(v);
+      return isNaN(d) ? null : d;
+    }
+
+    function formatOccDate(v) {
+      const d = parseOccDate(v);
+      return d ? d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : String(v || "");
+    }
+
+    function normalizePhotos(occ) {
+      if (Array.isArray(occ.fotos) && occ.fotos.length) return occ.fotos.filter(Boolean);
+      return String(occ.fotoProblemaUrl || "").split(/\s+/).filter(u => /^(https?:|data:)/.test(u));
     }
 
     function processSSOLogin(name, email, picture) {
@@ -1046,19 +1277,22 @@
       const errorMsg = document.getElementById("ssoErrorMsg");
 
       if (!domain || !ALLOWED_DOMAINS.includes(domain.toLowerCase())) {
-        document.getElementById("ssoErrorText").innerText = `O e-mail '@${domain || 'inválido'}' não é um domínio corporativo autorizado. Domínios permitidos: @aqui.globo, @eletromidia.com.br, @4yousee.com.br e @redeeletromidia.com.br.`;
+        document.getElementById("ssoErrorText").innerText = `@${domain || "inválido"} não tem acesso. Use seu e-mail da Eletromidia, Aqui ads, 4YouSee ou Rede Eletromidia.`;
         errorMsg.classList.remove("hidden");
         return;
       }
 
       errorMsg.classList.add("hidden");
       const isAdmin = ADMIN_EMAILS.includes(email.toLowerCase());
-      currentUser = { name, email, domain: domain.toLowerCase(), picture: picture || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=E8463A&color=fff`, isAdmin };
+      email = email.toLowerCase();
+      currentUser = { name, email, domain: domain.toLowerCase(), googlePicture: picture || "", picture: "", isAdmin };
+      applyProfileToUser();
       localStorage.setItem("eletro_sso_user", JSON.stringify(currentUser));
+      rememberAccount(email);
       
       document.getElementById("ssoLoginModal").classList.add("hidden");
       updateUserHeader();
-      showToast(`Bem-vindo(a), ${currentUser.name}! ${isAdmin ? '(Modo Administrador TI Ativo)' : ''}`, "success");
+      showToast(`Bem-vindo(a), ${currentUser.name}!`, "success");
       fetchBackendOccurrences();
     }
 
@@ -1066,7 +1300,7 @@
       if (!currentUser) return;
       document.getElementById("headerUserBadge").innerText = `${currentUser.email}`;
       document.getElementById("userNameHeader").innerText = currentUser.name;
-      document.getElementById("userAvatarImg").src = currentUser.picture;
+      document.getElementById("userAvatarImg").src = currentUser.picture || initialsAvatar(currentUser.name);
       document.getElementById("userAvatarWrapper").classList.remove("hidden");
 
       if (currentUser.isAdmin) {
@@ -1081,6 +1315,7 @@
       if (stored) {
         try {
           currentUser = JSON.parse(stored);
+          applyProfileToUser();
           document.getElementById("ssoLoginModal").classList.add("hidden");
           updateUserHeader();
           return;
@@ -1099,14 +1334,8 @@
     }
 
     // CONFIGURAR GOOGLE CHAT E API
-    function openCloudConfigModal() {
-      document.getElementById("cloudApiUrlInput").value = BACKEND_API_URL;
-      document.getElementById("modalCloudConfig").classList.remove("hidden");
-    }
-
-    function closeCloudConfigModal() {
-      document.getElementById("modalCloudConfig").classList.add("hidden");
-    }
+    function openCloudConfigModal() { switchTab("profile"); }
+    function closeCloudConfigModal() {}
 
     function saveCloudConfig() {
       const url = document.getElementById("cloudApiUrlInput").value.trim();
@@ -1115,15 +1344,15 @@
       
       localStorage.setItem("eletro_cloud_api_url", url);
       
-      closeCloudConfigModal();
-      showToast("Configurações salvas com sucesso!", "success");
-      fetchBackendOccurrences();
+      showToast("Endereço do servidor salvo!", "success");
+      fetchBackendOccurrences(true);
     }
 
-    async function fetchBackendOccurrences() {
-      if (!BACKEND_API_URL) return;
+    async function fetchBackendOccurrences(manual) {
+      if (!BACKEND_API_URL || !currentUser) return;
       try {
-        const fetchUrl = BACKEND_API_URL.includes("?") ? `${BACKEND_API_URL}&action=listarOcorrencias` : `${BACKEND_API_URL}?action=listarOcorrencias`;
+        const sep = BACKEND_API_URL.includes("?") ? "&" : "?";
+        const fetchUrl = `${BACKEND_API_URL}${sep}action=listarOcorrencias&email=${encodeURIComponent(currentUser.email)}`;
         const resp = await fetch(fetchUrl);
         const json = await resp.json();
         if (json && (json.status === "success" || Array.isArray(json.data))) {
@@ -1135,9 +1364,19 @@
             saveLocalOccurrences(false);
             renderOccurrences();
             renderDashboard();
+            lastSyncAt = new Date();
+            lastSyncOk = true;
+            updateSyncStatus();
+            if (manual) showToast("Histórico sincronizado!", "success");
+            return;
           }
         }
-      } catch (e) {}
+        throw new Error("resposta inesperada");
+      } catch (e) {
+        lastSyncOk = false;
+        updateSyncStatus();
+        if (manual) showToast("Não foi possível falar com a planilha agora.", "error");
+      }
     }
 
     // NOTIFICAÇÕES & TOASTS
@@ -1198,6 +1437,10 @@
       const reportMod = document.getElementById("moduleReport");
       const techMod = document.getElementById("moduleTech");
       const dashMod = document.getElementById("moduleDashboard");
+      const profileMod = document.getElementById("moduleProfile");
+      const navProfile = document.getElementById("navProfileBtn");
+      profileMod.classList.add("hidden");
+      navProfile.className = "flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800 transition-all";
       
       const navReport = document.getElementById("navReportBtn");
       const navTech = document.getElementById("navTechBtn");
@@ -1545,7 +1788,7 @@
       }
 
       let filtered = scopeOccurrences.filter(occ => {
-        const matchesStatus = activeFilterStatus === "TODOS" || occ.status.toLowerCase() === activeFilterStatus.toLowerCase();
+        const matchesStatus = true;
         const matchesSearch = !searchQuery || 
           occ.id.toLowerCase().includes(searchQuery) ||
           occ.tipoAtivo.toLowerCase().includes(searchQuery) ||
@@ -1555,9 +1798,11 @@
         return matchesStatus && matchesSearch;
       });
 
-      document.getElementById("statOpen").innerText = scopeOccurrences.filter(o => o.status === "Aberto").length;
-      document.getElementById("statInProg").innerText = scopeOccurrences.filter(o => o.status === "Em Atendimento").length;
-      document.getElementById("statResolved").innerText = scopeOccurrences.filter(o => o.status === "Resolvido").length;
+      const hoje = new Date();
+      const elTotal = document.getElementById("statTotal");
+      const elMonth = document.getElementById("statMonth");
+      if (elTotal) elTotal.innerText = scopeOccurrences.length;
+      if (elMonth) elMonth.innerText = scopeOccurrences.filter(o => { const d = parseOccDate(o.dataCriacao); return d && d.getMonth() === hoje.getMonth() && d.getFullYear() === hoje.getFullYear(); }).length;
 
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -1585,7 +1830,7 @@
         const mapsUrl = `https://www.google.com/maps?q=${occ.latitude},${occ.longitude}`;
         const distKm = calculateDistance(currentGeo.lat, currentGeo.lng, occ.latitude, occ.longitude);
         const msgCount = occ.mensagens ? occ.mensagens.length : 0;
-        const occPhotos = occ.fotos || (occ.fotoProblemaUrl ? [occ.fotoProblemaUrl] : []);
+        const occPhotos = normalizePhotos(occ);
 
         const isAssignedTech = occ.tecnicoResponsavel && occ.tecnicoResponsavel.toLowerCase().includes(myEmail);
         const isOwner = occ.usuario && occ.usuario.toLowerCase().includes(myEmail);
@@ -1596,17 +1841,12 @@
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-mono font-bold text-[#D13A2F]">${occ.id}</span>
-                  <span class="text-[10px] text-slate-500">• ${occ.dataCriacao}</span>
+                  <span class="text-[10px] text-slate-500">• ${formatOccDate(occ.dataCriacao)}</span>
                 </div>
                 <h4 class="text-sm font-bold text-[#231F1C] mt-1">${occ.tipoAtivo}</h4>
                 <p class="text-[11px] text-slate-500">Por: <strong class="text-slate-800">${occ.usuario ? occ.usuario.split('(')[0] : 'Colaborador'}</strong></p>
               </div>
               <div class="flex flex-col items-end gap-1">
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${badgeClass} flex items-center gap-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full ${statusDot}"></span>
-                  ${occ.status}
-                </span>
-
                 <!-- Botão de Apagar para Admin TI ou Criador -->
                 ${(isAdmin || isOwner) ? `
                   <button onclick="deleteTicket('${occ.id}')" title="Apagar Solicitação" class="text-[10px] text-rose-600 hover:text-rose-800 hover:underline flex items-center gap-1 pt-0.5">
@@ -1620,9 +1860,13 @@
               <!-- Photos Horizontal Scroll Gallery -->
               ${occPhotos.length > 0 ? `
                 <div class="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar">
-                  ${occPhotos.map(pUrl => `
-                    <img src="${pUrl}" onclick="openImageViewer('${pUrl}')"
+                  ${occPhotos.map((pUrl, i) => pUrl.startsWith("data:") ? `
+                    <img src="${pUrl}" onclick="openImageViewer('${pUrl}')" alt="Foto ${i + 1}"
                       class="w-16 h-16 rounded-lg object-cover cursor-pointer hover:opacity-80 border border-[#EADFD5] flex-shrink-0">
+                  ` : `
+                    <a href="${escapeAttr(pUrl)}" target="_blank" rel="noopener" class="flex-shrink-0 flex items-center gap-1.5 bg-[#FFFFFF] border border-[#EADFD5] hover:border-[#E8463A]/50 text-xs font-semibold text-slate-800 px-3 py-2 rounded-lg">
+                      <i data-lucide="image" class="w-3.5 h-3.5 text-[#D13A2F]"></i> Foto ${i + 1}
+                    </a>
                   `).join("")}
                 </div>
               ` : ''}
@@ -1634,7 +1878,6 @@
                 <p class="text-slate-500 text-[11px] line-clamp-2">${occ.endereco}</p>
                 <div class="flex items-center gap-3 pt-1 text-[10px] text-slate-500">
                   <span class="flex items-center gap-1"><i data-lucide="navigation" class="w-3 h-3 text-[#D13A2F]"></i> ${distKm.toFixed(1)} km daqui</span>
-                  ${occ.tecnicoResponsavel ? `<span class="flex items-center gap-1 text-amber-600"><i data-lucide="user-check" class="w-3 h-3"></i> Técnico: ${occ.tecnicoResponsavel.split('(')[0]}</span>` : ''}
                 </div>
               </div>
             </div>
@@ -1661,19 +1904,7 @@
                 </button>
               </div>
 
-              <div class="flex items-center gap-2">
-                ${occ.status === 'Aberto' ? `
-                  <button onclick="takeTicket('${occ.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-md">
-                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Assumir
-                  </button>
-                ` : ''}
-
-                ${occ.status === 'Em Atendimento' && (isAssignedTech || !occ.tecnicoResponsavel || isAdmin) ? `
-                  <button onclick="openModalResolve('${occ.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-md">
-                    <i data-lucide="check" class="w-3.5 h-3.5"></i> Resolver
-                  </button>
-                ` : ''}
-              </div>
+              <span class="text-[10px] text-slate-500 flex items-center gap-1"><i data-lucide="message-circle" class="w-3 h-3"></i> Acompanhe no Google Chat</span>
 
             </div>
 
