@@ -4,8 +4,8 @@
   "description": "Sistema Operacional Leve de Ocorrências e Atendimento de Campo Eletromidia",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b1329",
-  "theme_color": "#0f172a",
+  "background_color": "#F9F5F0",
+  "theme_color": "#E8463A",
   "orientation": "portrait",
   "icons": [
     {
