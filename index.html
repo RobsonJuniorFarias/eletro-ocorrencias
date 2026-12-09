@@ -60,6 +60,20 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    /* Transição do login: tela de boas-vindas e entrada suave do app */
+    @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+    @keyframes popIn { from { opacity: 0; transform: scale(.85) } to { opacity: 1; transform: none } }
+    @keyframes appEnter { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+    .fade-in { animation: fadeIn .35s ease-out both }
+    .pop-in { animation: popIn .45s cubic-bezier(.2,.8,.2,1.2) .05s both }
+    .login-leave { opacity: 0; transform: scale(1.015); transition: opacity .45s ease, transform .45s ease }
+    .app-enter { animation: appEnter .55s cubic-bezier(.2,.7,.2,1) both }
+    .app-enter-2 { animation-delay: .08s }
+    .app-enter-3 { animation-delay: .16s }
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in, .pop-in, .app-enter { animation: none }
+      .login-leave { transition: none }
+    }
     .logo-orange {
       filter: invert(36%) sepia(98%) saturate(2943%) hue-rotate(359deg) brightness(101%) contrast(106%);
     }
@@ -124,6 +138,16 @@
       </div>
 
     </div>
+  </div>
+
+  <!-- BOAS-VINDAS (entre o login e o app) -->
+  <div id="loginWelcome" class="hidden fixed inset-0 z-[70] bg-[#F9F5F0] flex-col items-center justify-center gap-4 text-center px-6" aria-live="polite">
+    <img id="loginWelcomeAvatar" src="" alt="" class="w-24 h-24 rounded-full object-cover border-4 border-[#FFFFFF] shadow-xl shadow-[#E8463A]/20 pop-in">
+    <p class="text-2xl font-extrabold text-[#231F1C]">Olá, <span id="loginWelcomeName"></span>!</p>
+    <p class="text-sm text-slate-500 flex items-center gap-2">
+      <span class="w-4 h-4 rounded-full border-2 border-[#E8463A] border-t-transparent animate-spin" aria-hidden="true"></span>
+      Preparando seu painel...
+    </p>
   </div>
 
   <!-- SELETOR DE CONTA (SIMULAÇÃO DO LOGIN GOOGLE) -->
@@ -587,7 +611,7 @@
         <i data-lucide="user-check" class="w-5 h-5"></i>
         <span id="openBadgeCount" class="absolute -top-1 -right-2 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full hidden">0</span>
       </div>
-      <span class="text-[11px]">Minhas Ocorrências</span>
+      <span class="text-[11px]">Histórico</span>
     </button>
     <button onclick="switchTab('dashboard')" id="navDashBtn" class="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-800 transition-all">
       <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
@@ -854,12 +878,7 @@
         saveLocalOccurrences(false);
         renderOccurrences();
         renderDashboard();
-      } else if (tab === 'profile') {
-        profileMod.classList.remove("hidden");
-        navProfile.className = "flex flex-col items-center gap-1 text-[#D13A2F] font-bold transition-all";
-        renderProfile();
       }
-      window.scrollTo(0, 0);
     };
 
     // INICIALIZAÇÃO
@@ -1151,6 +1170,34 @@
       processSSOLogin(nameFromEmail(email), email, "");
     }
 
+    // Transição: boas-vindas com a foto, a tela de login se desfaz e o app entra subindo
+    function playLoginTransition() {
+      const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const login = document.getElementById("ssoLoginModal");
+      const welcome = document.getElementById("loginWelcome");
+      document.getElementById("loginWelcomeAvatar").src = currentUser.picture;
+      document.getElementById("loginWelcomeName").innerText = currentUser.name.split(" ")[0];
+      welcome.classList.remove("hidden", "login-leave");
+      welcome.classList.add("flex", "fade-in");
+      setTimeout(() => {
+        login.classList.add("hidden");
+        switchTab("report");
+        ["header", "main", "nav"].forEach((sel, i) => {
+          const el = document.querySelector(sel);
+          if (!el) return;
+          el.classList.remove("app-enter", "app-enter-2", "app-enter-3");
+          void el.offsetWidth; // reinicia a animação
+          el.classList.add("app-enter", ["", "app-enter-2", "app-enter-3"][i] || "app-enter");
+        });
+        welcome.classList.remove("fade-in");
+        welcome.classList.add("login-leave");
+        setTimeout(() => {
+          welcome.classList.add("hidden");
+          welcome.classList.remove("flex", "login-leave");
+        }, reduce ? 0 : 450);
+      }, reduce ? 300 : 1100);
+    }
+
     // Mantido para compatibilidade com chamadas antigas
     function simulateGoogleLogin() { openAccountChooser(); }
 
@@ -1290,10 +1337,9 @@
       localStorage.setItem("eletro_sso_user", JSON.stringify(currentUser));
       rememberAccount(email);
       
-      document.getElementById("ssoLoginModal").classList.add("hidden");
       updateUserHeader();
-      showToast(`Bem-vindo(a), ${currentUser.name}!`, "success");
       fetchBackendOccurrences();
+      playLoginTransition();
     }
 
     function updateUserHeader() {
@@ -1329,7 +1375,10 @@
         localStorage.removeItem("eletro_sso_user");
         currentUser = null;
         document.getElementById("userAvatarWrapper").classList.add("hidden");
-        document.getElementById("ssoLoginModal").classList.remove("hidden");
+        const login = document.getElementById("ssoLoginModal");
+        login.classList.remove("hidden", "fade-in");
+        void login.offsetWidth;
+        login.classList.add("fade-in");
       }
     }
 
@@ -1465,7 +1514,12 @@
         dashMod.classList.remove("hidden");
         navDash.className = "flex flex-col items-center gap-1 text-[#D13A2F] font-bold transition-all";
         renderDashboard();
+      } else if (tab === 'profile') {
+        profileMod.classList.remove("hidden");
+        navProfile.className = "flex flex-col items-center gap-1 text-[#D13A2F] font-bold transition-all";
+        renderProfile();
       }
+      window.scrollTo(0, 0);
     }
 
     // GEOLOCALIZAÇÃO
